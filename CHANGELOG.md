@@ -12,8 +12,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Build
   - The `sdk` folder carries the prebuilt SDK 0.9.1, and `sudo ./sdk/install.sh` installs it in
     `/usr/local` in place of building the SDK.
-  - SDK 0.9 is required. Install it with `sdk/install.sh` or rebuild it from the `v0.9.0` pin, then
-    rebuild every package.
+  - SDK 0.9 is required. Install it with `sdk/install.sh` or build SDK 0.9 from source, then rebuild
+    every package.
+  - `aidin_hand2.repos` is removed. Install the SDK with `sdk/install.sh` instead of `vcs import`.
 - Hand model
   - The `hand_model` hardware parameter and the `left_hand_model` and `right_hand_model` launch
     arguments are added. They default to `gen2`, so a Gen2 setup runs unchanged.
@@ -92,8 +93,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **Breaking: requires SDK 0.9.x.** `find_package(aidin_hand2 0.9 REQUIRED)` fails at configure time
-  against 0.8. Install SDK 0.9 with `sudo ./sdk/install.sh`, or rebuild it from the `v0.9.0` pin in
-  `aidin_hand2.repos` and run `sudo ldconfig`, then rebuild every package.
+  against 0.8. Install SDK 0.9 with `sudo ./sdk/install.sh`, or build SDK 0.9 from source and install
+  it in `/usr/local`, then rebuild every package.
 
 - **Breaking: `joint_impedance_controller.stiffness` takes a value from 0 to 1 per active joint.**
   It holds 1 or 16 values in the order thumb_joint0 to baby_joint3, where 1 is the joint's hard
@@ -175,6 +176,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Breaking: `CommandState.max_effort_pct` and the `max_effort_pct` command echo interfaces.** The
   effort cap is a setting like the other hardware node parameters, so read it with
   `ros2 param get /<side>_hand_control max_effort`.
+
+- **`aidin_hand2.repos`.** The SDK comes with this repository in the `sdk` folder, so there is
+  nothing for `vcs import` to fetch. Install it with `sudo ./sdk/install.sh`.
 
 ## [0.8.1] - 2026-11-12
 

@@ -11,6 +11,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.1 ament_cmake not found](#21-ament_cmake-not-found)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.2 aidin_hand2 not found](#22-aidin_hand2-not-found)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.3 rosdep fails](#23-rosdep-fails)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.4 sdk/install.sh stops](#24-sdkinstallsh-stops)<br>
 &nbsp;&nbsp;[**3. Launch**](#3-launch)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.1 libaidin_hand2.so not found](#31-libaidin_hand2so-not-found)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2 Package or launch file not found](#32-package-or-launch-file-not-found)<br>
@@ -91,7 +92,7 @@ SDK의 오류 줄과 예외 문구는 다음 형태입니다. 앞의 `[left]`·`
 
 ## 2. Build
 
-build 층의 증상은 colcon이 CMake에 넘기는 환경과 SDK install 위치에서 나옵니다.
+build 층의 증상은 colcon이 CMake에 넘기는 환경과 설치된 SDK에서 나옵니다.
 
 ### 2.1 ament_cmake not found
 
@@ -105,30 +106,33 @@ ROS 2 환경을 source하지 않은 shell에서 `colcon build`를 실행한 경�
 
 ```bash
 source /opt/ros/humble/setup.bash
-colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cd ~/your_ws
+colcon build --base-paths src/aidin-hand2-ros2 --symlink-install \
+  --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
 ```
 
 ### 2.2 aidin_hand2 not found
 
 ```text
 Could not find a package configuration file provided by "aidin_hand2"
+
+Could not find a configuration file for package "aidin_hand2" that is
+compatible with requested version "0.9".
 ```
 
-SDK가 install되지 않았거나, 사용자 prefix에 install했는데 `CMAKE_PREFIX_PATH`에 install prefix가 없는
-경우입니다. 어느 prefix에 어느 version이 있는지 확인합니다.
+첫 줄은 `/usr/local`에 SDK가 없는 경우이고, 둘째 줄은 설치된 SDK의 minor가 0.9가 아닌 경우입니다.
+설치된 SDK의 버전을 확인합니다.
 
 ```bash
-find /usr/local ~/.local -name aidin_hand2Config.cmake -print 2>/dev/null
-printf '%s\n' "$CMAKE_PREFIX_PATH" | tr ':' '\n'
+grep '^set(PACKAGE_VERSION ' /usr/local/lib/cmake/aidin_hand2/aidin_hand2ConfigVersion.cmake
 ```
 
-- 출력이 없으면 [2. Install the SDK](03_installation.md#2-install-the-sdk)대로 SDK를 install합니다.
-- `~/.local` 아래에만 있으면 build하는 shell에서 `CMAKE_PREFIX_PATH`에 `$HOME/.local`을 넣습니다.
-  SDK build tree(`cpp/build`)를 prefix로 넣지 마십시오.
-- 두 곳 이상 나오면 prefix가 혼재한 상태입니다. `find_package`가 어느 쪽을 찾을지 정해지지 않으므로
-  하나만 남기고 지웁니다. 지우는 절차는 SDK 문서의
-  [SDK build & install](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/06_sdk_build_and_install.md#5-uninstall)
-  5장에 있습니다.
+- 파일이 없으면 [2. Install the SDK](03_installation.md#2-install-the-sdk)대로 `sudo ./sdk/install.sh`를
+  실행합니다.
+- `0.9.`로 시작하지 않는 버전이면 wrapper 저장소 root에서 `sudo ./sdk/install.sh --force`로 저장소에 담긴
+  SDK를 설치합니다.
+
+설치한 뒤 같은 명령으로 다시 빌드합니다.
 
 ### 2.3 rosdep fails
 
@@ -143,8 +147,16 @@ sudo rosdep init
 rosdep update
 ```
 
-`Cannot locate rosdep definition for [<name>]`은 `<name>`이 rosdep key도 ROS package도 아니라는
-뜻입니다. `--skip-keys "<name>"`으로 제외합니다.
+### 2.4 sdk/install.sh stops
+
+`sudo ./sdk/install.sh`가 설치하지 않고 멈추면 마지막 줄로 원인을 확인합니다.
+
+| Message | Action |
+|---|---|
+| `Run with sudo: sudo ./sdk/install.sh` | `sudo`를 붙여 다시 실행합니다 |
+| `SDK 0.9.5 in /usr/local is newer than 0.9.1. Run with --force to replace it.` | 설치된 SDK가 0.9.x이면 그대로 사용합니다. 0.10 이상이면 `--force`를 붙여 다시 실행합니다 |
+| `No SDK for <arch> in <dir>, only for x86_64 and aarch64` | 이 CPU용 SDK가 저장소에 없습니다. [5. Use an SDK you built](03_installation.md#5-use-an-sdk-you-built)대로 SDK를 빌드해 설치합니다 |
+| `Usage: sudo ./sdk/install.sh [--force]` | 인자는 `--force` 하나만 받습니다 |
 
 ## 3. Launch
 
@@ -156,25 +168,23 @@ launch 층의 증상은 overlay, plugin load, hardware component configure에서
 libaidin_hand2.so.0.9: cannot open shared object file: No such file or directory
 ```
 
-빌드는 통과했는데 실행할 때 SDK 라이브러리를 찾지 못하는 경우입니다.
-`/usr/local`에 설치했다면 라이브러리 등록을 확인합니다.
+빌드는 통과했는데 실행할 때 SDK 라이브러리를 찾지 못하는 경우입니다. 라이브러리 등록을 확인합니다.
 
 ```bash
-sudo ldconfig
 ldconfig -p | grep aidin_hand2          # libaidin_hand2.so.0.9로 시작하는 줄이 나와야 합니다
 ```
 
-SDK를 `~/.local`에 설치했다면 실행 터미널에서 경로를 설정합니다. 다른 사용자 경로라면 바꾸십시오.
+줄이 없으면 [2. Install the SDK](03_installation.md#2-install-the-sdk)대로 `sudo ./sdk/install.sh`를 다시
+실행합니다. 스크립트가 라이브러리 등록까지 합니다.
 
-```bash
-export LD_LIBRARY_PATH="$HOME/.local/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-```
-
-wrapper가 실제로 어느 파일에 링크되었는지는 `ldd`로 확인합니다.
+wrapper가 실제로 어느 파일을 적재하는지는 `ldd`로 확인합니다.
 
 ```bash
 ldd ~/your_ws/install/aidin_hand2_hardware/lib/libaidin_hand2_hardware.so | grep aidin_hand2
 ```
+
+`/usr/local/lib/libaidin_hand2.so.0.9`가 아닌 경로가 나오면 `LD_LIBRARY_PATH`에 옛 SDK 경로가 남아 있는
+것입니다. [2. Install the SDK](03_installation.md#2-install-the-sdk)의 안내대로 그 SDK와 설정을 지웁니다.
 
 ### 3.2 Package or launch file not found
 
@@ -534,7 +544,8 @@ candump -n 5 can0
 
 지원을 요청할 때 다음을 함께 보냅니다.
 
-- `aidin-hand2-ros2`와 `aidin-hand2-sdk`의 git commit, `ros2 pkg list | grep aidin_hand2_`의 package 목록
+- `aidin-hand2-ros2`의 git commit, `ros2 pkg list | grep aidin_hand2_`의 package 목록
+- 설치된 SDK 버전(`grep '^set(PACKAGE_VERSION ' /usr/local/lib/cmake/aidin_hand2/aidin_hand2ConfigVersion.cmake`)
 - Ubuntu, ROS 2 distribution, `uname -a`
 - launch 명령과 config YAML
 - `ros2 doctor --report`

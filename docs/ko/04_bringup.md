@@ -12,13 +12,6 @@ source /opt/ros/humble/setup.bash
 source ~/your_ws/install/setup.bash
 ```
 
-SDK를 `~/.local`에 설치했다면 실행 터미널마다 다음 경로도 설정합니다.
-다른 사용자 경로에 설치했다면 `$HOME/.local`을 바꾸십시오.
-
-```bash
-export LD_LIBRARY_PATH="$HOME/.local/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-```
-
 ## Contents
 
 &nbsp;&nbsp;[**1. Mock**](#1-mock)<br>
