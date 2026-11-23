@@ -1,7 +1,11 @@
+[← AIDIN Hand Gen2 ROS 2](../README.md) | English | [한국어](README.ko.md)
+
 # aidin_hand2_hardware
 
-Robot hand and mock support for `ros2_control`.
-The [package guide (Korean)](README.ko.md) covers homing, stop and
-recovery services, runtime tuning parameters, and how to save their initial values.
+The `ros2_control` hardware component that talks to the robot hand through the SDK, and the mock. The guides are
+in Korean.
 
-Follow [Bringup](../docs/ko/04_bringup.md) for the first run.
+- [Hand operation](../docs/ko/06_hand_operation.md) — checking the state, the run, stop, homing and reconnect services, shutdown, recovery
+- [Settings](../docs/ko/07_commands.md#8-settings) — max effort, per-controller filter and stiffness, and their initial values
+- [Tactile sensors](../docs/ko/08_state.md#5-tactile-sensors) — the tactile bias services
+- [Run without the robot hand](../docs/ko/09_run_without_the_robot_hand.md) — the mock

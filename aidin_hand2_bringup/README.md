@@ -1,12 +1,11 @@
+[← AIDIN Hand Gen2 ROS 2](../README.md) | English | [한국어](README.ko.md)
+
 # aidin_hand2_bringup
 
-Launch files and controller configuration that run the robot hand on its own, as a hardware check. To
-put the robot hand on your own robot, follow
-[Add to your robot](README.ko.md#7-add-to-your-robot).
+Launch files and configuration files that start the robot hand, the mock, the controllers and the GUI bridge.
+The guides are in Korean.
 
-- launch: `aidin_hand2.launch.py` (robot hand), `aidin_hand2_mock.launch.py` (mock),
-  `aidin_hand2_controllers.launch.py` (controllers only), `gui_bridge.launch.py` (rosbridge).
-- config: `hand_bringup.yaml` (launch arguments), `controllers.yaml` / `controllers_mock.yaml`
-  (controller_manager parameters).
-- The arguments of every launch file and the precedence between the CLI and the config file are in
-  the [package guide (Korean)](README.ko.md).
+- [First run](../docs/ko/04_first_run.md) — the first run of the robot hand
+- [Launch and configuration](../docs/ko/05_launch_and_configuration.md) — launch arguments and defaults, config files, both hands, GUI bridge
+- [Run without the robot hand](../docs/ko/09_run_without_the_robot_hand.md) — the mock launch
+- [Add to your robot](../docs/ko/10_add_to_your_robot.md) — the controllers in your own robot's launch

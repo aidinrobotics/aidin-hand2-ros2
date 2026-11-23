@@ -1,7 +1,9 @@
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+
 # Installation
 
-Ubuntu 22.04와 ROS 2 Humble에서 SDK와 wrapper를 설치합니다. 설치를 마치면 로봇 핸드 없이 mock을
-실행할 수 있습니다. RT kernel과 CAN-FD 설정은 로봇 핸드를 실행하기 전에 준비합니다.
+Ubuntu 22.04와 ROS 2 Humble에서 SDK와 wrapper를 설치합니다. 설치에는 로봇 핸드와 CAN adapter가 필요하지
+않습니다. RT kernel과 CAN-FD 설정은 로봇 핸드를 실행하기 전에 준비합니다.
 
 아래 예제의 workspace는 `~/your_ws`입니다.
 
@@ -117,7 +119,7 @@ colcon build --base-paths src/aidin-hand2-ros2 --symlink-install \
 ```
 
 `Summary: 6 packages finished`로 끝나면 됩니다. `aidin_hand2`를 찾지 못하면
-[2.2 aidin_hand2 not found](06_troubleshooting.md#22-aidin_hand2-not-found)를 확인하십시오.
+[2.2 aidin_hand2 not found](12_troubleshooting.md#22-aidin_hand2-not-found)를 확인하십시오.
 
 ## 4. Verify
 
@@ -139,9 +141,9 @@ aidin_hand2_hardware
 aidin_hand2_msgs
 ```
 
-이어서 [1. Mock](04_bringup.md#1-mock)에서 목표값을 보내 동작을 확인하십시오.
-로봇 핸드를 실행할 때는 [Real-time kernel setup](01_real_time_kernel_setup.md)과
-[CAN-FD setup](02_can_fd_setup.md)을 마친 뒤 [2. Robot hand](04_bringup.md#2-robot-hand)로 진행합니다.
+[Real-time kernel setup](01_real_time_kernel_setup.md)과 [CAN-FD setup](02_can_fd_setup.md)을 마쳤다면
+[First run](04_first_run.md)에서 로봇 핸드를 실행합니다. 로봇 핸드 없이 확인하려면
+[Run without the robot hand](09_run_without_the_robot_hand.md)를 따르십시오.
 
 ## 5. Use an SDK you built
 

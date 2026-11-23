@@ -1,3 +1,5 @@
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+
 # CAN-FD setup
 
 SDK는 USB CAN-FD adapter를 통해 Linux SocketCAN으로 AIDIN Hand Gen2와 통신합니다(nominal
@@ -166,4 +168,4 @@ state 네 줄(왼손 `0x221`~`0x224`, 오른손 `0x121`~`0x124`)이 각각 500 H
 
 설정한 interface 이름과 확인한 좌우 구분을 기록하십시오.
 wrapper 설치 전이라면 [Installation](03_installation.md)으로, 설치를 마쳤다면
-[2. Robot hand](04_bringup.md#2-robot-hand)로 진행합니다.
+[First run](04_first_run.md)으로 진행합니다.

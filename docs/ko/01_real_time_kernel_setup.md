@@ -1,9 +1,12 @@
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+
 # Real-time kernel setup
 
 SDK의 500 Hz 제어·통신 루프와 `controller_manager` node의 update 루프를 실시간으로 스케줄링하려면
 `PREEMPT_RT` kernel과, root가 아닌 user가 real-time priority(`SCHED_FIFO`)로 실행하고 메모리를 잠글
 수 있는 permission이 필요합니다. 이 문서는 Ubuntu(x86_64 / arm64)에서 PREEMPT_RT kernel을 source에서
-빌드하고 실행 권한을 설정합니다. mock 실행에는 이 설정이 필요하지 않습니다. SDK 문서의
+빌드하고 실행 권한을 설정합니다. 둘 다 없어도 wrapper는 동작하지만 다른 process의 부하에 따라 제어
+주기가 늦어질 수 있으므로, 로봇 핸드를 제어하는 컴퓨터에는 이 설정을 권장합니다. SDK 문서의
 [Real-time kernel setup](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/04_real_time_kernel_setup.md)과
 같은 내용입니다.
 
