@@ -26,7 +26,6 @@
 //   resolve_joint_state_command below is the same rule the command controllers apply
 // State input
 //   claims the hand's state interfaces and copies them into the members below every update
-//   tactile is claimed only with read_tactile, the mock exports none
 // Template behavior
 //   scales the input by zero and forwards it, replace the WRITE block with the algorithm
 namespace aidin_hand2_examples
@@ -202,7 +201,6 @@ public:
   {
     auto_declare<std::string>("hand_side", "");
     auto_declare<std::string>("target_controller", "");
-    auto_declare<bool>("read_tactile", false);
     return controller_interface::CallbackReturn::SUCCESS;
   }
 
@@ -211,7 +209,6 @@ public:
   {
     const std::string side = get_node()->get_parameter("hand_side").as_string();
     target_controller_ = get_node()->get_parameter("target_controller").as_string();
-    read_tactile_ = get_node()->get_parameter("read_tactile").as_bool();
     if ((side != "left" && side != "right") || target_controller_.empty()) {
       return controller_interface::CallbackReturn::ERROR;
     }
@@ -236,23 +233,21 @@ public:
         state_interface_names_.push_back(side + "_" + actuator + "/" + interface);
       }
     }
-    if (read_tactile_) {
-      for (const char * finger : kFingerNames) {
-        for (std::size_t k = 1; k <= ah2::kTactileTaxelsPerFinger; ++k) {
-          state_interface_names_.push_back(
-            side + "_" + finger + "_sensor/tactile_" + std::to_string(k));
-        }
+    for (const char * finger : kFingerNames) {
+      for (std::size_t k = 1; k <= ah2::kTactileTaxelsPerFinger; ++k) {
+        state_interface_names_.push_back(
+          side + "_" + finger + "_sensor/tactile_" + std::to_string(k));
       }
-      const std::string palm = side + "_palm_sensor/";
-      for (std::size_t k = 1; k <= ah2::kPalm1UpperCount; ++k) {
-        state_interface_names_.push_back(palm + "palm1_upper_" + std::to_string(k));
-      }
-      for (std::size_t k = 1; k <= ah2::kPalm1LowerCount; ++k) {
-        state_interface_names_.push_back(palm + "palm1_lower_" + std::to_string(k));
-      }
-      for (std::size_t k = 1; k <= ah2::kPalm2Count; ++k) {
-        state_interface_names_.push_back(palm + "palm2_" + std::to_string(k));
-      }
+    }
+    const std::string palm = side + "_palm_sensor/";
+    for (std::size_t k = 1; k <= ah2::kPalm1UpperCount; ++k) {
+      state_interface_names_.push_back(palm + "palm1_upper_" + std::to_string(k));
+    }
+    for (std::size_t k = 1; k <= ah2::kPalm1LowerCount; ++k) {
+      state_interface_names_.push_back(palm + "palm1_lower_" + std::to_string(k));
+    }
+    for (std::size_t k = 1; k <= ah2::kPalm2Count; ++k) {
+      state_interface_names_.push_back(palm + "palm2_" + std::to_string(k));
     }
 
     command_buffer_.writeFromNonRT(JointStateCommand<ah2::kActiveJointCount>{});
@@ -403,9 +398,6 @@ private:
       actuator_velocity_rpm_[i] = state_interfaces_[kActuatorVelocityOffset + i].get_value();
       actuator_current_ma_[i] = state_interfaces_[kActuatorCurrentOffset + i].get_value();
     }
-    if (!read_tactile_) {
-      return;
-    }
     for (std::size_t finger = 0; finger < ah2::kFingerCount; ++finger) {
       for (std::size_t k = 0; k < ah2::kTactileTaxelsPerFinger; ++k) {
         tactile_finger_[finger][k] = state_interfaces_[
@@ -425,7 +417,6 @@ private:
   }
 
   std::string target_controller_;
-  bool read_tactile_{false};
   std::vector<std::string> command_names_;
   std::vector<std::string> reference_suffixes_;
   std::vector<std::string> lower_reference_names_;
@@ -446,7 +437,7 @@ private:
   std::array<double, ah2::kActuatorCount> actuator_position_cnt_{};    // encoder count
   std::array<double, ah2::kActuatorCount> actuator_velocity_rpm_{};    // rpm
   std::array<double, ah2::kActuatorCount> actuator_current_ma_{};      // mA
-  // Raw sensor counts, NaN unless read_tactile is set
+  // Tactile sensor counts
   std::array<std::array<double, ah2::kTactileTaxelsPerFinger>, ah2::kFingerCount> tactile_finger_{};
   std::array<double, ah2::kPalm1UpperCount> tactile_palm1_upper_{};
   std::array<double, ah2::kPalm1LowerCount> tactile_palm1_lower_{};

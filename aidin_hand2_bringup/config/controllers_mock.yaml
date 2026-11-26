@@ -1,6 +1,6 @@
 # Mock controller setup
-# The command interface contract matches the real hardware, so all four command controllers load
-# The hand state and diagnostics broadcasters are left out, the mock models no sensor
+# The mock moves to joint targets through the kinematics, so it declares the joint position and
+# joint impedance controllers of each hand and spawns the joint position one
 # Both hands are defined here, use_left_hand and use_right_hand pick which one is spawned
 
 # ----------------------------- Controller manager ----------------------------
@@ -16,19 +16,11 @@ controller_manager:
       type: aidin_hand2_controllers/JointPositionController
     left_joint_impedance_controller:
       type: aidin_hand2_controllers/JointImpedanceController
-    left_actuator_position_controller:
-      type: aidin_hand2_controllers/ActuatorPositionController
-    left_actuator_effort_controller:
-      type: aidin_hand2_controllers/ActuatorEffortController
 
     right_joint_position_controller:
       type: aidin_hand2_controllers/JointPositionController
     right_joint_impedance_controller:
       type: aidin_hand2_controllers/JointImpedanceController
-    right_actuator_position_controller:
-      type: aidin_hand2_controllers/ActuatorPositionController
-    right_actuator_effort_controller:
-      type: aidin_hand2_controllers/ActuatorEffortController
 
 # ----------------------------- Joint state broadcaster -----------------------
 
@@ -46,12 +38,6 @@ left_joint_position_controller:
 left_joint_impedance_controller:
   ros__parameters:
     hand_side: "left"
-left_actuator_position_controller:
-  ros__parameters:
-    hand_side: "left"
-left_actuator_effort_controller:
-  ros__parameters:
-    hand_side: "left"
 
 # --------------------------------- Right hand --------------------------------
 
@@ -59,11 +45,5 @@ right_joint_position_controller:
   ros__parameters:
     hand_side: "right"
 right_joint_impedance_controller:
-  ros__parameters:
-    hand_side: "right"
-right_actuator_position_controller:
-  ros__parameters:
-    hand_side: "right"
-right_actuator_effort_controller:
   ros__parameters:
     hand_side: "right"

@@ -65,6 +65,10 @@ private:
   // Always 0, the mock has no load, and exported for the active joints only
   std::array<double, aidin_hand2::kJointCount> joint_effort_nm_{};
 
+  // Always 0, the mock has no contact
+  std::array<std::array<double, aidin_hand2::kTactileTaxelsPerFinger>, aidin_hand2::kFingerCount> tactile_fingers_{};
+  std::array<double, aidin_hand2::kPalmTactileCount> tactile_palm_{};
+
   // Rated current %, the SDK default
   double max_effort_pct_{1000.0};
 

@@ -44,6 +44,6 @@ pluginlib_export_plugin_description_file(
   controller_interface plugin/aidin_hand2_examples_plugins.xml)
 
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
-install(FILES README.md EXAMPLE.md DESTINATION share/${PROJECT_NAME})
+install(FILES README.md DESTINATION share/${PROJECT_NAME})
 
 ament_package()

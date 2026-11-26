@@ -95,6 +95,15 @@ constexpr std::array<const char *, ah2::kJointCount> kJointBaseNames = {
   "baby_joint4",
 };
 
+// Finger order of the tactile sensors, as in the real hardware
+constexpr std::array<const char *, ah2::kFingerCount> kFingerNames = {
+  "thumb",
+  "index",
+  "middle",
+  "ring",
+  "baby",
+};
+
 std::string command_component(const std::string & side, ah2::CommandMode mode)
 {
   switch (mode) {
@@ -240,6 +249,28 @@ AidinHand2MockSystemInterface::export_state_interfaces()
     interfaces.emplace_back(prefix_ + kActiveJointBaseNames[i], kEffortInterface,
                             &joint_effort_nm_[kActiveToJointIndex[i]]);
   }
+
+  for (std::size_t finger = 0; finger < ah2::kFingerCount; ++finger) {
+    const std::string sensor = prefix_ + kFingerNames[finger] + "_sensor";
+    for (std::size_t cell = 0; cell < ah2::kTactileTaxelsPerFinger; ++cell) {
+      interfaces.emplace_back(sensor, "tactile_" + std::to_string(cell + 1),
+                              &tactile_fingers_[finger][cell]);
+    }
+  }
+
+  // Palm regions, stored flat
+  const std::string palm = prefix_ + "palm_sensor";
+  std::size_t palm_offset = 0;
+  const auto add_palm_region = [&](const char * region_prefix, std::size_t count) {
+    for (std::size_t cell = 0; cell < count; ++cell) {
+      interfaces.emplace_back(palm, region_prefix + std::to_string(cell + 1),
+                              &tactile_palm_[palm_offset + cell]);
+    }
+    palm_offset += count;
+  };
+  add_palm_region("palm1_upper_", ah2::kPalm1UpperCount);
+  add_palm_region("palm1_lower_", ah2::kPalm1LowerCount);
+  add_palm_region("palm2_", ah2::kPalm2Count);
   return interfaces;
 }
 

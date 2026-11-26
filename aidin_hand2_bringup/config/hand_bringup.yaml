@@ -54,3 +54,8 @@ auto_reconnect_home: false     # Homing before run on recovery
 # debug, info, warn, error or fatal for ros2_control_node, the SDK lines of each hand included
 # <logger>:=<level> sets one logger, such as left_hand_control:=debug for the left hand
 log_level: info
+
+# -------------------------------- Controllers --------------------------------
+
+# Path to the controller parameter YAML, empty uses config/controllers.yaml of this package
+controllers_file: ""

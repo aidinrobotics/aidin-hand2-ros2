@@ -69,7 +69,7 @@
     auto_reconnect             reconnect after a lost link
     auto_reconnect_timeout_ms  0 = no limit
     auto_reconnect_home        homing before run on recovery
-    use_mock                   kinematic mock, no tactile and no diagnostics
+    use_mock                   kinematic mock, tactile all 0, no diagnostics
   -->
   <xacro:macro name="aidin_hand2_ros2_control"
                params="name prefix hand_side
@@ -165,18 +165,15 @@
 
       <!-- ============================ Tactile =========================== -->
 
-      <!-- Finger and palm tactile, not exported by the mock -->
-      <xacro:unless value="${hand2_mock}">
-        <!-- Finger tactile, 5 x 17 cells -->
-        <xacro:finger_tactile_sensor sensor_name="${prefix}thumb_sensor"/>
-        <xacro:finger_tactile_sensor sensor_name="${prefix}index_sensor"/>
-        <xacro:finger_tactile_sensor sensor_name="${prefix}middle_sensor"/>
-        <xacro:finger_tactile_sensor sensor_name="${prefix}ring_sensor"/>
-        <xacro:finger_tactile_sensor sensor_name="${prefix}baby_sensor"/>
+      <!-- Finger tactile, 5 x 17 cells, all 0 on the mock -->
+      <xacro:finger_tactile_sensor sensor_name="${prefix}thumb_sensor"/>
+      <xacro:finger_tactile_sensor sensor_name="${prefix}index_sensor"/>
+      <xacro:finger_tactile_sensor sensor_name="${prefix}middle_sensor"/>
+      <xacro:finger_tactile_sensor sensor_name="${prefix}ring_sensor"/>
+      <xacro:finger_tactile_sensor sensor_name="${prefix}baby_sensor"/>
 
-        <!-- Palm tactile, 3 regions, 58 cells -->
-        <xacro:palm_tactile_sensor sensor_name="${prefix}palm_sensor"/>
-      </xacro:unless>
+      <!-- Palm tactile, 3 regions, 58 cells -->
+      <xacro:palm_tactile_sensor sensor_name="${prefix}palm_sensor"/>
 
       <!-- ============================ Command =========================== -->
 

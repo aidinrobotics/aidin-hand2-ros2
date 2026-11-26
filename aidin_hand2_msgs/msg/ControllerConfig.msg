@@ -1,6 +1,6 @@
 # ControllerConfig
-# The settings the SDK holds for one hand, published when they change
-# header.stamp is the cycle that saw the change, at most one cycle after it was applied
+# The settings the SDK holds for one hand, published when they change and every second
+# header.stamp is the publishing cycle, at most one cycle after a change was applied
 std_msgs/Header header
 string hand_side          # "right" / "left"
 

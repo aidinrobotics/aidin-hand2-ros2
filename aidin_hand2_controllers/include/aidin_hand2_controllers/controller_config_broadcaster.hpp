@@ -18,7 +18,7 @@ namespace aidin_hand2_controllers
 // Broadcasts the settings the SDK holds on ~/controller_config (aidin_hand2_msgs/ControllerConfig)
 //
 // Max effort and the joint position and joint impedance controller settings
-// Published when a value changes, transient_local so a subscriber that joins later gets the last
+// Published when a value changes and again every second, transient_local for late subscribers
 class ControllerConfigBroadcaster : public controller_interface::ControllerInterface
 {
 public:
@@ -37,6 +37,9 @@ private:
 
   // The claimed values last published, NaN after activation so the first update publishes
   std::vector<double> published_values_;
+
+  // update time of the last publish, read only once a publish has followed activation
+  rclcpp::Time last_publish_time_;
 
   std::shared_ptr<realtime_tools::RealtimePublisher<aidin_hand2_msgs::msg::ControllerConfig>>
     publisher_;

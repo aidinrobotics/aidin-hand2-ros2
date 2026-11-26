@@ -10,13 +10,16 @@ uint8 OUTPUT_NONE=0
 uint8 OUTPUT_ACTUATOR_POSITION=1
 uint8 OUTPUT_ACTUATOR_EFFORT=2
 
-# Values for selected_source, the command path taken this cycle
+# Values for selected_source, what controlled the hand this cycle
+#   NONE       nothing, the lifecycle is Connected or Faulted
+#   COMMAND    the received command
+#   INTERNAL   the SDK itself: quick stop, homing, or the idle held before homing
 uint8 SOURCE_NONE=0
-uint8 SOURCE_CONTROLLER=1
-uint8 SOURCE_QUICK_STOP=2
-uint8 SOURCE_HOMING=3
+uint8 SOURCE_COMMAND=1
+uint8 SOURCE_INTERNAL=2
 
-# The command the controller received, its unit set by controller_input_mode
+# The last command received, its unit set by controller_input_mode
+# All NaN unless selected_source is COMMAND
 #   JOINT_POSITION, JOINT_IMPEDANCE   rad per active joint, thumb_joint0..3 then index_joint1..3 and on
 #   ACTUATOR_POSITION                 encoder count per actuator
 #   ACTUATOR_EFFORT                   0.1% of rated current per actuator, 1000 = 100%
@@ -24,7 +27,8 @@ uint8 SOURCE_HOMING=3
 uint8 controller_input_mode
 float64[16] controller_input
 
-# The setpoint sent to the drives, its unit set by controller_output_type
+# The value sent to the hand, converted from the command, its unit set by controller_output_type
+# NONE unless selected_source is COMMAND
 #   ACTUATOR_POSITION   encoder count per actuator
 #   ACTUATOR_EFFORT     0.1% of rated current per actuator, 1000 = 100%
 #   NONE                all NaN

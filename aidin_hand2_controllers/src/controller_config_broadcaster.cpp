@@ -4,6 +4,7 @@
 #include "aidin_hand2_controllers/controller_config_broadcaster.hpp"
 
 #include <array>
+#include <chrono>
 #include <limits>
 #include <string>
 #include <vector>
@@ -93,6 +94,9 @@ constexpr std::size_t kJointPositionOffset = kMaxEffortOffset + ah2::kActuatorCo
 constexpr std::size_t kStiffnessOffset = kJointPositionOffset + kJointPositionFields.size();
 constexpr std::size_t kJointImpedanceOffset = kStiffnessOffset + ah2::kActiveJointCount;
 constexpr std::size_t kInterfaceCount = kJointImpedanceOffset + kJointImpedanceFields.size();
+
+// Unchanged settings are published again after this long
+constexpr std::chrono::seconds kRepublishPeriod{1};
 }  // namespace
 
 // --------------------------------- Lifecycle --------------------------------
@@ -167,8 +171,9 @@ ControllerConfigBroadcaster::state_interface_configuration() const
 
 // ---------------------------------- Update ----------------------------------
 
-// Publishes when a claimed value differs from the last published one
-// A cycle that cannot take the publisher lock leaves the change for the next cycle
+// Publishes when a claimed value differs from the last published one, and once a second otherwise
+// Values match only after a publish, so last_publish_time_ is read only once it is set
+// A cycle that cannot take the publisher lock leaves the publish for the next cycle
 controller_interface::return_type ControllerConfigBroadcaster::update(
   const rclcpp::Time & time, const rclcpp::Duration &)
 {
@@ -179,7 +184,8 @@ controller_interface::return_type ControllerConfigBroadcaster::update(
       break;
     }
   }
-  if (!changed || !publisher_ || !publisher_->trylock()) {
+  const bool due = changed || time - last_publish_time_ >= rclcpp::Duration(kRepublishPeriod);
+  if (!due || !publisher_ || !publisher_->trylock()) {
     return controller_interface::return_type::OK;
   }
 
@@ -205,6 +211,7 @@ controller_interface::return_type ControllerConfigBroadcaster::update(
   for (std::size_t i = 0; i < kInterfaceCount; ++i) {
     published_values_[i] = value(i);
   }
+  last_publish_time_ = time;
   return controller_interface::return_type::OK;
 }
 

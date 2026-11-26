@@ -12,7 +12,6 @@
 #include <set>
 #include <string>
 #include <utility>
-#include <variant>
 
 #include "rclcpp/rclcpp.hpp"
 
@@ -659,40 +658,37 @@ hardware_interface::return_type AidinHand2SystemInterface::read(
     controller_output_target_position_cnt_.fill(unused);
     controller_output_target_effort_pct_.fill(unused);
 
-    controller_input_mode_ = static_cast<double>(
-      static_cast<int>(ah2::to_command_mode(state_.commanded.controller_input)));
-    if (const auto * input =
-        std::get_if<ah2::JointPositionCommand>(&state_.commanded.controller_input))
-    {
-      controller_input_target_rad_ = input->target;
-    } else if (const auto * input =
-        std::get_if<ah2::JointImpedanceCommand>(&state_.commanded.controller_input))
-    {
-      controller_input_target_rad_ = input->target;
-    } else if (const auto * input =
-        std::get_if<ah2::ActuatorPositionCommand>(&state_.commanded.controller_input))
-    {
-      controller_input_target_position_cnt_ = input->target;
-    } else if (const auto * input =
-        std::get_if<ah2::ActuatorEffortCommand>(&state_.commanded.controller_input))
-    {
-      controller_input_target_effort_pct_ = input->target;
+    const ah2::CommandedState & commanded = state_.commanded;
+    controller_input_mode_ =
+      static_cast<double>(static_cast<int>(commanded.controller_input_mode));
+    switch (commanded.controller_input_mode) {
+      case ah2::CommandMode::JointPosition:
+      case ah2::CommandMode::JointImpedance:
+        controller_input_target_rad_ = commanded.controller_input;
+        break;
+      case ah2::CommandMode::ActuatorPosition:
+        controller_input_target_position_cnt_ = commanded.controller_input;
+        break;
+      case ah2::CommandMode::ActuatorEffort:
+        controller_input_target_effort_pct_ = commanded.controller_input;
+        break;
+      case ah2::CommandMode::Idle:
+        break;
     }
 
-    controller_output_type_ = 0.0;
-    if (const auto * output =
-        std::get_if<ah2::ActuatorPositionSetpoint>(&state_.commanded.controller_output))
-    {
-      controller_output_type_ = 1.0;
-      controller_output_target_position_cnt_ = output->target_position_cnt;
-    } else if (const auto * output =
-        std::get_if<ah2::ActuatorEffortSetpoint>(&state_.commanded.controller_output))
-    {
-      controller_output_type_ = 2.0;
-      controller_output_target_effort_pct_ = output->target_effort_pct;
+    controller_output_type_ =
+      static_cast<double>(static_cast<int>(commanded.controller_output_type));
+    switch (commanded.controller_output_type) {
+      case ah2::OutputType::ActuatorPosition:
+        controller_output_target_position_cnt_ = commanded.controller_output;
+        break;
+      case ah2::OutputType::ActuatorEffort:
+        controller_output_target_effort_pct_ = commanded.controller_output;
+        break;
+      case ah2::OutputType::None:
+        break;
     }
-    selected_source_ =
-      static_cast<double>(static_cast<int>(state_.commanded.selected_source));
+    selected_source_ = static_cast<double>(static_cast<int>(commanded.selected_source));
 
     // Integer split, a double cannot hold the whole ns count
     observed_stamp_sec_ = static_cast<double>(state_.timestamp / 1000000000LL);

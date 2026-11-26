@@ -4,8 +4,8 @@
   paths, for tools that do not resolve package:// URIs. ROS 2 builds the model
   from xacro/aidin_hand2.urdf.xacro instead.
 
-  Each finger joint4 follows its joint3 through a four-bar linkage that this
-  file cannot state: constrain it in your own tool.
+  Each finger joint4 is a passive joint that this file leaves free: constrain
+  it to its joint3 in your own tool.
 -->
 <robot name="aidin_hand2_left">
   <!-- ============================ Base link =========================== -->

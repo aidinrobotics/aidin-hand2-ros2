@@ -176,8 +176,7 @@ export const LONG_Q3_FLOOR_RAD = [
   [0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000],
 ];
 
-// Joints the parallel wrist does not couple, in deg. joint_clamp.cpp holds these as
-// constants rather than a boundary.
+// Joint limits that are constants rather than a reach boundary, in deg, as in joint_clamp.cpp
 export const LONG_DISTAL_MAX_DEG = 80.0;
 export const THUMB_J0_MAX_DEG = 108.8;
 export const THUMB_J3_MAX_DEG = 75.0;

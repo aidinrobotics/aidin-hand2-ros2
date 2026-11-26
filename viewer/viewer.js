@@ -363,7 +363,7 @@ class Hand {
     const tag = document.createElement('span');
     tag.className = 'jr-passive';
     tag.textContent = 'passive';
-    tag.title = 'driven by joint3 through the four-bar, not commanded';
+    tag.title = 'passive joint, not commanded';
 
     const value = document.createElement('span');
     value.className = 'jr-value';

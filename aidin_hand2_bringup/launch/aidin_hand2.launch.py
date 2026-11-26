@@ -3,8 +3,9 @@
 
 """AIDIN Hand Gen2 control stack on real hardware.
 
-Starts ros2_control_node and robot_state_publisher from the xacro description, then includes
-aidin_hand2_controllers.launch.py to spawn the controllers and broadcasters.
+Starts ros2_control_node and robot_state_publisher from the xacro description and spawns
+joint_state_broadcaster, then includes aidin_hand2_controllers.launch.py to spawn the hand
+controllers and broadcasters.
 
 Arguments come from config/hand_bringup.yaml, and the priority is
 CLI (key:=value) > config YAML > the defaults below.
@@ -28,21 +29,25 @@ from launch_ros.parameter_descriptions import ParameterValue
 _ARG_DEFAULTS = {
     "use_left_hand": ("true", "Start the left hand."),
     "use_right_hand": ("true", "Start the right hand."),
-    "auto_home": ("true", "Home right after startup, which moves the hand."),
     "left_hand_interface": ("can0", "CAN interface of the left hand."),
     "right_hand_interface": ("can1", "CAN interface of the right hand."),
     "left_hand_model": ("gen2", "Model of the left hand, gen2 or gen2b."),
     "right_hand_model": ("gen2", "Model of the right hand, gen2 or gen2b."),
-    "left_hand_cpu_affinity": ("-1", "Core the left hand RT loop is pinned to, -1 = unset."),
-    "right_hand_cpu_affinity": ("-1", "Core the right hand RT loop is pinned to, -1 = unset."),
     "left_hand_disabled_actuators": ("", "Left hand actuator indices to leave off, comma separated such as '0,1,2,3'. Empty leaves every actuator on."),
     "right_hand_disabled_actuators": ("", "Right hand actuator indices to leave off, comma separated. Empty leaves every actuator on."),
+    "left_hand_cpu_affinity": ("-1", "Core the left hand RT loop is pinned to, -1 = unset."),
+    "right_hand_cpu_affinity": ("-1", "Core the right hand RT loop is pinned to, -1 = unset."),
+    "auto_home": ("true", "Home right after startup, which moves the hand."),
     "auto_reconnect": ("false", "Reconnect after a lost link, both hands."),
     "auto_reconnect_timeout_ms": ("0", "Timeout before giving up on auto reconnect [ms], 0 = no limit."),
     "auto_reconnect_home": ("false", "Home before run when auto reconnect recovers."),
     "log_level": ("info", "Log level of ros2_control_node: debug, info, warn, error or fatal. "
                           "<logger>:=<level> sets one logger, such as left_hand_control:=debug."),
+    "controllers_file": ("", "Path to the controller parameter YAML, empty uses config/controllers.yaml of this package."),
 }
+
+# Seconds the spawner waits for the controller_manager
+_SPAWNER_TIMEOUT = "30"
 
 
 def _load_config(path):
@@ -74,7 +79,10 @@ def _setup(context, *_):
     description_share = get_package_share_directory("aidin_hand2_description")
     bringup_share = get_package_share_directory("aidin_hand2_bringup")
     xacro_file = os.path.join(description_share, "xacro", "aidin_hand2.urdf.xacro")
-    controllers_yaml = os.path.join(bringup_share, "config", "controllers.yaml")
+    # Read here because a Node takes the file path as a plain string, CLI first as for the other arguments
+    controllers_yaml = (context.launch_configurations.get("controllers_file")
+                        or config.get("controllers_file")
+                        or os.path.join(bringup_share, "config", "controllers.yaml"))
 
     use_left_hand = LaunchConfiguration("use_left_hand")
     use_right_hand = LaunchConfiguration("use_right_hand")
@@ -88,10 +96,10 @@ def _setup(context, *_):
             " right_hand_interface:=", LaunchConfiguration("right_hand_interface"),
             " left_hand_model:=", LaunchConfiguration("left_hand_model"),
             " right_hand_model:=", LaunchConfiguration("right_hand_model"),
-            " left_hand_cpu_affinity:=", LaunchConfiguration("left_hand_cpu_affinity"),
-            " right_hand_cpu_affinity:=", LaunchConfiguration("right_hand_cpu_affinity"),
             " left_hand_disabled_actuators:=", LaunchConfiguration("left_hand_disabled_actuators"),
             " right_hand_disabled_actuators:=", LaunchConfiguration("right_hand_disabled_actuators"),
+            " left_hand_cpu_affinity:=", LaunchConfiguration("left_hand_cpu_affinity"),
+            " right_hand_cpu_affinity:=", LaunchConfiguration("right_hand_cpu_affinity"),
             " auto_home:=", LaunchConfiguration("auto_home"),
             " auto_reconnect:=", LaunchConfiguration("auto_reconnect"),
             " auto_reconnect_timeout_ms:=", LaunchConfiguration("auto_reconnect_timeout_ms"),
@@ -115,6 +123,16 @@ def _setup(context, *_):
         output="screen",
     )
 
+    # One for the whole robot
+    joint_state_broadcaster = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["joint_state_broadcaster",
+                   "--controller-manager", "/controller_manager",
+                   "--controller-manager-timeout", _SPAWNER_TIMEOUT],
+        output="screen",
+    )
+
     controllers = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(bringup_share, "launch", "aidin_hand2_controllers.launch.py")),
@@ -122,10 +140,11 @@ def _setup(context, *_):
             "use_left_hand": use_left_hand,
             "use_right_hand": use_right_hand,
             "controller_manager": "/controller_manager",
+            "controllers_file": controllers_yaml,
         }.items(),
     )
 
-    return [*declared, control_node, robot_state_publisher, controllers]
+    return [*declared, control_node, robot_state_publisher, joint_state_broadcaster, controllers]
 
 
 def generate_launch_description():
