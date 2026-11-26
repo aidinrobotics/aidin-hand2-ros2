@@ -22,6 +22,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
   - The `control_rate` hardware parameter and xacro argument are removed.
   - The `max_effort` hardware parameter and xacro argument are removed. Set the `max_effort`
     parameter in `controllers.yaml` instead.
+  - The `controllers_file` launch argument is added. It loads a copy of `controllers.yaml` in place
+    of the installed one.
   - The per-actuator gain parameters `joint_impedance_controller.stiffness` and
     `joint_impedance_controller.damping` are removed.
   - The `joint_impedance_controller.stiffness` parameter holds a value from 0 to 1 per active
@@ -38,6 +40,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
     `controller_output` fields, read by `controller_input_mode` and `controller_output_type`.
   - The `max_effort_pct` field of `CommandState` is removed. Read the `max_effort` parameter
     instead.
+  - The `selected_source` values of `CommandState` are `SOURCE_NONE`, `SOURCE_COMMAND` and
+    `SOURCE_INTERNAL`. `controller_input` and `controller_output` are NaN unless it is
+    `SOURCE_COMMAND`.
   - `/dynamic_joint_states` is turned off in the bringup and mock configurations.
   - The `fault_code` field is added to `HandDiagnostics`.
   - The `ControllerConfigBroadcaster` broadcaster is added. It publishes the settings in effect on
@@ -79,8 +84,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
   `fault_code`, 40 interfaces in all. Rebuild every `HandDiagnostics` subscriber.
 
 - **`ControllerConfigBroadcaster` publishes the settings in effect on `~/controller_config`.** It
-  sends the max effort and the controller settings the SDK holds when they change, transient_local
-  so a rosbag that starts later still records them. The bringup launch spawns one per hand.
+  sends the max effort and the controller settings the SDK holds as soon as they change and again
+  every second. The bringup launch spawns one per hand.
 
 - **The hardware node offers `~/get_tactile_bias`.** It returns the values `~/set_tactile_bias`
   took as zero, in the tactile layout of `HandState`, through the new
@@ -89,6 +94,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **`aidin_hand2.launch.py` takes `log_level`.** It sets the log level of `ros2_control_node`, `info`
   by default, and `left_hand_control:=debug` raises one hand alone. `hand_bringup.yaml` has the
   same key.
+
+- **`aidin_hand2.launch.py` takes `controllers_file`.** It is the path of the controller parameter
+  YAML, and an empty value keeps the installed `controllers.yaml`. Copy `controllers.yaml`, change
+  the copy and pass its path, on the command line or as the key of the same name in the config
+  file.
 
 ### Changed
 
@@ -111,6 +121,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   `joint_impedance_input_rad`, `actuator_position_input_cnt`, `actuator_effort_input_pct`,
   `target_position_cnt` and `target_effort_pct`, of which only one input and one output ever held
   a value. `HandState` shrinks by 512 bytes. Read the array for the mode instead of the old field.
+  `selected_source` takes `SOURCE_NONE` (0), `SOURCE_COMMAND` (1) or `SOURCE_INTERNAL` (2) in place
+  of `SOURCE_CONTROLLER`, `SOURCE_QUICK_STOP` and `SOURCE_HOMING`. Only `SOURCE_COMMAND` means the
+  command was applied, and in any other cycle both arrays are NaN.
 
 - **Breaking: `max_effort` rejects a value outside 0 to 2000.** `ros2 param set` fails with
   `max_effort must be finite and in [0, 2000]`. A value above 2000 used to be accepted and clamped
@@ -157,6 +170,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **After a communication fault the hand receives nothing, not even a quick stop.** A control loop
   failure still sends the quick stop.
 
+- **`controllers_mock.yaml` declares the joint position and joint impedance command controllers
+  only.** The actuator position and actuator effort command controllers cannot be loaded with
+  `aidin_hand2_mock.launch.py`. Try those modes on the robot hand.
+
+- **The mock exports the tactile state interfaces, all 0.** A user controller that reads tactile
+  activates with the mock as it does with the robot hand.
+
+- **`aidin_hand2_controllers.launch.py` brings its own controller types and parameters, and no
+  longer spawns `joint_state_broadcaster`.** Including it in your robot launch is enough to run the
+  hand controllers; your controller YAML needs no entry for them. Their parameters come from the new
+  `controllers_file` argument, the bundled `controllers.yaml` by default. If your launch relied on it
+  for `joint_state_broadcaster`, spawn `joint_state_broadcaster` yourself.
+
 ### Removed
 
 - **Breaking: the `control_rate` hardware parameter and xacro argument.** The SDK runs its loop at
@@ -179,6 +205,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 - **`aidin_hand2.repos`.** The SDK comes with this repository in the `sdk` folder, so there is
   nothing for `vcs import` to fetch. Install it with `sudo ./sdk/install.sh`.
+
+- **The `read_tactile` parameter of the user controller skeletons.** The skeletons always read
+  tactile. Remove `read_tactile` from your skeleton parameter files.
 
 ## [0.8.1] - 2026-11-12
 
