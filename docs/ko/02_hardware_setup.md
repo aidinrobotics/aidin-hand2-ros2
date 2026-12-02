@@ -115,13 +115,6 @@
 
    <img src="../assets/hardware_setup/mount/mount_step6.png" alt="손목 옆면에 체결한 M3 볼트" width="450">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/common/divider_dark.svg">
-  <img src="../assets/common/divider.svg" alt="" width="100%" height="1">
-</picture>
-
-장착을 마치면 로봇 핸드 하단에서 나오는 케이블이 장착면에 끼이거나 당겨지지 않도록 배치합니다.
-
 ## 3. 전원 및 케이블 연결
 
 로봇 핸드에 달린 Captive cable과 Extension cable을 결합한 뒤, Extension cable 끝의 전원선을 전원 공급기에,
