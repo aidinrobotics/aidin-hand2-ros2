@@ -21,5 +21,5 @@
 
 ## 관련 문서
 
-- [Description](../docs/ko/13_description.md): 모델을 RViz로 보기, 다른 도구용 URDF
+- [로봇 모델](../docs/ko/13_description.md): 모델을 RViz로 보기, 다른 도구용 URDF
 - [ros2_control 통합](../docs/ko/14_ros2_control_integration.md): 로봇의 URDF에 로봇 핸드 붙이기

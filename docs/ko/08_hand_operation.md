@@ -1,6 +1,6 @@
 [← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
 
-# 로봇 핸드 운용
+# 동작 상태 제어
 
 실행 중인 로봇 핸드의 상태를 확인하고, 제어를 시작·정지하고, homing과 fault 복구를 하는 방법을 설명합니다.
 먼저 [6. 첫 실행](06_first_run.md)을 마치십시오.
@@ -35,8 +35,8 @@ package를 다룹니다. 예제는 왼손과 기본 node 이름을 사용하며 
 `hand_diagnostics` topic의 `lifecycle` 필드는 로봇 핸드가 지금 어떤 상태인지 SDK가 나타내는 값입니다.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/lifecycle_dark.svg">
-  <img src="../assets/lifecycle.svg" alt="AIDIN Hand Gen2 ROS 2 lifecycle">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/lifecycle/lifecycle_dark.svg">
+  <img src="../assets/lifecycle/lifecycle.svg" alt="AIDIN Hand Gen2 ROS 2 lifecycle">
 </picture>
 
 | 상태 | 의미 | 다음 조치 |

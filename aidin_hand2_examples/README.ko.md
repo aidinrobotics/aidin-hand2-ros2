@@ -17,4 +17,4 @@
 
 ## 관련 문서
 
-- [User controller](../docs/ko/15_user_controllers.md): 연결 방식, 제공하는 skeleton, interface 이름, 실행과 작성
+- [User controller 작성](../docs/ko/15_user_controllers.md): 연결 방식, 제공하는 skeleton, interface 이름, 실행과 작성

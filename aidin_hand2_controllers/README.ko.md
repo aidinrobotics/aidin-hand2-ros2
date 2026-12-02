@@ -27,7 +27,7 @@
 
 ## 관련 문서
 
-- [명령](../docs/ko/09_commands.md): controller 고르기와 전환, 명령 message, controller별 설정
-- [상태](../docs/ko/10_state.md): broadcaster가 발행하는 topic과 필드
+- [제어 모드와 명령](../docs/ko/09_commands.md): controller 고르기와 전환, 명령 message, controller별 설정
+- [상태 정보](../docs/ko/10_state.md): broadcaster가 발행하는 topic과 필드
 - [Controller 설정](../docs/ko/07_launch_and_configuration.md#3-controller-설정): controller 설정 파일
-- [User controller](../docs/ko/15_user_controllers.md): reference interface로 command controller를 쓰는 user controller
+- [User controller 작성](../docs/ko/15_user_controllers.md): reference interface로 command controller를 쓰는 user controller

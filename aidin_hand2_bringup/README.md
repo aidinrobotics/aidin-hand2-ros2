@@ -26,5 +26,5 @@ The guides are in Korean.
 
 - [First run](../docs/ko/06_first_run.md): the first run of the robot hand
 - [Launch and configuration](../docs/ko/07_launch_and_configuration.md): launch arguments and defaults, config files, GUI bridge
-- [Run without the robot hand](../docs/ko/12_run_without_the_robot_hand.md): `aidin_hand2_mock.launch.py`
+- [Mock hardware](../docs/ko/12_run_without_the_robot_hand.md): `aidin_hand2_mock.launch.py`
 - [ros2_control integration](../docs/ko/14_ros2_control_integration.md): the controllers in your robot's launch

@@ -1,10 +1,10 @@
 [← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
 
-# 상태
+# 상태 정보
 
 로봇 핸드의 상태를 읽는 node를 작성할 때 필요한 내용을 설명합니다. 어느 topic의 어느 필드를 읽는지와 단위,
 SDK에 적용된 설정을 다룹니다. tactile 값과 bias는 [11. Tactile 센서](11_tactile_sensors.md)에, `lifecycle` 필드와 fault는
-[8. 로봇 핸드 운용](08_hand_operation.md)에 있습니다.
+[8. 동작 상태 제어](08_hand_operation.md)에 있습니다.
 먼저 [6. 첫 실행](06_first_run.md)을 마치십시오. controller·broadcaster 같은 용어는 [용어](../../README.ko.md#용어)에 있습니다.
 
 이 문서는 [`aidin_hand2_controllers`](../../aidin_hand2_controllers/README.ko.md)·[`aidin_hand2_msgs`](../../aidin_hand2_msgs/README.ko.md)·[`aidin_hand2_hardware`](../../aidin_hand2_hardware/README.ko.md)
@@ -103,30 +103,37 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once
 
 ### 3.1 Command state
 
-`command_state` 필드는 SDK가 받은 명령과 그 적용 여부를 담습니다.
+`command_state` 필드는 SDK가 받은 명령과 그 cycle의 제어 주체를 담습니다.
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `selected_source` | `uint8` | 제어 주체 |
-| `controller_input_mode` | `uint8` | 활성화된 command controller([9.1 Controller](09_commands.md#1-controller)) |
+| `controller_input_mode` | `uint8` | 명령을 보낸 command controller([9.1 Controller](09_commands.md#1-controller)) |
 | `controller_input` | `float64[16]` | 마지막으로 받은 명령 |
 | `controller_output_type` | `uint8` | `controller_output` 값의 종류 |
 | `controller_output` | `float64[16]` | 명령을 변환해 로봇 핸드로 보내는 최종 값(actuator 위치나 effort) |
 
 #### 3.1.1 제어 주체(`selected_source`)
 
-| `selected_source` | 명령 적용 | 상황 |
-|---|---|---|
-| `1` command | 적용됨 | `lifecycle` 값이 `Running`이고 homing을 마침 |
-| `2` internal | 적용 안 됨 | `lifecycle` 값이 `Stopped`, homing 진행 중, homing 전 |
-| `0` none | 적용 안 됨 | `lifecycle` 값이 `Connected`·`Faulted` |
+`selected_source` 필드는 그 cycle에 로봇 핸드를 무엇이 제어했는지 나타냅니다.
 
-명령이 적용되지 않은 cycle에는 `controller_input`·`controller_output` 필드가 모두 NaN이고
-`controller_output_type` 값은 `0`(none)입니다.
+| `selected_source` | 제어 주체 | 상황 |
+|---|---|---|
+| `1` command | 명령 | `lifecycle` 값이 `Running`이고 homing을 마친 뒤 명령을 받음 |
+| `2` internal | SDK | `lifecycle` 값이 `Stopped`, homing 진행 중, homing 전, homing이나 `~/run` 뒤 명령을 받기 전 |
+| `0` none | 없음 | `lifecycle` 값이 `Connected`·`Faulted` |
+
+`selected_source` 값이 `1`이 아닌 cycle에는 `controller_input_mode`·`controller_output_type` 값이 `0`이고,
+`controller_input`·`controller_output` 필드는 모두 NaN입니다.
 
 #### 3.1.2 명령 입력과 controller 출력(`controller_input`·`controller_output`)
 
-명령이 적용된 cycle에는 활성화된 command controller에 따라 다음 값이 담깁니다.
+`selected_source` 값이 `1`인 cycle에는 명령을 보낸 command controller에 따라 다음 값이 담깁니다.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/command/command_flow_dark.svg">
+  <img src="../assets/command/command_flow.svg" alt="command controller별 controller_input과 controller_output의 종류" width="900">
+</picture>
 
 | Command controller | `controller_input_mode` | `controller_input` | `controller_output_type` | `controller_output` |
 |---|---|---|---|---|

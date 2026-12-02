@@ -5,7 +5,7 @@
 설치한 wrapper로 로봇 핸드 한 손을 처음 실행합니다. 호스트 설정을 확인하고 `aidin_hand2.launch.py`를 실행한 뒤 상태 확인,
 homing, 첫 명령, 정지까지 진행합니다. 마치면 로봇 핸드가 명령대로 움직이고 정지하는 것을
 확인한 상태가 됩니다. 먼저 [3. 실시간 kernel 설정](03_real_time_kernel_setup.md),
-[4. CAN FD 설정](04_can_fd_setup.md), [5. 설치](05_installation.md)를 마치십시오.
+[4. CAN FD 설정](04_can_fd_setup.md), [5. 빌드와 설치](05_installation.md)를 마치십시오.
 
 이 문서는 [`aidin_hand2_bringup`](../../aidin_hand2_bringup/README.ko.md)·[`aidin_hand2_hardware`](../../aidin_hand2_hardware/README.ko.md)·[`aidin_hand2_controllers`](../../aidin_hand2_controllers/README.ko.md)
 package를 다룹니다. 예제는 왼손과 CAN interface `can0`을 사용하며, 오른손이면 명령어의 `left`와 `right`를 서로
@@ -221,8 +221,8 @@ ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 단독 실행은 여기까지입니다. 다음 문서에서 이어 갑니다.
 
 - [7. Launch 파일과 설정](07_launch_and_configuration.md): launch 인자, 설정 파일, 양손 실행
-- [8. 로봇 핸드 운용](08_hand_operation.md): run·stop, homing, 종료, fault와 복구
-- [9. 명령](09_commands.md): controller 고르기와 전환, controller별 명령과 설정
-- [10. 상태](10_state.md): topic, message 필드, tactile
+- [8. 동작 상태 제어](08_hand_operation.md): run·stop, homing, 종료, fault와 복구
+- [9. 제어 모드와 명령](09_commands.md): controller 고르기와 전환, controller별 명령과 설정
+- [10. 상태 정보](10_state.md): topic, message 필드, tactile
 
 기존 로봇에 로봇 핸드를 추가할 때는 [14. ros2_control 통합](14_ros2_control_integration.md)로 진행하십시오.

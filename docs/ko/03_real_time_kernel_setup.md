@@ -139,7 +139,7 @@ scripts/config --module CONFIG_CAN
 scripts/config --module CONFIG_CAN_DEV
 scripts/config --module CONFIG_CAN_RAW
 scripts/config --module CONFIG_CAN_PEAK_USB   # ← PCAN-USB FD
-scripts/config --module CONFIG_CAN_GS_USB     # ← CANable 2.0 Pro (candleLight)
+scripts/config --module CONFIG_CAN_GS_USB     # ← CANable 2.0 Pro
 make olddefconfig
 ```
 
@@ -199,7 +199,7 @@ sudo tee /etc/security/limits.d/99-realtime.conf >/dev/null <<'EOF'
 EOF
 ```
 
-SDK는 제어·통신 루프를 priority 90으로 올리고 `controller_manager` node는 update 루프를 기본값 50으로
+SDK는 제어·통신 루프를 priority 90으로 설정하고 `controller_manager` node는 update 루프를 기본값 50으로
 실행하므로 `rtprio`는 90 이상이어야 합니다. 또 SDK가 제어·통신 루프의 stack과 상태, SDK 코드를 메모리에
 잠그고, 같은 프로세스가 따로 잠그는 메모리도 같은 한도에 포함되므로 `memlock`은 `unlimited`로 둡니다.
 

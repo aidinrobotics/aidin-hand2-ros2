@@ -1,9 +1,9 @@
 [← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
 
-# 로봇 핸드 없이 실행
+# Mock 하드웨어
 
 로봇 핸드 없이 mock hardware component로 wrapper를 실행하고, controller를 확인한 뒤 명령을 보내 봅니다.
-로봇 핸드가 도착하기 전에 wrapper를 살펴볼 때와 user controller를 개발할 때 씁니다. 먼저 [5. 설치](05_installation.md)를 마치십시오. RT kernel·CAN 설정과 homing은
+로봇 핸드가 도착하기 전에 wrapper를 살펴볼 때와 user controller를 개발할 때 씁니다. 먼저 [5. 빌드와 설치](05_installation.md)를 마치십시오. RT kernel·CAN 설정과 homing은
 필요하지 않습니다.
 
 이 문서는 [`aidin_hand2_hardware`](../../aidin_hand2_hardware/README.ko.md)·[`aidin_hand2_bringup`](../../aidin_hand2_bringup/README.ko.md)·[`aidin_hand2_description`](../../aidin_hand2_description/README.ko.md)

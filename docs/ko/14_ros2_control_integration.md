@@ -146,7 +146,7 @@ ros2 control list_controllers
 - homing과 첫 명령: [6.4 Homing](06_first_run.md#4-homing)과 [6.5 명령 보내기](06_first_run.md#5-명령-보내기)의
   명령어를 사용합니다. 명령은 homing을 마친 뒤 적용됩니다.
 - 정지: [8.2.2 Stop](08_hand_operation.md#22-stop)
-- 로봇의 controller에서 명령 보내기: [15. User controller](15_user_controllers.md)
+- 로봇의 controller에서 명령 보내기: [15. User controller 작성](15_user_controllers.md)
 
 ## 4. 매크로 인자
 

@@ -15,6 +15,11 @@ AIDIN Hand Gen2의 하드웨어 사양입니다.
 
 ## 1. 주요 사양
 
+다음 그림은 정면과 측면에서 본 외형 치수이며, 단위는 mm입니다. 엄지를 펼친 그림의 자세에서 전체 폭은
+243.5 mm입니다.
+
+<img src="../assets/specification/dimensions.png" alt="AIDIN Hand Gen2 정면과 측면 외형 치수, 단위 mm" width="900">
+
 | 항목 | 값 |
 |---|---|
 | Degrees of freedom (hand) | 21 DoF(active 16, passive 5) |
@@ -39,8 +44,8 @@ AIDIN Hand Gen2의 하드웨어 사양입니다.
 같아 위치만 표시했습니다.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/joints_dark.svg">
-  <img src="../assets/joints.svg" alt="AIDIN Hand Gen2 joint 위치와 회전 방향">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/specification/joints_dark.svg">
+  <img src="../assets/specification/joints.svg" alt="AIDIN Hand Gen2 joint 위치와 회전 방향">
 </picture>
 
 ### 2.1 Active joint
@@ -93,8 +98,8 @@ actuator 배열의 길이는 16이고, finger 순서는 active joint와 같습�
 그림의 번호 하나가 taxel(감지 점) 하나입니다. 다음 그림은 양손을 손바닥 쪽에서 본 모습입니다. thumb은 패드가 보이도록 손에서 떼어 옆에 세웠습니다.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/tactile_dark.svg">
-  <img src="../assets/tactile.svg" alt="AIDIN Hand Gen2 tactile sensor 번호, 배열별">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/specification/tactile_dark.svg">
+  <img src="../assets/specification/tactile.svg" alt="AIDIN Hand Gen2 tactile sensor 번호, 배열별">
 </picture>
 
 **(ROS 2)**
@@ -113,8 +118,8 @@ tactile 값을 읽고 bias를 다루는 방법은 [11. Tactile 센서](11_tactil
 다음 그림은 SDK의 tactile 번호(0~142)이며 참고용입니다.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/tactile_flat_dark.svg">
-  <img src="../assets/tactile_flat.svg" alt="AIDIN Hand Gen2 tactile sensor 번호, 0~142">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/specification/tactile_flat_dark.svg">
+  <img src="../assets/specification/tactile_flat.svg" alt="AIDIN Hand Gen2 tactile sensor 번호, 0~142">
 </picture>
 
 **(SDK)**

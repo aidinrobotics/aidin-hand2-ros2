@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://www.aidinrobotics.co.kr/"><img height="240" src="docs/assets/aidin_hand2_logo.webp" alt="AIDIN Hand Gen2, AIDIN Robotics"></a>
+<a href="https://www.aidinrobotics.co.kr/"><img height="240" src="docs/assets/readme/aidin_hand2_logo.webp" alt="AIDIN Hand Gen2, AIDIN Robotics"></a>
 
 <h1>AIDIN Hand Gen2 ROS 2</h1>
 
@@ -8,7 +8,7 @@ The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile 
 
 [![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-0.9.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#system-requirements)
 
-[Install](docs/ko/05_installation.md) | [Documentation](#documentation) | [Changelog](CHANGELOG.md) | [Official Site](https://www.aidinrobotics.co.kr/) | English | [한국어](README.ko.md)
+[Build and installation](docs/ko/05_installation.md) | [Documentation](#documentation) | [Changelog](CHANGELOG.md) | [Official Site](https://www.aidinrobotics.co.kr/) | English | [한국어](README.ko.md)
 
 </div>
 
@@ -39,8 +39,8 @@ The table below lists the tested configuration for building and running the wrap
 The figure shows how commands from your node and the state of the robot hand pass through the [ros2_control](https://control.ros.org/humble/index.html) controllers and hardware component.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture_dark.svg">
-  <img src="docs/assets/architecture.svg" alt="Architecture">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/architecture_dark.svg">
+  <img src="docs/assets/readme/architecture.svg" alt="Architecture">
 </picture>
 
 A user node sends a command by one of two paths.
@@ -62,7 +62,7 @@ angles and tactile values through state interfaces in the same cycle, without a 
 target computation close within one 500 Hz cycle, so the control loop has no topic round trip. The
 `aidin_hand2_examples` package provides user controller skeletons that read state interfaces and write
 reference interfaces, with a single line that scales the input by zero where the algorithm goes. The state interfaces they can read and the steps to run one are in
-[User controllers](docs/ko/15_user_controllers.md).
+[Writing a user controller](docs/ko/15_user_controllers.md).
 
 A user node reads state through the `/joint_states`, `~/hand_state`, `~/hand_diagnostics` and
 `~/controller_config` topics.
@@ -100,18 +100,18 @@ The detailed guides are currently in Korean.
 
 | Goal | Reading order |
 |---|---|
-| Run the robot hand | [Real-time kernel setup](docs/ko/03_real_time_kernel_setup.md) and [CAN FD setup](docs/ko/04_can_fd_setup.md) → [Installation](docs/ko/05_installation.md) → [First run](docs/ko/06_first_run.md) |
-| Control a running robot hand | [Hand operation](docs/ko/08_hand_operation.md) → [Commands](docs/ko/09_commands.md) → [State](docs/ko/10_state.md) |
+| Run the robot hand | [Real-time kernel setup](docs/ko/03_real_time_kernel_setup.md) and [CAN FD setup](docs/ko/04_can_fd_setup.md) → [Build and installation](docs/ko/05_installation.md) → [First run](docs/ko/06_first_run.md) |
+| Control a running robot hand | [Operating state control](docs/ko/08_hand_operation.md) → [Control modes and commands](docs/ko/09_commands.md) → [State information](docs/ko/10_state.md) |
 | Integrate into your robot | Check the robot hand on its own with [First run](docs/ko/06_first_run.md) → [ros2_control integration](docs/ko/14_ros2_control_integration.md) |
-| Write a user controller | [User controllers](docs/ko/15_user_controllers.md) |
-| Try without the robot hand | [Installation](docs/ko/05_installation.md) → [Run without the robot hand](docs/ko/12_run_without_the_robot_hand.md) |
+| Write a user controller | [Writing a user controller](docs/ko/15_user_controllers.md) |
+| Try without the robot hand | [Build and installation](docs/ko/05_installation.md) → [Mock hardware](docs/ko/12_run_without_the_robot_hand.md) |
 
 The joint names this documentation uses and each joint's rotation direction can be
 checked by moving them in the viewer below.
 
 <div align="center">
 
-<a href="https://aidinrobotics.github.io/aidin-hand2-ros2/"><img src="docs/assets/viewer_preview.webp" alt="AIDIN Hand Gen2 joint viewer"></a>
+<a href="https://aidinrobotics.github.io/aidin-hand2-ros2/"><img src="docs/assets/readme/viewer_preview.webp" alt="AIDIN Hand Gen2 joint viewer"></a>
 
 </div>
 
@@ -128,20 +128,20 @@ The guides are in Korean.
 
 - [Real-time kernel setup](docs/ko/03_real_time_kernel_setup.md): Building the PREEMPT_RT kernel and real-time settings (recommended)
 - [CAN FD setup](docs/ko/04_can_fd_setup.md): CAN interface bring-up
-- [Installation](docs/ko/05_installation.md): SDK installation and wrapper build
+- [Build and installation](docs/ko/05_installation.md): SDK installation and wrapper build
 - [First run](docs/ko/06_first_run.md): From launch through homing and a first command to stop
 
 ### Guides
 
 - [Launch and configuration](docs/ko/07_launch_and_configuration.md): Launch arguments and controller settings
-- [Hand operation](docs/ko/08_hand_operation.md): Starting and stopping control, homing, fault recovery
-- [Commands](docs/ko/09_commands.md): Switching controllers and sending commands
-- [State](docs/ko/10_state.md): Topics, message fields, settings in effect
+- [Operating state control](docs/ko/08_hand_operation.md): Starting and stopping control, homing, fault recovery
+- [Control modes and commands](docs/ko/09_commands.md): Switching controllers and sending commands
+- [State information](docs/ko/10_state.md): Topics, message fields, settings in effect
 - [Tactile sensors](docs/ko/11_tactile_sensors.md): Reading tactile values and setting the bias
-- [Run without the robot hand](docs/ko/12_run_without_the_robot_hand.md): Running with the mock hardware component and how it differs from the robot hand
-- [Description](docs/ko/13_description.md): Viewing the model in RViz, URDF for other tools
+- [Mock hardware](docs/ko/12_run_without_the_robot_hand.md): Running with the mock hardware component and how it differs from the robot hand
+- [Robot model](docs/ko/13_description.md): Viewing the model in RViz, URDF for other tools
 - [ros2_control integration](docs/ko/14_ros2_control_integration.md): Adding the robot hand to the URDF and launch file of a robot run by ros2_control
-- [User controllers](docs/ko/15_user_controllers.md): Writing a controller that drives a command controller through its reference interfaces
+- [Writing a user controller](docs/ko/15_user_controllers.md): Writing a controller that drives a command controller through its reference interfaces
 
 ### Troubleshooting
 

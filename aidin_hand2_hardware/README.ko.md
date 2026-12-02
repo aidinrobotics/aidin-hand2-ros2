@@ -9,8 +9,8 @@ component를 제공합니다.
 
 | Plugin | 역할 | 문서 |
 |---|---|---|
-| `aidin_hand2_hardware/AidinHand2SystemInterface` | SDK로 로봇 핸드와 통신하는 hardware component. 손마다 하나이고 이름은 `{side}_hand_control` | [로봇 핸드 운용](../docs/ko/08_hand_operation.md) |
-| `aidin_hand2_hardware/AidinHand2MockSystemInterface` | 로봇 핸드 없이 SDK의 kinematics로 자세를 계산하는 mock hardware component | [로봇 핸드 없이 실행](../docs/ko/12_run_without_the_robot_hand.md) |
+| `aidin_hand2_hardware/AidinHand2SystemInterface` | SDK로 로봇 핸드와 통신하는 hardware component. 손마다 하나이고 이름은 `{side}_hand_control` | [동작 상태 제어](../docs/ko/08_hand_operation.md) |
+| `aidin_hand2_hardware/AidinHand2MockSystemInterface` | 로봇 핸드 없이 SDK의 kinematics로 자세를 계산하는 mock hardware component | [Mock 하드웨어](../docs/ko/12_run_without_the_robot_hand.md) |
 
 hardware component의 설정(`can_interface`·`hand_model`·`auto_home` 등)은 `aidin_hand2_description` package의
 `aidin_hand2_ros2_control` 매크로 인자로 정합니다([매크로 인자](../docs/ko/14_ros2_control_integration.md#4-매크로-인자)).
@@ -41,7 +41,7 @@ hardware node의 ROS parameter이며 실행 중에 `ros2 param set`으로 바꿀
 
 ## 관련 문서
 
-- [로봇 핸드 운용](../docs/ko/08_hand_operation.md): 상태 확인, run·stop·homing·reconnect service, 복구
+- [동작 상태 제어](../docs/ko/08_hand_operation.md): 상태 확인, run·stop·homing·reconnect service, 복구
 - [Controller 설정](../docs/ko/07_launch_and_configuration.md#3-controller-설정): parameter 목록과 기본값, 초깃값 파일, 실행 중 변경
 - [Tactile 센서](../docs/ko/11_tactile_sensors.md): tactile bias service
-- [로봇 핸드 없이 실행](../docs/ko/12_run_without_the_robot_hand.md): mock hardware component 실행과 로봇 핸드와의 차이
+- [Mock 하드웨어](../docs/ko/12_run_without_the_robot_hand.md): mock hardware component 실행과 로봇 핸드와의 차이

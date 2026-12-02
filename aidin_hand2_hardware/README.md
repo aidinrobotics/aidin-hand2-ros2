@@ -9,8 +9,8 @@ The guides are in Korean.
 
 | Plugin | Role | Guide |
 |---|---|---|
-| `aidin_hand2_hardware/AidinHand2SystemInterface` | The hardware component that talks to the robot hand through the SDK. One per robot hand, named `{side}_hand_control` | [Hand operation](../docs/ko/08_hand_operation.md) |
-| `aidin_hand2_hardware/AidinHand2MockSystemInterface` | The mock hardware component, which computes the pose with the SDK kinematics without the robot hand | [Run without the robot hand](../docs/ko/12_run_without_the_robot_hand.md) |
+| `aidin_hand2_hardware/AidinHand2SystemInterface` | The hardware component that talks to the robot hand through the SDK. One per robot hand, named `{side}_hand_control` | [Operating state control](../docs/ko/08_hand_operation.md) |
+| `aidin_hand2_hardware/AidinHand2MockSystemInterface` | The mock hardware component, which computes the pose with the SDK kinematics without the robot hand | [Mock hardware](../docs/ko/12_run_without_the_robot_hand.md) |
 
 The hardware component settings (`can_interface`, `hand_model`, `auto_home` and others) are arguments of the
 `aidin_hand2_ros2_control` macro in the `aidin_hand2_description` package
@@ -42,7 +42,7 @@ ROS parameters of the hardware node, changed at run time with `ros2 param set`.
 
 ## Guides
 
-- [Hand operation](../docs/ko/08_hand_operation.md): checking the state, the run, stop, homing and reconnect services, recovery
+- [Operating state control](../docs/ko/08_hand_operation.md): checking the state, the run, stop, homing and reconnect services, recovery
 - [Controller settings](../docs/ko/07_launch_and_configuration.md#3-controller-설정): the parameter list and defaults, the initial values file, changing them at run time
 - [Tactile sensors](../docs/ko/11_tactile_sensors.md): the tactile bias services
-- [Run without the robot hand](../docs/ko/12_run_without_the_robot_hand.md): running with the mock hardware component and how it differs from the robot hand
+- [Mock hardware](../docs/ko/12_run_without_the_robot_hand.md): running with the mock hardware component and how it differs from the robot hand

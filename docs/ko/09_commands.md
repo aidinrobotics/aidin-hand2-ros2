@@ -1,6 +1,6 @@
 [← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
 
-# 명령
+# 제어 모드와 명령
 
 homing을 마친 로봇 핸드에 목표값을 보내는 방법을 설명합니다. 제어 방식에 맞는 controller를 고르고 전환한 뒤
 명령을 보내고, controller별 설정과 effort 상한을 조정합니다. 먼저 [6. 첫 실행](06_first_run.md)을 마치십시오.
@@ -134,7 +134,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
 
 조건이 맞지 않을 때 보낸 명령은 버려집니다. 조건을 확인한 뒤 보내십시오.
 
-mock hardware component로 실행하면 homing 없이 같은 topic으로 보낼 수 있습니다([12. 로봇 핸드 없이 실행](12_run_without_the_robot_hand.md)).
+mock hardware component로 실행하면 homing 없이 같은 topic으로 보낼 수 있습니다([12. Mock 하드웨어](12_run_without_the_robot_hand.md)).
 
 명령을 한 번 적용하면 다음 명령을 받을 때까지 SDK가 마지막 명령을 유지합니다.
 같은 명령을 유지하려고 계속 publish할 필요는 없습니다.

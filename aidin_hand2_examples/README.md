@@ -18,4 +18,4 @@ skeleton claims.
 
 ## Guides
 
-- [User controllers](../docs/ko/15_user_controllers.md): how they connect, the provided skeletons, interface names, running and writing one
+- [Writing a user controller](../docs/ko/15_user_controllers.md): how they connect, the provided skeletons, interface names, running and writing one

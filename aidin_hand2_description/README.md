@@ -22,5 +22,5 @@ Korean.
 
 ## Guides
 
-- [Description](../docs/ko/13_description.md): viewing the model in RViz, a URDF for other tools
+- [Robot model](../docs/ko/13_description.md): viewing the model in RViz, a URDF for other tools
 - [ros2_control integration](../docs/ko/14_ros2_control_integration.md): adding the robot hand to your robot's URDF

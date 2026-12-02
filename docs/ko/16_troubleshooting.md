@@ -253,7 +253,7 @@ memory      not locked
 ```
 
 `scheduler` 줄이 `SCHED_FIFO 90`이 아니라 `SCHED_OTHER`이면 SDK가 제어·통신 루프를 `SCHED_FIFO` priority로
-올리지 못한 것이고, `memory` 줄이 `locked`가 아니라 `not locked`이면 memory lock이 적용되지 않은 것입니다. 동작은
+설정하지 못한 것이고, `memory` 줄이 `locked`가 아니라 `not locked`이면 memory lock이 적용되지 않은 것입니다. 동작은
 계속되지만 `deadline_misses` 필드 값이 늘어날 수 있습니다.
 [3.2 실시간 설정](03_real_time_kernel_setup.md#2-실시간-설정)의 `realtime` group과 limit을
 확인합니다.
@@ -359,7 +359,7 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field command_s
 | `homing_state` 필드 | `Succeeded` | `NotRun`·`Failed`이면 원인을 확인한 뒤 `~/home` service를 호출하고, `InProgress`이면 완료를 기다립니다([16.3.3.2 Homing이 끝나지 않음](#332-homing이-끝나지-않음)) |
 | 대상 command controller | `active`이고 chained mode가 아님 | [9.2 Controller 전환](09_commands.md#2-controller-전환)대로 전환합니다 |
 | topic 이름과 message 타입 | controller 이름 아래의 `~/cmd` topic과 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html). 왼손이면 `name` 필드의 이름이 `left_`로 시작 | [9.3 명령 message](09_commands.md#3-명령-message)를 확인합니다 |
-| `selected_source` 필드 | `1` | `2`이면 `lifecycle` 값이 `Stopped`이거나 homing 진행 중·homing 전이고, `0`이면 `lifecycle` 값이 `Connected`·`Faulted`입니다([10.3.1.1 제어 주체](10_state.md#311-제어-주체selected_source)) |
+| `selected_source` 필드 | `1` | `2`이면 `lifecycle` 값이 `Stopped`이거나, homing 진행 중·homing 전이거나, homing이나 `~/run` 뒤 명령을 받기 전이고, `0`이면 `lifecycle` 값이 `Connected`·`Faulted`입니다([10.3.1.1 제어 주체](10_state.md#311-제어-주체selected_source)) |
 
 `lifecycle` 값이 `Running`이고 `homing_state` 값이 `Succeeded`인데도 움직이지 않으면 `~/stop`이나
 `~/reconnect` service 뒤에 `~/run` 없이 `~/home` service만 호출한 경우입니다. `~/home` service는 `lifecycle`

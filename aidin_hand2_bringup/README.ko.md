@@ -26,5 +26,5 @@
 
 - [첫 실행](../docs/ko/06_first_run.md): 로봇 핸드의 첫 실행
 - [Launch 파일과 설정](../docs/ko/07_launch_and_configuration.md): launch 인자와 기본값, 설정 파일, GUI bridge
-- [로봇 핸드 없이 실행](../docs/ko/12_run_without_the_robot_hand.md): `aidin_hand2_mock.launch.py` 파일
+- [Mock 하드웨어](../docs/ko/12_run_without_the_robot_hand.md): `aidin_hand2_mock.launch.py` 파일
 - [ros2_control 통합](../docs/ko/14_ros2_control_integration.md): 로봇의 launch 파일에서 로봇 핸드 controller 실행

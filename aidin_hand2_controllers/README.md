@@ -27,7 +27,7 @@ One is active per robot hand. Targets go to its `~/cmd` topic as [`sensor_msgs/J
 
 ## Guides
 
-- [Commands](../docs/ko/09_commands.md): choosing and switching controllers, the command message, per-controller settings
-- [State](../docs/ko/10_state.md): the topics and fields the broadcasters publish
+- [Control modes and commands](../docs/ko/09_commands.md): choosing and switching controllers, the command message, per-controller settings
+- [State information](../docs/ko/10_state.md): the topics and fields the broadcasters publish
 - [Controller settings](../docs/ko/07_launch_and_configuration.md#3-controller-설정): the controller configuration file
-- [User controllers](../docs/ko/15_user_controllers.md): user controllers that drive a command controller through its reference interfaces
+- [Writing a user controller](../docs/ko/15_user_controllers.md): user controllers that drive a command controller through its reference interfaces

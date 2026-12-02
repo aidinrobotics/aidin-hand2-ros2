@@ -1,6 +1,6 @@
 [← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
 
-# Description
+# 로봇 모델
 
 로봇 핸드 모델을 RViz로 보는 방법과 ROS 2 밖의 도구에서 여는 URDF를 설명합니다. 로봇의 URDF에 로봇 핸드를 붙이는
 방법은 [14.1 URDF에 매크로 추가](14_ros2_control_integration.md#1-urdf에-매크로-추가)에 있습니다.

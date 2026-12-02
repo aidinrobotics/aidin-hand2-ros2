@@ -1,6 +1,6 @@
 [← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
 
-# 설치
+# 빌드와 설치
 
 Ubuntu 22.04와 ROS 2 Humble에서 SDK와 wrapper를 설치합니다. 설치에는 로봇 핸드와 CAN adapter가 필요하지
 않습니다. RT kernel과 CAN FD 설정은 로봇 핸드를 실행하기 전에 준비합니다.
@@ -144,7 +144,7 @@ aidin_hand2_msgs
 
 [3. 실시간 kernel 설정](03_real_time_kernel_setup.md)과 [4. CAN FD 설정](04_can_fd_setup.md)을 마쳤다면
 [6. 첫 실행](06_first_run.md)에서 로봇 핸드를 실행합니다. 로봇 핸드 없이 확인하려면
-[12. 로봇 핸드 없이 실행](12_run_without_the_robot_hand.md)을 따르십시오.
+[12. Mock 하드웨어](12_run_without_the_robot_hand.md)를 따르십시오.
 
 ## 5. 직접 빌드한 SDK 사용
 

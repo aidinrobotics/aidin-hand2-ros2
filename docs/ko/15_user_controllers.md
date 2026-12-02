@@ -1,19 +1,19 @@
 [← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
 
-# User controller
+# User controller 작성
 
 직접 작성한 제어 알고리즘을 controller_manager의 cycle 안에서 실행하려는 개발자를 위한 문서입니다. user controller는
 state interface로 로봇 핸드의 상태를 읽고, command controller의 reference interface에 목표값을 씁니다.
 제공된 skeleton을 mock hardware component로 실행해 연결을 확인한 뒤, 사용자 package에서 user controller를 작성하는 데까지
 다룹니다.
 
-[5. 설치](05_installation.md)를 마친 상태에서 시작합니다. skeleton은 mock hardware component로 실행하므로 로봇 핸드와
+[5. 빌드와 설치](05_installation.md)를 마친 상태에서 시작합니다. skeleton은 mock hardware component로 실행하므로 로봇 핸드와
 CAN adapter가 필요하지 않습니다. ros2_control 용어는 [용어](../../README.ko.md#용어)에 있습니다.
 일반 node에서 목표값만 보낸다면 user controller 없이 command controller의 `~/cmd` topic을 사용하십시오.
 방법은 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 
 이 문서는 [`aidin_hand2_examples`](../../aidin_hand2_examples/README.ko.md)·[`aidin_hand2_controllers`](../../aidin_hand2_controllers/README.ko.md)
-package를 다룹니다. `~/your_ws`는 [5. 설치](05_installation.md)에서 사용한 워크스페이스 경로이고, 명령어는 ROS 2와
+package를 다룹니다. `~/your_ws`는 [5. 빌드와 설치](05_installation.md)에서 사용한 워크스페이스 경로이고, 명령어는 ROS 2와
 워크스페이스 환경을 적용한 터미널에서
 실행합니다([5.4 설치 확인](05_installation.md#4-설치-확인)).
 
