@@ -1,7 +1,7 @@
 # Control guide
 
 실행 중인 로봇 핸드의 상태를 확인하고, homing을 수행한 뒤 목표값을 보내는 방법을 설명합니다.
-처음 실행한다면 [Bringup](04_bringup.md)으로 먼저 launch하십시오.
+처음 실행한다면 [Bringup](06_bringup.md)으로 먼저 launch하십시오.
 아래 예제는 왼손과 기본 node 이름을 사용합니다. `{side}`는 `left` 또는 `right`입니다.
 launch는 계속 실행하고, 명령은 ROS와 workspace 환경을 적용한 다른 터미널에서 실행합니다.
 
@@ -396,7 +396,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once --field li
 quick stop 확인에 실패하면 actuator가 마지막 command를 유지할 수 있으므로 전원을 차단하십시오.
 재개할 때는 `run`을 호출하고, homing 상태를 확인한 뒤 필요한 목표를 다시 보냅니다.
 종료할 때는 양손 모두 정지를 확인한 뒤 launch 터미널에서 `Ctrl-C`를 누릅니다.
-mock은 [Stop the mock](04_bringup.md#14-stop-the-mock)을 따릅니다.
+mock은 [Stop the mock](06_bringup.md#14-stop-the-mock)을 따릅니다.
 
 `Faulted` 상태에서는 전원·배선·CAN 오류 원인을 제거한 다음 재연결합니다.
 

@@ -4,7 +4,7 @@
 
 `aidin_hand2_msgs` package는 상태 message 타입을 정의합니다. command는 표준 `sensor_msgs/JointState` message를 씁니다.
 이 문서에서 필드·타입·단위와 배열 순서를 확인할 수 있습니다. message 정의 파일은 [msg/](msg)에 있습니다.
-목표 전송과 상태 관측 명령은 [Control guide](../docs/ko/05_control_guide.md)에 있습니다.
+목표 전송과 상태 관측 명령은 [Control guide](../docs/ko/07_control_guide.md)에 있습니다.
 
 ## Contents
 
@@ -78,7 +78,7 @@ joint 목표는 SDK가 finger별 도달 범위로 투영한 뒤 변환합니다.
 tactile 값은 센서가 전송한 raw value라 단위도 정규화도 없습니다. 접촉 판정 임계값은 SDK가
 기준을 제시하지 않으므로, 접촉이 없는 상태의 값과의 차이를 보십시오. `~/set_tactile_bias` service로 bias를
 설정하면 tactile 필드가 bias와의 차이를 담으며 음수일 수 있습니다. 사용법은
-[Control guide의 4.3 Tactile bias](../docs/ko/05_control_guide.md#43-tactile-bias)에 있습니다.
+[Control guide의 4.3 Tactile bias](../docs/ko/07_control_guide.md#43-tactile-bias)에 있습니다.
 
 ### 3.2 CommandState
 
@@ -125,7 +125,7 @@ joint 목표의 echo는 SDK가 도달 범위로 보정한 뒤의 값입니다.
 | `actuator_fault_name` | `string[16]` | 모두 빈 문자열 | SDK `ActuatorFault` 이름. 비어 있으면 정상 |
 
 `actuator_fault_name` 값별 점검 항목은 SDK 문서의
-[Error messages](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/15_error_messages.md#11-actuator-fault)에
+[Error messages](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/15_error_messages.md#11-actuator-fault)에
 있습니다. fault가 있는 actuator는 SDK가 command에서 mask하고 fault reset을 반복 시도하며, wrapper는 스스로
 정지하지 않습니다.
 

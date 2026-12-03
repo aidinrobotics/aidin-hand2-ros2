@@ -7,7 +7,7 @@ chainable 상위 controller skeleton 4개를 제공합니다. 일반 node에서 
 [aidin_hand2_controllers](../aidin_hand2_controllers/README.ko.md)의 command topic을 사용하면 됩니다.
 
 skeleton은 자기 `~/cmd` topic에 `sensor_msgs/JointState` message를 받아 0을 곱한 값을 하위 controller의 reference로
-전달합니다. 알고리즘 자리를 표시하는 틀이고 mock에서도 실행할 수 있습니다. 먼저 [Bringup](../docs/ko/04_bringup.md#1-mock)으로 mock 동작을 확인하십시오.
+전달합니다. 알고리즘 자리를 표시하는 틀이고 mock에서도 실행할 수 있습니다. 먼저 [Bringup](../docs/ko/06_bringup.md#1-mock)으로 mock 동작을 확인하십시오.
 
 ## Contents
 

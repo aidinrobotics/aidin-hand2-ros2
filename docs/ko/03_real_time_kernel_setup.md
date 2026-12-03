@@ -4,7 +4,7 @@ SDK의 500 Hz 제어·통신 루프와 `controller_manager` node의 update 루�
 `PREEMPT_RT` kernel과, root가 아닌 user가 real-time priority(`SCHED_FIFO`)로 실행하고 메모리를 잠글
 수 있는 permission이 필요합니다. 이 문서는 Ubuntu(x86_64 / arm64)에서 PREEMPT_RT kernel을 source에서
 빌드하고 실행 권한을 설정합니다. mock 실행에는 이 설정이 필요하지 않습니다. SDK 문서의
-[Real-time kernel setup](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/04_real_time_kernel_setup.md)과
+[Real-time kernel setup](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/04_real_time_kernel_setup.md)과
 같은 내용입니다.
 
 ## Contents
@@ -225,4 +225,4 @@ kernel_release=6.12.100-rt20  # ← 직접 입력: 제거할 kernel release
 sudo dpkg -r "linux-image-${kernel_release}" "linux-headers-${kernel_release}"
 ```
 
-설정을 마쳤다면 [CAN-FD setup](02_can_fd_setup.md)에서 통신을 준비하십시오.
+설정을 마쳤다면 [CAN-FD setup](04_can_fd_setup.md)에서 통신을 준비하십시오.

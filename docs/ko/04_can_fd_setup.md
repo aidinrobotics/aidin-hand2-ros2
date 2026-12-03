@@ -4,7 +4,7 @@ SDK는 USB CAN-FD adapter를 통해 Linux SocketCAN으로 AIDIN Hand Gen2와 통
 1 Mbit/s, data phase 5 Mbit/s). 이 문서는 **PEAK PCAN-USB FD**와 **CANable 2.0 Pro**(candleLight
 firmware) 두 adapter를 다룹니다. 사용하는 adapter를 찾아 CAN-FD로 설정하고,
 수신 frame으로 연결된 로봇 핸드의 좌우를 확인합니다. 설정 절차는 SDK 문서의
-[CAN-FD setup](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/05_can_fd_setup.md)과
+[CAN-FD setup](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/05_can_fd_setup.md)과
 같은 내용입니다.
 
 ## Contents
@@ -41,7 +41,7 @@ modinfo gs_usb   | head -2       # CANable 2.0 Pro (candleLight)
 driver를 module로 포함하며 adapter 연결 시 자동으로 load하므로 별도 설치가 필요하지 않습니다.
 `Module ... not found`는 해당 kernel에 driver가 없다는 뜻입니다. Ubuntu 기본 kernel이라면
 `sudo apt install linux-modules-extra-$(uname -r)`로 module 패키지를 설치하고, 직접 빌드한
-kernel이라면 [1.5 Configure the kernel](01_real_time_kernel_setup.md#15-configure-the-kernel)에서
+kernel이라면 [1.5 Configure the kernel](03_real_time_kernel_setup.md#15-configure-the-kernel)에서
 `CONFIG_CAN_PEAK_USB`와 `CONFIG_CAN_GS_USB`를 활성화하십시오. 공급업체 kernel도 동일한 config가
 필요하며, 재빌드 절차는 해당 공급업체 문서를 따르십시오.
 
@@ -165,5 +165,5 @@ BEGIN { win = 1.0; refresh = 1/60 }
 state 네 줄(왼손 `0x221`~`0x224`, 오른손 `0x121`~`0x124`)이 각각 500 Hz 안팎이면 정상입니다.
 
 설정한 interface 이름과 확인한 좌우 구분을 기록하십시오.
-wrapper 설치 전이라면 [Installation](03_installation.md)으로, 설치를 마쳤다면
-[2. Robot hand](04_bringup.md#2-robot-hand)로 진행합니다.
+wrapper 설치 전이라면 [Installation](05_installation.md)으로, 설치를 마쳤다면
+[2. Robot hand](06_bringup.md#2-robot-hand)로 진행합니다.

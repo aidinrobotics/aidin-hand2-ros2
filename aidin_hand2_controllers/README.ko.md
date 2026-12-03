@@ -3,7 +3,7 @@
 [전체 문서](../README.ko.md#documentation) | [English overview](README.md)
 
 원하는 제어 방식에 맞는 controller를 선택하고 목표값을 보내는 방법을 설명합니다. 처음 실행한다면
-[Bringup](../docs/ko/04_bringup.md)에서 joint position command로 동작을 확인하십시오.
+[Bringup](../docs/ko/06_bringup.md)에서 joint position command로 동작을 확인하십시오.
 controller 설정은 [7. Configuration](#7-configuration), message 필드는 [Topics](../aidin_hand2_msgs/README.ko.md)에 있습니다.
 
 `{side}`는 `left` 또는 `right`입니다. `~/cmd` topic의 `~`는 controller 이름을 나타냅니다.
@@ -66,7 +66,7 @@ joint impedance의 gain은 [6. Runtime settings](../aidin_hand2_hardware/README.
 
 wrapper의 broadcaster에는 `hand_side` parameter를 지정합니다. 발행 주기는 `update_rate` 값으로 조정하며 기본 launch는
 `hand_state`를 100 Hz, `hand_diagnostics`를 20 Hz로 발행합니다. message 필드와 읽는 방법은
-[4. Read state](../docs/ko/05_control_guide.md#4-read-state)에 있습니다.
+[4. Read state](../docs/ko/07_control_guide.md#4-read-state)에 있습니다.
 
 ## 2. Send a command
 
@@ -85,8 +85,8 @@ wrapper의 broadcaster에는 `hand_side` parameter를 지정합니다. 발행 �
 `Succeeded`인지 확인한 뒤 전송합니다. mock에서는 homing 없이 보낼 수 있습니다.
 처음 보낼 때와 controller를 바꾼 뒤에는 16개 이름을 모두 담아 보내십시오.
 
-실제 topic 전송 명령은 [3. Send a command](../docs/ko/05_control_guide.md#3-send-a-command)에,
-service 호출과 상태 확인은 같은 문서의 [Prepare the robot hand](../docs/ko/05_control_guide.md#2-prepare-the-robot-hand)에 있습니다.
+실제 topic 전송 명령은 [3. Send a command](../docs/ko/07_control_guide.md#3-send-a-command)에,
+service 호출과 상태 확인은 같은 문서의 [Prepare the robot hand](../docs/ko/07_control_guide.md#2-prepare-the-robot-hand)에 있습니다.
 상위 controller에서 연결하는 방법은 [6. Chaining](#6-chaining)에 있습니다.
 
 ## 3. Switch controllers
@@ -185,7 +185,7 @@ CAN 연결과 homing은 필요하지 않습니다.
 | service | run·stop·home·reconnect를 제공하지 않습니다 |
 
 mock은 controller 연결과 목표값 전달을 확인하는 용도입니다. 로봇 핸드의 운동·힘 응답을 재현하지 않습니다.
-실행 절차는 [1. Mock](../docs/ko/04_bringup.md#1-mock)에 있습니다.
+실행 절차는 [1. Mock](../docs/ko/06_bringup.md#1-mock)에 있습니다.
 
 ## 6. Chaining
 

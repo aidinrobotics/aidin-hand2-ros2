@@ -99,12 +99,12 @@ find /usr/local ~/.local -name aidin_hand2Config.cmake -print 2>/dev/null
 printf '%s\n' "$CMAKE_PREFIX_PATH" | tr ':' '\n'
 ```
 
-- 출력이 없으면 [2. Install the SDK](03_installation.md#2-install-the-sdk)대로 SDK를 install합니다.
+- 출력이 없으면 [2. Install the SDK](05_installation.md#2-install-the-sdk)대로 SDK를 install합니다.
 - `~/.local` 아래에만 있으면 build하는 shell에서 `CMAKE_PREFIX_PATH`에 `$HOME/.local`을 넣습니다.
   SDK build tree(`cpp/build`)를 prefix로 넣지 마십시오.
 - 두 곳 이상 나오면 prefix가 혼재한 상태입니다. `find_package`가 어느 쪽을 찾을지 정해지지 않으므로
   하나만 남기고 지웁니다. 지우는 절차는 SDK 문서의
-  [SDK build & install](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/06_sdk_build_and_install.md#5-uninstall)
+  [SDK build & install](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/06_sdk_build_and_install.md#5-uninstall)
   5장에 있습니다.
 
 ### 2.3 rosdep fails
@@ -206,7 +206,7 @@ invalid numeric hardware parameter: <text>
 ```
 
 CAN 층은 [6. Communication](#6-communication)으로 확인하고, 문구별 조치는 SDK 문서의
-[Error messages](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/15_error_messages.md)에
+[Error messages](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/15_error_messages.md)에
 있습니다.
 
 ### 3.5 The hands are swapped between interfaces
@@ -463,7 +463,7 @@ SCHED_FIFO not applied (need privileges) — continuing without realtime schedul
 ```
 
 SDK가 제어·통신 루프를 `SCHED_FIFO` priority 90으로 올리지 못한 경우입니다. 동작은 계속되지만
-`deadline_misses` 값이 늘어날 수 있습니다. [Real-time kernel setup](01_real_time_kernel_setup.md) 2장의 `realtime`
+`deadline_misses` 값이 늘어날 수 있습니다. [Real-time kernel setup](03_real_time_kernel_setup.md) 2장의 `realtime`
 group과 limit을 확인합니다.
 
 ```bash
@@ -478,7 +478,7 @@ applied` log의 `CPU affinity` 값과 `running on CPU` 값이 다르면 적용�
 
 ## 6. Communication
 
-CAN 층의 문제는 wrapper와 무관하게 [1.4 Verify the link](02_can_fd_setup.md#14-verify-the-link)의 절차로
+CAN 층의 문제는 wrapper와 무관하게 [1.4 Verify the link](04_can_fd_setup.md#14-verify-the-link)의 절차로
 확인합니다.
 
 ```bash

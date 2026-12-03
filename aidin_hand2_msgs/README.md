@@ -5,4 +5,4 @@ The [package guide (Korean)](README.ko.md) covers message fields, units,
 and joint and actuator array order. Definitions are in [msg/](msg).
 
 Topic publishing, service calls and monitoring are covered in the
-[Control guide (Korean)](../docs/ko/05_control_guide.md).
+[Control guide (Korean)](../docs/ko/07_control_guide.md).

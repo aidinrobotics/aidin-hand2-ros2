@@ -8,9 +8,9 @@ A `ros2_control` wrapper for controlling AIDIN Hand Gen2 from ROS 2. Send target
 read state topics, and use services for homing, stopping and recovery. The wrapper provides a mock
 that runs without the robot hand, plus URDF and launch configuration for integration into your robot.
 
-[![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-0.8.x-blue)](aidin_hand2.repos) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#system-requirements)
+[![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-0.8.x-blue)](https://github.com/aidinrobotics/aidin-hand2-sdk/tree/v0.8.x) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#system-requirements)
 
-[Install](docs/ko/03_installation.md) | [Documentation](#documentation) | [Changelog](CHANGELOG.md) | [Official Site](https://www.aidinrobotics.co.kr/) | English | [한국어](README.ko.md)
+[Install](docs/ko/05_installation.md) | [Documentation](#documentation) | [Changelog](CHANGELOG.md) | [Official Site](https://www.aidinrobotics.co.kr/) | English | [한국어](README.ko.md)
 
 </div>
 
@@ -33,7 +33,7 @@ We verify that the wrapper builds and runs on the configuration below.
 | Operating System | Ubuntu 22.04 |
 | ROS 2 | Humble |
 | Control framework | `ros2_control` |
-| SDK | `aidin_hand2` 0.8.x ([`aidin_hand2.repos`](aidin_hand2.repos)) |
+| SDK | `aidin_hand2` 0.8.x ([`v0.8.x` branch](https://github.com/aidinrobotics/aidin-hand2-sdk/tree/v0.8.x), [`aidin_hand2.repos`](aidin_hand2.repos)) |
 | CAN interface | For the robot hand: USB CAN-FD adapter (SocketCAN), 1 Mbit/s nominal, 5 Mbit/s data phase |
 
 ## Architecture
@@ -88,7 +88,7 @@ first. The full definitions are in the [ros2_control documentation](https://cont
 
 `active` applies to both controllers and hardware components, and neither is the lifecycle the SDK
 reports. The table that separates the three is in
-[1. Lifecycle](docs/ko/05_control_guide.md#1-lifecycle).
+[1. Lifecycle](docs/ko/07_control_guide.md#1-lifecycle).
 
 ## Getting started
 
@@ -97,10 +97,10 @@ The detailed guides are currently in Korean.
 
 | Goal | Reading order |
 |---|---|
-| Try without the robot hand | [Installation](docs/ko/03_installation.md) → [1. Mock](docs/ko/04_bringup.md#1-mock) |
-| Run the robot hand | [Installation](docs/ko/03_installation.md) → [Real-time kernel setup](docs/ko/01_real_time_kernel_setup.md) and [CAN-FD setup](docs/ko/02_can_fd_setup.md) → [2. Robot hand](docs/ko/04_bringup.md#2-robot-hand) |
-| Control a running robot hand | [Control guide](docs/ko/05_control_guide.md) — Check state → home → send targets → observe and stop |
-| Integrate into your robot | Verify standalone [Bringup](docs/ko/04_bringup.md) → [Add to your robot](aidin_hand2_bringup/README.ko.md#7-add-to-your-robot) |
+| Try without the robot hand | [Installation](docs/ko/05_installation.md) → [1. Mock](docs/ko/06_bringup.md#1-mock) |
+| Run the robot hand | [Hardware setup](docs/ko/02_hardware_setup.md) → [Installation](docs/ko/05_installation.md) → [Real-time kernel setup](docs/ko/03_real_time_kernel_setup.md) and [CAN-FD setup](docs/ko/04_can_fd_setup.md) → [2. Robot hand](docs/ko/06_bringup.md#2-robot-hand) |
+| Control a running robot hand | [Control guide](docs/ko/07_control_guide.md) — Check state → home → send targets → observe and stop |
+| Integrate into your robot | Verify standalone [Bringup](docs/ko/06_bringup.md) → [Add to your robot](aidin_hand2_bringup/README.ko.md#7-add-to-your-robot) |
 
 The joint names this documentation uses and each joint's rotation direction can be
 checked by moving them in the viewer below.
@@ -117,12 +117,14 @@ Follow the common guides for installation, the first run and control. Package RE
 
 ### User guides
 
-- [Installation](docs/ko/03_installation.md) — SDK installation and wrapper build
-- [Real-time kernel setup](docs/ko/01_real_time_kernel_setup.md) — PREEMPT_RT kernel and real-time permissions
-- [CAN-FD setup](docs/ko/02_can_fd_setup.md) — CAN interface setup and receive checks
-- [Bringup](docs/ko/04_bringup.md) — First run with mock or robot hand, homing, first command, stop
-- [Control guide](docs/ko/05_control_guide.md) — Lifecycle, topic commands, service calls, monitoring, stop, recovery and QoS
-- [Troubleshooting](docs/ko/06_troubleshooting.md) — Build, launch, control and communication problems
+- [Specification](docs/ko/01_specification.md) — Key specifications, joint and actuator order, tactile sensor numbers
+- [Hardware setup](docs/ko/02_hardware_setup.md) — Mounting and wiring
+- [Installation](docs/ko/05_installation.md) — SDK installation and wrapper build
+- [Real-time kernel setup](docs/ko/03_real_time_kernel_setup.md) — PREEMPT_RT kernel and real-time permissions
+- [CAN-FD setup](docs/ko/04_can_fd_setup.md) — CAN interface setup and receive checks
+- [Bringup](docs/ko/06_bringup.md) — First run with mock or robot hand, homing, first command, stop
+- [Control guide](docs/ko/07_control_guide.md) — Lifecycle, topic commands, service calls, monitoring, stop, recovery and QoS
+- [Troubleshooting](docs/ko/08_troubleshooting.md) — Build, launch, control and communication problems
 
 ### Packages
 
@@ -137,11 +139,11 @@ Follow the common guides for installation, the first run and control. Package RE
 
 ## Related repositories
 
-- [aidin-hand2-sdk](https://github.com/aidinrobotics/aidin-hand2-sdk) — C++ SDK
+- [aidin-hand2-sdk](https://github.com/aidinrobotics/aidin-hand2-sdk) — C++ SDK. The SDK and documents that match this version of the wrapper are on the [`v0.8.x` branch](https://github.com/aidinrobotics/aidin-hand2-sdk/tree/v0.8.x).
 - [aidin-hand2-gui](https://github.com/aidinrobotics/aidin-hand2-gui) — GUI
 
 Three of the SDK documents matter to a reader of this wrapper.
 
-- [C++ guide](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/en/07_cpp_usage_guide.md) — the lifecycle, homing and command semantics that this wrapper exposes
-- [Workspace limits](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/en/14_workspace_limits.md) — the reachable range that the SDK projects a joint target into
-- [Error messages](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/en/15_error_messages.md) — the text that a failed service returns
+- [C++ guide](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/en/07_cpp_usage_guide.md) — the lifecycle, homing and command semantics that this wrapper exposes
+- [Workspace limits](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/en/14_workspace_limits.md) — the reachable range that the SDK projects a joint target into
+- [Error messages](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/en/15_error_messages.md) — the text that a failed service returns

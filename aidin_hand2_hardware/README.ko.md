@@ -33,7 +33,7 @@ service는 `std_srvs/srv/Trigger` 타입이며 요청 인자는 없습니다. mo
 
 service 호출 조건은 `hand_diagnostics.lifecycle` 값으로 확인합니다. 상태의 의미와
 controller의 `active`·homing 상태의 차이는
-[Lifecycle](../docs/ko/05_control_guide.md#1-lifecycle)에서 먼저 확인하십시오.
+[Lifecycle](../docs/ko/07_control_guide.md#1-lifecycle)에서 먼저 확인하십시오.
 
 ### 1.2 Service calls
 
@@ -51,12 +51,12 @@ controller의 `active`·homing 상태의 차이는
 | `~/set_tactile_bias` | `Connected` · `Running` · `Stopped` | 변화 없음 | 없음 | 없음 | `tactile bias set — current tactile values are now zero` |
 | `~/reset_tactile_bias` | `Connected` · `Running` · `Stopped` | 변화 없음 | 없음 | 없음 | `tactile bias reset — tactile values are raw again` |
 
-tactile bias의 사용법은 [4.3 Tactile bias](../docs/ko/05_control_guide.md#43-tactile-bias)에 있습니다.
+tactile bias의 사용법은 [4.3 Tactile bias](../docs/ko/07_control_guide.md#43-tactile-bias)에 있습니다.
 
 표에 없는 state에서 호출하거나 제한 시간 안에 확인되지 않으면 `success` 필드가 `false`이고 `message`
 필드에 SDK 예외 문구가 그대로 들어갑니다. 이미 postcondition을 만족하는 state에서 호출하면(`Running` 상태에서
 `~/run`, `Stopped` 상태에서 `~/stop`) 아무 동작 없이 성공을 반환합니다. 문구별 조치는 SDK 문서의
-[Error messages](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/15_error_messages.md)에
+[Error messages](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/15_error_messages.md)에
 있습니다.
 
 호출은 인자 없이 합니다.
@@ -176,7 +176,7 @@ service 없이 `Running` 상태로 복귀합니다. `auto_reconnect_home=true`�
   오해하지 않도록 `lifecycle` 값과 `control_cycles` 값을 함께 감시하십시오. 시한을 넘기면 `Faulted`로
   남고 `~/reconnect` service를 직접 호출해야 합니다.
 - 복구 중에는 broadcaster가 마지막 state를 같은 주기로 반복 발행합니다. 판단 기준은
-  [4.4 Monitoring](../docs/ko/05_control_guide.md#44-monitoring)에 있습니다.
+  [4.4 Monitoring](../docs/ko/07_control_guide.md#44-monitoring)에 있습니다.
 
 ## 5. Shutdown
 

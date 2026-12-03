@@ -1,7 +1,7 @@
 # Bringup
 
 설치한 wrapper로 mock 또는 로봇 핸드를 실행하고, 첫 command와 종료까지 확인합니다.
-먼저 [Installation](03_installation.md)을 마치십시오. 기존 로봇에 연결할 때는 단독 동작을 확인한 뒤
+먼저 [Installation](05_installation.md)을 마치십시오. 기존 로봇에 연결할 때는 단독 동작을 확인한 뒤
 [7. Add to your robot](../../aidin_hand2_bringup/README.ko.md#7-add-to-your-robot)으로 진행합니다.
 
 예제는 왼손을 사용하며 로봇 핸드의 CAN interface는 `can0`입니다. `{side}`는 `left` 또는 `right`입니다.
@@ -114,12 +114,12 @@ mock을 실행한 터미널에서 `Ctrl-C`를 누르고 종료될 때까지 기�
 
 ## 2. Robot hand
 
-[Real-time kernel setup](01_real_time_kernel_setup.md)과 [CAN-FD setup](02_can_fd_setup.md)을 마친 뒤
+[Real-time kernel setup](03_real_time_kernel_setup.md)과 [CAN-FD setup](04_can_fd_setup.md)을 마친 뒤
 진행합니다. `aidin_hand2.launch.py`를 실행하면 로봇 핸드에 연결하고 actuator를 enable합니다.
 
 ### 2.1 Check the host
 
-[Real-time kernel setup](01_real_time_kernel_setup.md)의 결과를 확인합니다.
+[Real-time kernel setup](03_real_time_kernel_setup.md)의 결과를 확인합니다.
 
 ```bash
 cat /sys/kernel/realtime        # 1
@@ -127,7 +127,7 @@ ulimit -r                       # 99
 ulimit -l                       # unlimited
 ```
 
-[CAN-FD setup](02_can_fd_setup.md)의 결과를 확인합니다.
+[CAN-FD setup](04_can_fd_setup.md)의 결과를 확인합니다.
 
 ```bash
 ip -details link show can0 | grep -E '<FD>|bitrate'   # <FD>가 있고 bitrate 두 줄이 나와야 합니다
@@ -215,7 +215,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --field homing_st
 > [!IMPORTANT]
 > SDK는 joint 목표를 finger별 도달 범위로 투영한 뒤 적용합니다. self-collision, 주변 물체, 속도는
 > 검사하지 않으므로 충돌·속도·힘 제한은 상위 application이 따로 걸어야 합니다. 범위 모델은 SDK
-> 문서의 [Workspace limits](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/14_workspace_limits.md)에
+> 문서의 [Workspace limits](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/14_workspace_limits.md)에
 > 있습니다.
 
 [1.3 Send a command](#13-send-a-command)과 같은 command를 로봇 핸드에 전송합니다. 목표 단위는 rad입니다.
@@ -291,4 +291,4 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 단독 실행은 여기까지입니다. 기존 로봇에 로봇 핸드를 추가할 때는
 [7. Add to your robot](../../aidin_hand2_bringup/README.ko.md#7-add-to-your-robot)으로 진행하십시오.
 
-반복적인 제어 작업과 종류별 명령 예제는 [Control guide](05_control_guide.md)를 참고하십시오.
+반복적인 제어 작업과 종류별 명령 예제는 [Control guide](07_control_guide.md)를 참고하십시오.

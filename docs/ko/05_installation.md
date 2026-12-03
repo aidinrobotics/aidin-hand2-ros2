@@ -81,7 +81,7 @@ mock도 SDK의 kinematics를 사용하므로 SDK 설치가 필요합니다. SDK 
 cd ~/your_ws/src/aidin-hand2-sdk
 ```
 
-SDK의 [SDK build & install](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/06_sdk_build_and_install.md)
+SDK의 [SDK build & install](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/06_sdk_build_and_install.md)
 1~3장에 따라 의존성 설치, 빌드와 설치를 수행하십시오. SDK 문서가 저장소 root를
 요구하는 명령은 위 경로에서 실행합니다. mock만 사용할 때는 SDK 문서 머리의 RT·CAN 준비와
 4장의 로봇 핸드 실행을 수행할 필요가 없습니다.
@@ -145,6 +145,6 @@ aidin_hand2_hardware
 aidin_hand2_msgs
 ```
 
-이어서 [1. Mock](04_bringup.md#1-mock)에서 목표값을 보내 동작을 확인하십시오.
-로봇 핸드를 실행할 때는 [Real-time kernel setup](01_real_time_kernel_setup.md)과
-[CAN-FD setup](02_can_fd_setup.md)을 마친 뒤 [2. Robot hand](04_bringup.md#2-robot-hand)로 진행합니다.
+이어서 [1. Mock](06_bringup.md#1-mock)에서 목표값을 보내 동작을 확인하십시오.
+로봇 핸드를 실행할 때는 [Real-time kernel setup](03_real_time_kernel_setup.md)과
+[CAN-FD setup](04_can_fd_setup.md)을 마친 뒤 [2. Robot hand](06_bringup.md#2-robot-hand)로 진행합니다.

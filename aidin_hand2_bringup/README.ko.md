@@ -4,7 +4,7 @@
 
 `aidin_hand2_bringup` package는 로봇 핸드와 mock을 실행하는 launch 파일과 controller 설정을 제공합니다.
 이 문서에서 launch 인자·기본값·설정 파일과 기존 로봇에 추가하는 순서를 확인할 수 있습니다.
-첫 실행은 [Bringup](../docs/ko/04_bringup.md)을 따라 하십시오. `{side}`는 `left` 또는 `right`입니다.
+첫 실행은 [Bringup](../docs/ko/06_bringup.md)을 따라 하십시오. `{side}`는 `left` 또는 `right`입니다.
 URDF 시각화는 [aidin_hand2_description](../aidin_hand2_description/README.ko.md#3-descriptionlaunchpy)에서 제공합니다.
 
 ## Contents
@@ -209,7 +209,7 @@ controller_manager parameter 파일은 backend마다 하나입니다. 둘 모두
 ## 7. Add to your robot
 
 기존 로봇의 `robot_state_publisher`와 `ros2_control_node`에 왼손을 추가하는 예입니다.
-먼저 [Bringup](../docs/ko/04_bringup.md)으로 로봇 핸드의 단독 동작을 확인하십시오.
+먼저 [Bringup](../docs/ko/06_bringup.md)으로 로봇 핸드의 단독 동작을 확인하십시오.
 아래 경로는 사용자의 로봇 package에 있는 파일의 예시입니다.
 
 | Order | Your file (example) | Change |
@@ -243,7 +243,7 @@ control_node = Node(
 ```
 
 기존 로봇 launch를 실행한 뒤 다른 터미널에서 환경을 적용하고 연결을 확인합니다.
-SDK를 사용자 경로에 설치했다면 launch 터미널에는 [3. Build the wrapper](../docs/ko/03_installation.md#3-build-the-wrapper)의
+SDK를 사용자 경로에 설치했다면 launch 터미널에는 [3. Build the wrapper](../docs/ko/05_installation.md#3-build-the-wrapper)의
 `LD_LIBRARY_PATH` 설정도 적용하십시오.
 
 ```bash
@@ -280,6 +280,6 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
 
 `hand_diagnostics` topic의 `lifecycle` 값이 `Running`이면 hardware component가 동작 중입니다. `~/home`
 service로 homing을 마쳐 `homing_state` 값이 `Succeeded`가 되면 command를 받을 준비가 된 상태입니다.
-homing과 첫 command는 [2.4 Home](../docs/ko/04_bringup.md#24-home)부터 따라 확인하십시오.
+homing과 첫 command는 [2.4 Home](../docs/ko/06_bringup.md#24-home)부터 따라 확인하십시오.
 controller 선택과 전환은 [Controllers](../aidin_hand2_controllers/README.ko.md)에, homing과 복구 service는
 [Services](../aidin_hand2_hardware/README.ko.md)에, topic은 [Topics](../aidin_hand2_msgs/README.ko.md)에 있습니다.

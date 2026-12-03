@@ -90,7 +90,7 @@ Joint impedance control is under development; do not use the impedance skeleton 
 
 ## Running a skeleton
 
-Complete [Installation](../docs/ko/03_installation.md) and source the ROS 2 and workspace environments
+Complete [Installation](../docs/ko/05_installation.md) and source the ROS 2 and workspace environments
 in each terminal. Bring up the mock first, which leaves the joint position command controller active.
 The mock exports the joint and actuator state interfaces but no tactile, so keep `read_tactile: false`
 there; the tactile members stay NaN.
