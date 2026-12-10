@@ -136,6 +136,7 @@ async def test(dashboard):
         await c.until(lambda s: s['left']['lifecycle'] == 3)
         assert c.state['left']['actuators']['0']['error'] == 'OverCurrentError'
         await c.until(lambda s: 'E507' in s['left'].get('alert_message', ''))
+        assert '\n' not in c.state['left']['alert_message'] and 'Diagnostics' not in c.state['left']['alert_message']
         assert (await c.request('clear_fault'))['ok']
         await fixture('quiet')
         await c.until(lambda s: not s['left']['present'])

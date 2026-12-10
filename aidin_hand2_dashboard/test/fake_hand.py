@@ -84,7 +84,9 @@ class FakeHand(Node):
             self.fault = not self.fault
             self.lifecycle = 3 if self.fault else 1
             if self.fault:
-                self.get_logger().error('[E507] actuator error limit reached: thumb_actuator0')
+                # The SDK follows the first line with a Diagnostics block
+                self.get_logger().error(
+                    '[E507] actuator error limit reached: thumb_actuator0\n--- Diagnostics ---\nalert  Error')
         elif op == 'fixture_quiet':
             self.quiet = not self.quiet
         response.success = True

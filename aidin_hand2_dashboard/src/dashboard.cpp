@@ -210,7 +210,9 @@ class Dashboard : public rclcpp::Node {
         h.state["alert_message"] = code ? "Error E" + std::to_string(code) : (alert == 1 ? "Warning" : "Error");
         for (auto it = h.logs.rbegin(); it != h.logs.rend(); ++it)
           if ((*it)["level"].asInt() >= 30 && (!code || (*it)["message"].asString().find(tag) != std::string::npos)) {
-            h.state["alert_message"] = (*it)["message"]; break;
+            // The SDK appends a Diagnostics block after the first line, which the alert leaves out
+            const std::string text = (*it)["message"].asString();
+            h.state["alert_message"] = text.substr(0, text.find('\n')); break;
           }
       }
       full["hands"][side] = h.state;
