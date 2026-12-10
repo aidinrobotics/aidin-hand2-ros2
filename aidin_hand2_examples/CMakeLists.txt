@@ -11,7 +11,7 @@ find_package(controller_interface REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(realtime_tools REQUIRED)
-find_package(aidin_hand2 0.8 REQUIRED)  # 0.x treats a minor bump as breaking
+find_package(aidin_hand2 1.0 REQUIRED)
 
 # One chainable upper controller skeleton per command controller, in a single plugin library
 # named by plugin/aidin_hand2_examples_plugins.xml
@@ -44,6 +44,6 @@ pluginlib_export_plugin_description_file(
   controller_interface plugin/aidin_hand2_examples_plugins.xml)
 
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
-install(FILES README.md EXAMPLE.md DESTINATION share/${PROJECT_NAME})
+install(FILES README.md DESTINATION share/${PROJECT_NAME})
 
 ament_package()

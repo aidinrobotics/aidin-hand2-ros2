@@ -3,147 +3,67 @@
 
 #include "aidin_hand2_controllers/hand_state_broadcaster.hpp"
 
-#include <array>
+#include <algorithm>
+#include <cctype>
 #include <cstdint>
+#include <limits>
+#include <optional>
 #include <string>
 #include <vector>
 
-#include <aidin_hand2/types/description.hpp>
-
 // --------------------------- State interface name ---------------------------
 //   side       ∈ {left, right}
-//   finger     ∈ {thumb, index, middle, ring, baby}
+//   area       ∈ the hand model's tactile areas in lower case, such as thumb or palm
 //
 //   state interface : {side}_{joint}/position                          (rad)
-//                     {side}_{actuator}/position_cnt                   (encoder count)
+//                     {side}_{joint}/velocity                          (rad/s)
+//                     {side}_{active_joint}/effort                     (N·m)
+//                     {side}_{actuator}/position_count                 (encoder count)
 //                     {side}_{actuator}/velocity_rpm                   (rpm)
 //                     {side}_{actuator}/current_ma                     (mA)
-//                     {side}_{finger}_sensor/tactile_1..17
-//                     {side}_palm_sensor/palm1_upper_1..20
-//                     {side}_palm_sensor/palm1_lower_1..20
-//                     {side}_palm_sensor/palm2_1..18
+//                     {side}_{area}_sensor/tactile_0..
 //                     {side}_commanded/...                             (command echo)
 //                     {side}_timestamp/sec, nanosec                    (observation clock)
 //   published topic : ~/hand_state
 //                     (aidin_hand2_msgs/HandState)
 //
 //   Claim order, shared by state_interface_configuration and update
-//     [0..20]    joint position                          21
-//     [21..36]   actuator position_cnt                   16
-//     [37..52]   actuator velocity_rpm                   16
-//     [53..68]   actuator current_ma                     16
-//     [69..153]  finger tactile                          5 x 17 = 85
-//     [154..211] palm tactile                            20 + 20 + 18 = 58
-//     [212..214] command scalar, mode, type, source      3
-//     [215..230] command input joint target              16
-//     [231..310] command per-actuator, 5 interleaved     16 x 5 = 80
-//     [311..312] timestamp sec, nanosec                  2
+//     joint position, joint velocity           per joint
+//     active joint effort                      per active joint
+//     actuator position, velocity, current     per actuator
+//     tactile                                  per taxel, in tactile area order
+//     command_mode, setpoint_mode, source      3
+//     command target in rad                    per active joint
+//     command per actuator, 4 interleaved      per actuator x 4
+//     timestamp sec, nanosec                   2
 //
-//   The offsets below index that order, and all_state_interface_names appends in it
+//   on_configure builds the names in that order and records where each group starts in layout_
 
 namespace aidin_hand2_controllers
 {
 
 namespace ah2 = aidin_hand2;
-
-// Interface names without the prefix
-// The position in the list is the joint index, the coupled joint4 of each digit included
-constexpr std::array<const char *, ah2::kJointCount> kJointBaseNames = {
-  "thumb_joint0",
-  "thumb_joint1",
-  "thumb_joint2",
-  "thumb_joint3",
-  "thumb_joint4",
-  "index_joint1",
-  "index_joint2",
-  "index_joint3",
-  "index_joint4",
-  "middle_joint1",
-  "middle_joint2",
-  "middle_joint3",
-  "middle_joint4",
-  "ring_joint1",
-  "ring_joint2",
-  "ring_joint3",
-  "ring_joint4",
-  "baby_joint1",
-  "baby_joint2",
-  "baby_joint3",
-  "baby_joint4",
-};
-
-// The position in the list is the active joint index, which the command echo is ordered by
-constexpr std::array<const char *, ah2::kActiveJointCount> kActiveJointBaseNames = {
-  "thumb_joint0",
-  "thumb_joint1",
-  "thumb_joint2",
-  "thumb_joint3",
-  "index_joint1",
-  "index_joint2",
-  "index_joint3",
-  "middle_joint1",
-  "middle_joint2",
-  "middle_joint3",
-  "ring_joint1",
-  "ring_joint2",
-  "ring_joint3",
-  "baby_joint1",
-  "baby_joint2",
-  "baby_joint3",
-};
-
-// The position in the list is the actuator index
-constexpr std::array<const char *, ah2::kActuatorCount> kActuatorBaseNames = {
-  "thumb_actuator0",
-  "thumb_actuator1",
-  "thumb_actuator2",
-  "thumb_actuator3",
-  "index_actuator1",
-  "index_actuator2",
-  "index_actuator3",
-  "middle_actuator1",
-  "middle_actuator2",
-  "middle_actuator3",
-  "ring_actuator1",
-  "ring_actuator2",
-  "ring_actuator3",
-  "baby_actuator1",
-  "baby_actuator2",
-  "baby_actuator3",
-};
-
-// The position in the list is the tactile block index
-constexpr std::array<const char *, ah2::kFingerCount> kFingerNames = {
-  "thumb",
-  "index",
-  "middle",
-  "ring",
-  "baby",
-};
+using CommandedState = aidin_hand2_msgs::msg::CommandedState;
 
 constexpr char kPositionInterface[] = "position";
-constexpr char kPositionCntInterface[] = "position_cnt";
+constexpr char kVelocityInterface[] = "velocity";
+constexpr char kEffortInterface[] = "effort";
+constexpr char kPositionCountInterface[] = "position_count";
 constexpr char kVelocityRpmInterface[] = "velocity_rpm";
 constexpr char kCurrentMaInterface[] = "current_ma";
 
 constexpr char kSensorSuffix[] = "_sensor";
-constexpr char kPalmSensorComponent[] = "palm_sensor";
 constexpr char kTactilePrefix[] = "tactile_";
-constexpr char kPalm1UpperRegion[] = "palm1_upper";
-constexpr char kPalm1LowerRegion[] = "palm1_lower";
-constexpr char kPalm2Region[] = "palm2";
 
 constexpr char kCommandedComponent[] = "commanded";
-constexpr char kControllerInputModeInterface[] = "controller_input_mode";
-constexpr char kControllerOutputTypeInterface[] = "controller_output_type";
-constexpr char kSelectedSourceInterface[] = "selected_source";
-constexpr char kControllerInputTargetInterface[] = "controller_input_target_position_rad";
-constexpr char kControllerInputActuatorPositionInterface[] =
-  "controller_input_target_position_cnt";
-constexpr char kControllerInputActuatorEffortInterface[] = "controller_input_target_effort_pct";
-constexpr char kControllerOutputPositionInterface[] = "controller_output_target_position_cnt";
-constexpr char kControllerOutputEffortInterface[] = "controller_output_target_effort_pct";
-constexpr char kCommandedMaxEffortInterface[] = "max_effort_pct";
+constexpr char kCommandModeInterface[] = "command_mode";
+constexpr char kSetpointModeInterface[] = "setpoint_mode";
+constexpr char kSourceInterface[] = "source";
+constexpr char kTargetPositionRadInterface[] = "target_position_rad";
+constexpr char kTargetPositionCountInterface[] = "target_position_cnt";
+constexpr char kTargetEffortInterface[] = "target_effort_pct";
+constexpr char kSetpointPositionCountInterface[] = "setpoint_position_cnt";
+constexpr char kSetpointEffortInterface[] = "setpoint_effort_pct";
 
 constexpr char kTimestampComponent[] = "timestamp";
 constexpr char kStampSecInterface[] = "sec";
@@ -151,84 +71,35 @@ constexpr char kStampNanosecInterface[] = "nanosec";
 
 namespace
 {
-constexpr std::size_t kJointOffset = 0;
-constexpr std::size_t kActuatorPositionOffset = 21;
-constexpr std::size_t kActuatorVelocityOffset = 37;
-constexpr std::size_t kActuatorCurrentOffset = 53;
-constexpr std::size_t kFingerTactileOffset = 69;
-constexpr std::size_t kPalmTactileOffset = 154;
-constexpr std::size_t kControllerInputModeOffset = 212;
-constexpr std::size_t kControllerOutputTypeOffset = 213;
-constexpr std::size_t kSelectedSourceOffset = 214;
-constexpr std::size_t kControllerInputJointOffset = 215;
-constexpr std::size_t kCommandedActuatorOffset = 231;
-constexpr std::size_t kCommandedActuatorStride = 5;
-constexpr std::size_t kTimestampSecOffset = 311;
-constexpr std::size_t kTimestampNanosecOffset = 312;
-constexpr std::size_t kStateInterfaceCount = kTimestampNanosecOffset + 1;
+// The per-actuator command echo, interleaved in this order
+constexpr std::size_t kTargetPositionField = 0;
+constexpr std::size_t kTargetEffortField = 1;
+constexpr std::size_t kSetpointPositionField = 2;
+constexpr std::size_t kSetpointEffortField = 3;
+constexpr std::size_t kCommandedActuatorStride = 4;
 
-void append_finger_tactile(std::vector<std::string> & names, const std::string & sensor)
+// The message field of one tactile area
+std::vector<std::int32_t> & tactile_field(
+  aidin_hand2_msgs::msg::HandState & message, ah2::TactileArea area)
 {
-  for (std::size_t cell = 1; cell <= ah2::kTactileTaxelsPerFinger; ++cell) {
-    names.push_back(sensor + "/" + kTactilePrefix + std::to_string(cell));
+  switch (area) {
+    case ah2::TactileArea::Thumb: return message.tactile_thumb;
+    case ah2::TactileArea::Index: return message.tactile_index;
+    case ah2::TactileArea::Middle: return message.tactile_middle;
+    case ah2::TactileArea::Ring: return message.tactile_ring;
+    case ah2::TactileArea::Baby: return message.tactile_baby;
+    case ah2::TactileArea::Palm: return message.tactile_palm;
   }
+  return message.tactile_palm;
 }
 
-void append_palm_region(
-  std::vector<std::string> & names, const std::string & sensor, const std::string & region,
-  std::size_t count)
+// "Thumb" -> "thumb_sensor"
+std::string tactile_sensor(ah2::TactileArea area)
 {
-  for (std::size_t cell = 1; cell <= count; ++cell) {
-    names.push_back(sensor + "/" + region + "_" + std::to_string(cell));
-  }
-}
-
-std::vector<std::string> all_state_interface_names(const std::string & prefix)
-{
-  std::vector<std::string> names;
-  names.reserve(kStateInterfaceCount);
-
-  for (const char * joint : kJointBaseNames) {
-    names.push_back(prefix + joint + "/" + kPositionInterface);
-  }
-  for (const char * actuator : kActuatorBaseNames) {
-    names.push_back(prefix + actuator + "/" + kPositionCntInterface);
-  }
-  for (const char * actuator : kActuatorBaseNames) {
-    names.push_back(prefix + actuator + "/" + kVelocityRpmInterface);
-  }
-  for (const char * actuator : kActuatorBaseNames) {
-    names.push_back(prefix + actuator + "/" + kCurrentMaInterface);
-  }
-
-  for (const char * finger : kFingerNames) {
-    append_finger_tactile(names, prefix + finger + kSensorSuffix);
-  }
-  const std::string palm = prefix + kPalmSensorComponent;
-  append_palm_region(names, palm, kPalm1UpperRegion, ah2::kPalm1UpperCount);
-  append_palm_region(names, palm, kPalm1LowerRegion, ah2::kPalm1LowerCount);
-  append_palm_region(names, palm, kPalm2Region, ah2::kPalm2Count);
-
-  const std::string commanded = prefix + kCommandedComponent;
-  names.push_back(commanded + "/" + kControllerInputModeInterface);
-  names.push_back(commanded + "/" + kControllerOutputTypeInterface);
-  names.push_back(commanded + "/" + kSelectedSourceInterface);
-  for (const char * joint : kActiveJointBaseNames) {
-    names.push_back(commanded + "/" + kControllerInputTargetInterface + "." + joint);
-  }
-  for (const char * actuator : kActuatorBaseNames) {
-    names.push_back(
-      commanded + "/" + kControllerInputActuatorPositionInterface + "." + actuator);
-    names.push_back(commanded + "/" + kControllerInputActuatorEffortInterface + "." + actuator);
-    names.push_back(commanded + "/" + kControllerOutputPositionInterface + "." + actuator);
-    names.push_back(commanded + "/" + kControllerOutputEffortInterface + "." + actuator);
-    names.push_back(commanded + "/" + kCommandedMaxEffortInterface + "." + actuator);
-  }
-
-  const std::string timestamp = prefix + kTimestampComponent;
-  names.push_back(timestamp + "/" + kStampSecInterface);
-  names.push_back(timestamp + "/" + kStampNanosecInterface);
-  return names;
+  std::string name = ah2::to_string(area);
+  std::transform(name.begin(), name.end(), name.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return name + kSensorSuffix;
 }
 }  // namespace
 
@@ -237,6 +108,7 @@ std::vector<std::string> all_state_interface_names(const std::string & prefix)
 controller_interface::CallbackReturn HandStateBroadcaster::on_init()
 {
   auto_declare<std::string>("hand_side", "");
+  auto_declare<std::string>("hand_model", "gen2");
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -250,13 +122,104 @@ controller_interface::CallbackReturn HandStateBroadcaster::on_configure(
       hand_side_.c_str());
     return controller_interface::CallbackReturn::ERROR;
   }
+  const std::string hand_model = get_node()->get_parameter("hand_model").as_string();
+  const std::optional<ah2::HandModel> model = ah2::parse_hand_model(hand_model);
+  if (!model) {
+    RCLCPP_ERROR(
+      get_node()->get_logger(), "hand_model must be 'gen2' or 'gen2b', got '%s'",
+      hand_model.c_str());
+    return controller_interface::CallbackReturn::ERROR;
+  }
+  description_ = &ah2::get_description(*model);
+  const ah2::HandDescription & description = *description_;
+  const std::string prefix = hand_side_ + "_";
+  const std::vector<std::string> & actuators = description.actuator_names;
+  std::vector<std::string> active_joints;
+  for (const std::size_t joint : description.active_joints) {
+    active_joints.push_back(description.joint_names[joint]);
+  }
+
+  // The claim order, each group's start recorded for update()
+  std::vector<std::string> & names = state_interface_names_;
+  names.clear();
+  layout_.joint_position = names.size();
+  for (const std::string & joint : description.joint_names) {
+    names.push_back(prefix + joint + "/" + kPositionInterface);
+  }
+  layout_.joint_velocity = names.size();
+  for (const std::string & joint : description.joint_names) {
+    names.push_back(prefix + joint + "/" + kVelocityInterface);
+  }
+  layout_.joint_effort = names.size();
+  for (const std::string & joint : active_joints) {
+    names.push_back(prefix + joint + "/" + kEffortInterface);
+  }
+  layout_.actuator_position = names.size();
+  for (const std::string & actuator : actuators) {
+    names.push_back(prefix + actuator + "/" + kPositionCountInterface);
+  }
+  layout_.actuator_velocity = names.size();
+  for (const std::string & actuator : actuators) {
+    names.push_back(prefix + actuator + "/" + kVelocityRpmInterface);
+  }
+  layout_.actuator_current = names.size();
+  for (const std::string & actuator : actuators) {
+    names.push_back(prefix + actuator + "/" + kCurrentMaInterface);
+  }
+  layout_.tactile = names.size();
+  for (std::size_t area = 0; area < description.tactile_areas.size(); ++area) {
+    const std::string sensor = prefix + tactile_sensor(description.tactile_areas[area]);
+    for (std::size_t i = 0; i < description.tactile_area_sizes[area]; ++i) {
+      names.push_back(sensor + "/" + kTactilePrefix + std::to_string(i));
+    }
+  }
+  const std::string commanded = prefix + kCommandedComponent + "/";
+  layout_.command_mode = names.size();
+  names.push_back(commanded + kCommandModeInterface);
+  layout_.setpoint_mode = names.size();
+  names.push_back(commanded + kSetpointModeInterface);
+  layout_.source = names.size();
+  names.push_back(commanded + kSourceInterface);
+  layout_.target_rad = names.size();
+  for (const std::string & joint : active_joints) {
+    names.push_back(commanded + kTargetPositionRadInterface + "." + joint);
+  }
+  layout_.commanded_actuator = names.size();
+  for (const std::string & actuator : actuators) {
+    names.push_back(commanded + kTargetPositionCountInterface + "." + actuator);
+    names.push_back(commanded + kTargetEffortInterface + "." + actuator);
+    names.push_back(commanded + kSetpointPositionCountInterface + "." + actuator);
+    names.push_back(commanded + kSetpointEffortInterface + "." + actuator);
+  }
+  const std::string timestamp = prefix + kTimestampComponent + "/";
+  layout_.stamp_sec = names.size();
+  names.push_back(timestamp + kStampSecInterface);
+  layout_.stamp_nanosec = names.size();
+  names.push_back(timestamp + kStampNanosecInterface);
 
   auto publisher = get_node()->create_publisher<aidin_hand2_msgs::msg::HandState>(
     "~/hand_state", rclcpp::SystemDefaultsQoS());
   publisher_ =
     std::make_shared<realtime_tools::RealtimePublisher<aidin_hand2_msgs::msg::HandState>>(
       publisher);
-  publisher_->msg_.hand_side = hand_side_;
+
+  // Every array at the model's size here, so update() only writes values
+  // An area the model does not have stays empty
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  auto & message = publisher_->msg_;
+  message.joints.position_rad.assign(description.joint_count, 0.0);
+  message.joints.velocity_rad_s.assign(description.joint_count, 0.0);
+  message.joints.effort_nm.assign(description.joint_count, nan);
+  message.actuators.position_count.assign(description.actuator_count, 0);
+  message.actuators.velocity_rpm.assign(description.actuator_count, 0);
+  message.actuators.current_ma.assign(description.actuator_count, 0);
+  for (std::size_t area = 0; area < description.tactile_areas.size(); ++area) {
+    tactile_field(message, description.tactile_areas[area])
+      .assign(description.tactile_area_sizes[area], 0);
+  }
+  message.commanded.target.reserve(
+    std::max(description.active_joint_count, description.actuator_count));
+  message.commanded.setpoint.assign(description.actuator_count, nan);
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -283,8 +246,7 @@ HandStateBroadcaster::command_interface_configuration() const
 controller_interface::InterfaceConfiguration
 HandStateBroadcaster::state_interface_configuration() const
 {
-  return {controller_interface::interface_configuration_type::INDIVIDUAL,
-          all_state_interface_names(hand_side_ + "_")};
+  return {controller_interface::interface_configuration_type::INDIVIDUAL, state_interface_names_};
 }
 
 // ---------------------------------- Update ----------------------------------
@@ -299,13 +261,13 @@ controller_interface::return_type HandStateBroadcaster::update(
   }
 
   auto & message = publisher_->msg_;
+  const ah2::HandDescription & description = *description_;
+  const auto value = [this](std::size_t index) { return state_interfaces_[index].get_value(); };
 
   // header.stamp is the wall-clock of the observation, not of this publish
   // sec = 0 is a stamp the hardware has not filled yet, and the publish time stands in
-  const auto stamp_sec =
-    static_cast<std::int32_t>(state_interfaces_[kTimestampSecOffset].get_value());
-  const auto stamp_nanosec =
-    static_cast<std::uint32_t>(state_interfaces_[kTimestampNanosecOffset].get_value());
+  const auto stamp_sec = static_cast<std::int32_t>(value(layout_.stamp_sec));
+  const auto stamp_nanosec = static_cast<std::uint32_t>(value(layout_.stamp_nanosec));
   if (stamp_sec > 0) {
     message.header.stamp.sec = stamp_sec;
     message.header.stamp.nanosec = stamp_nanosec;
@@ -313,64 +275,79 @@ controller_interface::return_type HandStateBroadcaster::update(
     message.header.stamp = time;
   }
 
-  for (std::size_t i = 0; i < ah2::kJointCount; ++i) {
-    message.joint_position[i] = state_interfaces_[kJointOffset + i].get_value();
-  }
-  // A state interface is always a double, so each reading returns to its wire width here
-  for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
-    message.actuator_position[i] =
-      static_cast<std::int32_t>(state_interfaces_[kActuatorPositionOffset + i].get_value());
-    message.actuator_velocity[i] =
-      static_cast<std::int32_t>(state_interfaces_[kActuatorVelocityOffset + i].get_value());
-    message.actuator_current[i] =
-      static_cast<std::int16_t>(state_interfaces_[kActuatorCurrentOffset + i].get_value());
+  auto & joints = message.joints;
+  for (std::size_t i = 0; i < joints.position_rad.size(); ++i) {
+    joints.position_rad[i] = value(layout_.joint_position + i);
+    joints.velocity_rad_s[i] = value(layout_.joint_velocity + i);
   }
 
-  const auto taxel = [this](std::size_t index) {
-    return static_cast<std::int32_t>(state_interfaces_[index].get_value());
+  // A passive joint has no effort interface and stays NaN
+  std::fill(joints.effort_nm.begin(), joints.effort_nm.end(), std::numeric_limits<double>::quiet_NaN());
+  for (std::size_t i = 0; i < description.active_joints.size(); ++i) {
+    joints.effort_nm[description.active_joints[i]] = value(layout_.joint_effort + i);
+  }
+
+  // A state interface is always a double, so each reading returns to its wire width here
+  auto & actuators = message.actuators;
+  for (std::size_t i = 0; i < actuators.position_count.size(); ++i) {
+    actuators.position_count[i] = static_cast<std::int32_t>(value(layout_.actuator_position + i));
+    actuators.velocity_rpm[i] = static_cast<std::int32_t>(value(layout_.actuator_velocity + i));
+    actuators.current_ma[i] = static_cast<std::int16_t>(value(layout_.actuator_current + i));
+  }
+
+  // Taxels follow each other in tactile area order
+  std::size_t taxel = layout_.tactile;
+  for (const ah2::TactileArea area : description.tactile_areas) {
+    for (std::int32_t & reading : tactile_field(message, area)) {
+      reading = static_cast<std::int32_t>(value(taxel++));
+    }
+  }
+
+  auto & commanded = message.commanded;
+  commanded.command_mode = static_cast<std::uint8_t>(value(layout_.command_mode));
+  commanded.setpoint_mode = static_cast<std::uint8_t>(value(layout_.setpoint_mode));
+  commanded.source = static_cast<std::uint8_t>(value(layout_.source));
+
+  // The hardware exports one array per unit, and the message keeps the one the mode names
+  const auto per_actuator = [&](std::size_t field, std::vector<double> & target) {
+    for (std::size_t i = 0; i < target.size(); ++i) {
+      target[i] = value(layout_.commanded_actuator + i * kCommandedActuatorStride + field);
+    }
   };
 
-  for (std::size_t i = 0; i < ah2::kTactileTaxelsPerFinger; ++i) {
-    const std::size_t block = kFingerTactileOffset + i;
-    const std::size_t stride = ah2::kTactileTaxelsPerFinger;
-    message.tactile_thumb[i] = taxel(block + 0 * stride);
-    message.tactile_index[i] = taxel(block + 1 * stride);
-    message.tactile_middle[i] = taxel(block + 2 * stride);
-    message.tactile_ring[i] = taxel(block + 3 * stride);
-    message.tactile_baby[i] = taxel(block + 4 * stride);
-  }
-  for (std::size_t i = 0; i < ah2::kPalm1UpperCount; ++i) {
-    message.tactile_palm1_upper[i] = taxel(kPalmTactileOffset + i);
-  }
-  for (std::size_t i = 0; i < ah2::kPalm1LowerCount; ++i) {
-    message.tactile_palm1_lower[i] = taxel(kPalmTactileOffset + ah2::kPalm1UpperCount + i);
-  }
-  for (std::size_t i = 0; i < ah2::kPalm2Count; ++i) {
-    message.tactile_palm2[i] =
-      taxel(kPalmTactileOffset + ah2::kPalm1UpperCount + ah2::kPalm1LowerCount + i);
+  // target takes the size of the mode within the capacity reserved in on_configure
+  switch (commanded.command_mode) {
+    case CommandedState::COMMAND_MODE_JOINT_POSITION:
+    case CommandedState::COMMAND_MODE_JOINT_IMPEDANCE:
+      commanded.target.resize(description.active_joint_count);
+      for (std::size_t i = 0; i < commanded.target.size(); ++i) {
+        commanded.target[i] = value(layout_.target_rad + i);
+      }
+      break;
+    case CommandedState::COMMAND_MODE_ACTUATOR_POSITION:
+      commanded.target.resize(description.actuator_count);
+      per_actuator(kTargetPositionField, commanded.target);
+      break;
+    case CommandedState::COMMAND_MODE_ACTUATOR_EFFORT:
+      commanded.target.resize(description.actuator_count);
+      per_actuator(kTargetEffortField, commanded.target);
+      break;
+    default:
+      commanded.target.clear();
+      break;
   }
 
-  auto & command = message.command_state;
-  command.controller_input_mode =
-    static_cast<std::uint8_t>(state_interfaces_[kControllerInputModeOffset].get_value());
-  command.controller_output_type =
-    static_cast<std::uint8_t>(state_interfaces_[kControllerOutputTypeOffset].get_value());
-  command.selected_source =
-    static_cast<std::uint8_t>(state_interfaces_[kSelectedSourceOffset].get_value());
-
-  // JointPosition and JointImpedance share one echo, the hardware exports the target once
-  for (std::size_t i = 0; i < ah2::kActiveJointCount; ++i) {
-    const double target = state_interfaces_[kControllerInputJointOffset + i].get_value();
-    command.joint_position_input_rad[i] = target;
-    command.joint_impedance_input_rad[i] = target;
-  }
-  for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
-    const std::size_t base = kCommandedActuatorOffset + i * kCommandedActuatorStride;
-    command.actuator_position_input_cnt[i] = state_interfaces_[base + 0].get_value();
-    command.actuator_effort_input_pct[i] = state_interfaces_[base + 1].get_value();
-    command.target_position_cnt[i] = state_interfaces_[base + 2].get_value();
-    command.target_effort_pct[i] = state_interfaces_[base + 3].get_value();
-    command.max_effort_pct[i] = state_interfaces_[base + 4].get_value();
+  switch (commanded.setpoint_mode) {
+    case CommandedState::SETPOINT_MODE_ACTUATOR_POSITION:
+      per_actuator(kSetpointPositionField, commanded.setpoint);
+      break;
+    case CommandedState::SETPOINT_MODE_ACTUATOR_EFFORT:
+      per_actuator(kSetpointEffortField, commanded.setpoint);
+      break;
+    default:
+      std::fill(commanded.setpoint.begin(), commanded.setpoint.end(),
+                std::numeric_limits<double>::quiet_NaN());
+      break;
   }
 
   publisher_->unlockAndPublish();

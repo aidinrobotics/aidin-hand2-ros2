@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>aidin_hand2_hardware</name>
-  <version>0.8.1</version>
+  <version>1.0.0</version>
   <description>AIDIN Hand Gen2 SDK ros2_control hardware interface.</description>
   <maintainer email="jinh.lee@aidinrobotics.co.kr">jinh.lee</maintainer>
   <license>Apache-2.0</license>
@@ -12,9 +12,11 @@
   <depend>hardware_interface</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
   <depend>rclcpp_lifecycle</depend>
   <depend>rcl_interfaces</depend>
   <depend>std_srvs</depend>
+  <depend>aidin_hand2_msgs</depend>
 
   <export>
     <build_type>ament_cmake</build_type>

@@ -1,23 +1,27 @@
-# Installation
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/05_installation.md) | 한국어
 
-Ubuntu 22.04와 ROS 2 Humble에서 SDK와 wrapper를 설치합니다. 설치를 마치면 로봇 핸드 없이 mock을
-실행할 수 있습니다. RT kernel과 CAN-FD 설정은 로봇 핸드를 실행하기 전에 준비합니다.
+# 빌드와 설치
 
-아래 예제의 workspace는 `~/your_ws`입니다.
+Ubuntu 22.04와 ROS 2 Humble에서 SDK와 wrapper를 설치합니다. 설치에는 로봇 핸드와 CAN adapter가 필요하지
+않습니다. RT kernel과 CAN FD 설정은 로봇 핸드를 실행하기 전에 준비합니다.
 
-## Contents
+예제의 명령어는 워크스페이스 경로로 `~/your_ws`를 사용합니다. 다른 경로를 쓰려면 명령어의 `~/your_ws`를 바꾸어
+실행하십시오.
 
-&nbsp;&nbsp;[**1. Prepare the workspace**](#1-prepare-the-workspace)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 Check ROS 2 Humble](#11-check-ros-2-humble)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.2 Get the source](#12-get-the-source)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.3 Install ROS dependencies](#13-install-ros-dependencies)<br>
-&nbsp;&nbsp;[**2. Install the SDK**](#2-install-the-sdk)<br>
-&nbsp;&nbsp;[**3. Build the wrapper**](#3-build-the-wrapper)<br>
-&nbsp;&nbsp;[**4. Verify**](#4-verify)
+## 목차
 
-## 1. Prepare the workspace
+&nbsp;&nbsp;[**1. 워크스페이스 준비**](#1-워크스페이스-준비)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 ROS 2 Humble 확인](#11-ros-2-humble-확인)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.2 소스 받기](#12-소스-받기)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.3 ROS 의존성 설치](#13-ros-의존성-설치)<br>
+&nbsp;&nbsp;[**2. SDK 설치**](#2-sdk-설치)<br>
+&nbsp;&nbsp;[**3. Wrapper 빌드**](#3-wrapper-빌드)<br>
+&nbsp;&nbsp;[**4. 설치 확인**](#4-설치-확인)<br>
+&nbsp;&nbsp;[**5. 직접 빌드한 SDK 사용**](#5-직접-빌드한-sdk-사용)
 
-### 1.1 Check ROS 2 Humble
+## 1. 워크스페이스 준비
+
+### 1.1 ROS 2 Humble 확인
 
 ROS 2가 없다면 [공식 Humble 설치 절차](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)로
 먼저 설치하십시오. 설치된 환경을 현재 터미널에 적용합니다.
@@ -27,18 +31,19 @@ source /opt/ros/humble/setup.bash
 printenv ROS_DISTRO
 ```
 
-출력이 `humble`이어야 합니다. 첫 명령에서 파일을 찾지 못하면 ROS 2 설치를 확인하십시오.
+출력이 `humble`이어야 합니다. 첫 명령어에서 파일을 찾지 못하면 ROS 2 설치를 확인하십시오.
 
-### 1.2 Get the source
+### 1.2 소스 받기
 
-저장소를 받고 빌드하는 데 필요한 도구를 설치합니다.
+저장소를 clone하고 빌드하는 데 필요한 도구를 설치합니다.
 
 ```bash
 sudo apt update
-sudo apt install -y git python3-vcstool ros-dev-tools ros-humble-ros2controlcli
+sudo apt install -y git ros-dev-tools ros-humble-ros2controlcli
 ```
 
-새 workspace에 wrapper를 받습니다. 이미 clone했다면 기존 저장소를 사용하고 이 명령은 건너뜁니다.
+새 워크스페이스에 wrapper를 clone합니다. 이미 clone했다면 기존 저장소를 사용하고 이 명령어는 건너뜁니다.
+저장소의 `sdk` 폴더에 미리 빌드한 SDK가 함께 들어 있습니다.
 
 ```bash
 mkdir -p ~/your_ws/src
@@ -46,18 +51,9 @@ cd ~/your_ws/src
 git clone https://github.com/aidinrobotics/aidin-hand2-ros2.git
 ```
 
-검증된 SDK revision은 [`aidin_hand2.repos`](../../aidin_hand2.repos)에 고정되어 있습니다.
-이 파일의 SDK 주소는 SSH를 사용하므로 GitHub SSH 인증과 저장소 접근 권한이 필요합니다.
-다음 명령은 SDK를 `~/your_ws/src/aidin-hand2-sdk`에 받습니다.
+### 1.3 ROS 의존성 설치
 
-```bash
-cd ~/your_ws/src/aidin-hand2-ros2
-vcs import .. < aidin_hand2.repos
-```
-
-### 1.3 Install ROS dependencies
-
-rosdep을 처음 쓰는 컴퓨터라면 초기화합니다. 이미 초기화했다면 이 명령은 건너뜁니다.
+rosdep을 처음 쓰는 컴퓨터라면 rosdep을 초기화합니다. 이미 초기화했다면 이 명령어는 건너뜁니다.
 
 ```bash
 sudo rosdep init
@@ -73,47 +69,47 @@ rosdep install --from-paths src/aidin-hand2-ros2 --ignore-src --rosdistro humble
 
 `#All required rosdeps installed successfully`가 출력되면 다음 단계로 진행합니다.
 
-## 2. Install the SDK
+## 2. SDK 설치
 
-mock도 SDK의 kinematics를 사용하므로 SDK 설치가 필요합니다. SDK 저장소로 이동합니다.
+mock hardware component로만 실행해도 SDK 설치가 필요합니다. 저장소의 `sdk/install.sh`가
+실행한 컴퓨터의 architecture(x86_64·aarch64)에 맞는 SDK를 `/usr/local`에 설치하고 라이브러리를 등록합니다. SDK 1.x를 직접 빌드해 `/usr/local`에 이미
+설치했다면 이 장을 건너뛰어도 됩니다.
 
-```bash
-cd ~/your_ws/src/aidin-hand2-sdk
-```
+> [!IMPORTANT]
+> 예전에 SDK를 `~/.local`에 설치했다면 먼저 그 SDK를 지우고, `~/.bashrc` 등에 추가했던
+> `CMAKE_PREFIX_PATH`·`LD_LIBRARY_PATH` 설정도 지우십시오.
+>
+> ```bash
+> rm -rf "$HOME/.local/lib/libaidin_hand2"* "$HOME/.local/lib/cmake/aidin_hand2" \
+>        "$HOME/.local/include/aidin_hand2"
+> ```
 
-SDK의 [SDK build & install](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/v0.8.x/docs/ko/06_sdk_build_and_install.md)
-1~3장에 따라 의존성 설치, 빌드와 설치를 수행하십시오. SDK 문서가 저장소 root를
-요구하는 명령은 위 경로에서 실행합니다. mock만 사용할 때는 SDK 문서 머리의 RT·CAN 준비와
-4장의 로봇 핸드 실행을 수행할 필요가 없습니다.
-
-설치 위치는 기본값 `/usr/local`을 사용합니다. 사용자 경로가 필요하다면 SDK 문서의 `~/.local`
-설치 방법을 따르고, 아래 확인 명령의 경로도 바꾸십시오.
-
-기본 위치에 설치한 경우 CMake 설정 파일과 라이브러리 등록을 확인합니다.
-
-```bash
-ls /usr/local/lib/cmake/aidin_hand2/aidin_hand2Config.cmake
-ldconfig -p | grep aidin_hand2
-```
-
-첫 명령은 파일 경로를, 둘째 명령은 `libaidin_hand2.so`로 시작하는 줄을 출력해야 합니다.
-파일이 없으면 SDK 설치 결과를 확인하고, 라이브러리 등록이 빠졌다면 `sudo ldconfig`를 실행합니다.
-`~/.local` 설치에서는 설정 파일을 확인하고 다음 절의 경로 설정을 적용합니다.
-
-## 3. Build the wrapper
-
-SDK를 `~/.local`에 설치한 경우에만 다음 경로를 설정합니다. 다른 사용자 경로를 선택했다면
-`$HOME/.local`을 해당 경로로 바꾸십시오. `/usr/local`에 설치했다면 건너뜁니다.
+저장소 root에서 설치 스크립트를 실행합니다.
 
 ```bash
-export CMAKE_PREFIX_PATH="$HOME/.local${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
-export LD_LIBRARY_PATH="$HOME/.local/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+cd ~/your_ws/src/aidin-hand2-ros2
+sudo ./sdk/install.sh
 ```
 
-`CMAKE_PREFIX_PATH`는 빌드할 때, `LD_LIBRARY_PATH`는 실행할 때 SDK를 찾는 경로입니다.
-사용자 경로에 설치한 경우 새 실행 터미널에서도 `LD_LIBRARY_PATH` 설정이 필요합니다.
+마지막 줄이 다음과 같으면 설치된 것입니다. 이전에 설치한 SDK가 있었다면 줄 끝에 `(was 0.9.1)`처럼
+이전 버전이 붙습니다.
 
-workspace root에서 wrapper package를 빌드합니다.
+```text
+Installed AIDIN Hand2 SDK 1.0.0 in /usr/local
+```
+
+`/usr/local`에 더 새 SDK가 있으면 스크립트는 아무것도 바꾸지 않고 다음처럼 멈춥니다.
+
+```text
+SDK 1.2.0 in /usr/local is newer than 1.0.0. Run with --force to replace it.
+```
+
+설치된 버전이 1.x이면 그대로 두고 다음 장으로 진행합니다. wrapper는 1.x를 모두 사용할 수 있습니다.
+2.0 이상이면 wrapper를 빌드할 수 없으므로 `sudo ./sdk/install.sh --force`로 다시 설치합니다.
+
+## 3. Wrapper 빌드
+
+워크스페이스 root에서 wrapper package를 빌드합니다.
 
 ```bash
 cd ~/your_ws
@@ -122,12 +118,12 @@ colcon build --base-paths src/aidin-hand2-ros2 --symlink-install \
   --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
 ```
 
-`Summary: 6 packages finished`로 끝나면 됩니다. `aidin_hand2`를 찾지 못하면
-[2. Install the SDK](#2-install-the-sdk)의 설치 위치와 `CMAKE_PREFIX_PATH`를 확인하십시오.
+`Summary: 6 packages finished`로 끝나면 빌드가 성공한 것입니다. `aidin_hand2`를 찾지 못하면
+[17.2 빌드와 설치](17_troubleshooting.md#2-빌드와-설치)를 확인하십시오.
 
-## 4. Verify
+## 4. 설치 확인
 
-workspace 환경을 적용하고 package 목록을 확인합니다.
+워크스페이스 환경을 적용하고 package 목록을 확인합니다.
 
 ```bash
 source ~/your_ws/install/setup.bash
@@ -145,6 +141,28 @@ aidin_hand2_hardware
 aidin_hand2_msgs
 ```
 
-이어서 [1. Mock](06_bringup.md#1-mock)에서 목표값을 보내 동작을 확인하십시오.
-로봇 핸드를 실행할 때는 [Real-time kernel setup](03_real_time_kernel_setup.md)과
-[CAN-FD setup](04_can_fd_setup.md)을 마친 뒤 [2. Robot hand](06_bringup.md#2-robot-hand)로 진행합니다.
+[3. 실시간 설정](03_real_time_kernel_setup.md)과 [4. CAN FD 설정](04_can_fd_setup.md)을 마쳤다면
+[6. 첫 실행](06_first_run.md)에서 로봇 핸드를 실행합니다. 로봇 핸드 없이 확인하려면
+[12. Mock 하드웨어](12_run_without_the_robot_hand.md)를 따르십시오.
+
+## 5. 직접 빌드한 SDK 사용
+
+wrapper는 `/usr/local`에 설치된 SDK 1.x를 사용합니다. SDK 저장소에서 직접 빌드한 SDK를 쓰려면 SDK 문서의
+[SDK 빌드와 설치](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/05_sdk_build_and_install.md#3-설치와-링크)
+3장 a)대로 `/usr/local`에 설치합니다. b)의 `~/.local` 설치는 wrapper가 찾지 못합니다.
+
+SDK를 고쳐 wrapper와 함께 시험할 때도 같은 방법으로 `/usr/local`에 덮어씁니다. SDK 저장소 root에서
+실행합니다.
+
+```bash
+sudo cmake --install cpp/build
+sudo ldconfig
+```
+
+SDK를 바꾼 뒤에는 [5.3 Wrapper 빌드](#3-wrapper-빌드)의 명령어로 wrapper를 다시 빌드합니다.
+시험을 마치면 wrapper 저장소 root에서 저장소에 포함된 SDK로 되돌립니다. 고친 SDK의 버전이 저장소에 포함된 SDK보다
+높으면 `--force`를 붙입니다.
+
+```bash
+sudo ./sdk/install.sh
+```

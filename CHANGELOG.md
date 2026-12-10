@@ -7,6 +7,298 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+The wrapper moves to the SDK 1.0 API and adds the web dashboard. Requires SDK 1.0.x, and every
+package has to be rebuilt.
+
+### Notable changes
+
+- Build
+  - SDK 1.0 is required. `sudo ./sdk/install.sh` installs the prebuilt SDK 1.0 in `/usr/local`, or
+    build SDK 1.0 from source. Rebuild every package.
+  - `aidin_hand2.repos` is removed. Install the SDK with `sdk/install.sh` instead of `vcs import`.
+- Hand model
+  - The `hand_model` parameter is added to the hardware, the controllers and the broadcasters, with
+    the `left_hand_model` and `right_hand_model` launch arguments. It defaults to `gen2`.
+- Connection and safety
+  - The `connection_mode` launch argument is added. Under a `tactile_safety_policy` of `safe` or
+    `strict_safe` the hardware waits for the tactile frames, so set `tactile_excluded` for a hand
+    without tactile sensors.
+  - The `actuator_safety_policy` and `tactile_safety_policy` launch arguments are added. Under the
+    default `safe` of `actuator_safety_policy`, an actuator error that does not clear stops a
+    running hand. `tactile_safety_policy` defaults to `loose_safe`.
+  - A second program commanding the same hand faults it with E307. Run one program per hand.
+  - The `auto_reconnect`, `auto_reconnect_timeout_ms` and `auto_reconnect_home` launch arguments
+    and hardware parameters are removed.
+- Services
+  - `~/home` is an action of type `aidin_hand2_msgs/action/Home`. Send it with
+    `ros2 action send_goal` instead of `ros2 service call`. The released GUI calls it as a service
+    and cannot drive this version.
+  - `~/reconnect` is replaced by `~/clear_fault`. Home again after it.
+  - The `Stopped` lifecycle is removed. `~/stop` returns the hand to `Connected`.
+  - The `~/get_tactile_bias` service is added.
+- Control
+  - The `control_rate` and `max_effort` hardware parameters and xacro arguments are removed. Set
+    the `max_effort` parameter in `controllers.yaml` instead.
+  - The `joint_position_controller.*` and `joint_impedance_controller.*` parameters are renamed
+    `joint_position.*` and `joint_impedance.*`.
+  - The `joint_impedance.stiffness` parameter holds a value from 0 to 1 per active joint, and
+    `joint_impedance.damping` is removed.
+  - The `workspace_clamp` parameter is added.
+  - The `max_effort` parameter accepts values from 0 to 2000 only.
+  - Encoder count 0 is the hard stop. Add 1000 to stored actuator position targets.
+  - The `controllers_file` launch argument is added. It loads a copy of `controllers.yaml` in place
+    of the installed one.
+  - `aidin_hand2_controllers.launch.py` no longer spawns `joint_state_broadcaster`. Spawn it in your
+    own launch.
+  - `controllers_mock.yaml` declares the joint position and joint impedance command controllers
+    only.
+  - The `read_tactile` parameter of the user controller skeletons is removed.
+- State
+  - `HandState` groups its fields into `actuators`, `joints` and `commanded`, and holds one tactile
+    array per area with the palm as one area.
+  - `CommandState` is renamed `CommandedState`, with the fields `command_mode`, `target`,
+    `setpoint_mode`, `setpoint` and `source`. `max_effort_pct` is removed; read the max effort from
+    `~/controller_config`.
+  - `HandDiagnostics` is replaced by `Diagnostics` on the same topic, with numeric `lifecycle` and
+    `homing_state` and the health of each actuator, frame and the control loop.
+  - The state interfaces of the actuators, tactile, diagnostics and command echo follow the
+    message names, such as `position_count` and `tactile_0`.
+  - The joints export `velocity` and `effort` state interfaces, and `/joint_states` carries them.
+  - The `ControllerConfigBroadcaster` broadcaster is added. It publishes the settings in effect on
+    the `~/controller_config` topic.
+  - `/dynamic_joint_states` is turned off in the bringup and mock configurations.
+- Errors and log
+  - Error messages take the SDK 1.0 form, such as `[left] [E305] cannot connect hand: ...`, and
+    the hardware logs them when configure, activate or deactivate fails.
+  - The SDK writes a log file for every run under `~/.aidin_hand/log`.
+  - The SDK lines of each hand go to that hand's logger, such as `left_hand_control`, and reach
+    `/rosout`.
+  - The `log_level` launch argument is added.
+  - A tuning value in `controllers.yaml` that `ros2 param set` would refuse fails the configure of
+    the hardware.
+- Dashboard
+  - The `aidin_hand2_dashboard` package is added. The bringup launch starts it at
+    `http://127.0.0.1:48762` by default, and `dashboard:=false` turns it off.
+
+### Added
+
+- **The `aidin_hand2_dashboard` package provides a browser dashboard.** The bringup launch starts
+  it at `http://127.0.0.1:48762`, `dashboard:=false` turns it off, and `dashboard_address` and
+  `dashboard_port` change where it listens. It shows the diagnostics of both hands, runs, stops
+  and homes them, clears a fault, switches the controllers, changes the parameters and moves the
+  hand to the Zero and V check poses. With your own launch file, run
+  `ros2 launch aidin_hand2_dashboard dashboard.launch.py` in another terminal.
+
+- **The documentation is available in English in `docs/en`.** Each chapter of `docs/ko` has an
+  English chapter of the same name, and the English READMEs link to them.
+
+- **The documentation has a command reference.** `docs/*/19_command_reference.md` collects the
+  commands for running, checking the state, publishing commands and changing the settings, for the
+  left and the right hand, with a link to the section that explains each one.
+
+- **`scripts/setup_realtime.sh` sets up the real-time permission.** Run `sudo scripts/setup_realtime.sh`
+  once, log in again, and check with `scripts/setup_realtime.sh --check`. Without the permission the
+  control and communication loop runs at normal priority.
+
+- **The `sdk` folder carries the prebuilt SDK 1.0 for x86_64 and aarch64, and `sdk/install.sh`
+  installs it in `/usr/local`.** Run `sudo ./sdk/install.sh` from the repository once in place of
+  building the SDK. It runs `ldconfig` and keeps a newer SDK unless given `--force`. If an SDK is
+  also in `~/.local`, remove it and the `LD_LIBRARY_PATH` and `CMAKE_PREFIX_PATH` lines added for
+  it, so that the one in `/usr/local` is used.
+
+- **The hardware, the controllers and the broadcasters take a `hand_model` parameter, `gen2` or
+  `gen2b`.** The `left_hand_model` and `right_hand_model` launch arguments, the `hand_bringup.yaml`
+  keys of the same names and the `hand_model` argument of the ros2_control xacro macro pass it to
+  the hardware, and `controllers.yaml` sets it for each controller. A missing value means `gen2`.
+  Set `gen2b` for a Gen2B hand; the model is given with the hand.
+
+- **`aidin_hand2.launch.py` takes `connection_mode`, `actuator_safety_policy` and
+  `tactile_safety_policy` for both hands.** `connection_mode` takes `tactile_included`, the default,
+  or `tactile_excluded`, which ignores the tactile frames. The two policies take `loose_safe`,
+  `safe` or `strict_safe`, and default to `safe` for `actuator_safety_policy` and `loose_safe` for
+  `tactile_safety_policy`. A `tactile_safety_policy` of `safe` or `strict_safe` makes the hardware
+  wait for the tactile frames when it connects and `~/run` and `~/home` refuse to start while they
+  are lost. `hand_bringup.yaml` and the xacro macro have the same keys.
+
+- **The hardware node has a `workspace_clamp` parameter, `nearest` or `preserve_flexion`.** It
+  chooses how a joint target outside the workspace is pulled in, and `ros2 param set` changes it
+  while the hand runs. `controllers.yaml` sets `nearest`.
+
+- **`/joint_states` carries the joint velocity and effort.** Every joint exports a `velocity` state
+  interface and every active joint an `effort` interface. The effort is estimated from the motor
+  current without transmission losses or friction, so it can differ from the actual joint torque.
+  A passive joint has no effort interface, and joint_state_broadcaster writes NaN for it.
+  `HandState` carries the same values in `joints.velocity_rad_s` and `joints.effort_nm`.
+
+- **`ControllerConfigBroadcaster` publishes the settings in effect on `~/controller_config`.** It
+  sends the max effort, the joint position and joint impedance settings and the workspace clamp as
+  soon as they change and again every second. The bringup launch spawns one per hand, and a user
+  controller reads the same values from the `<side>_controller_config` state interfaces.
+
+- **The mock exports the tactile state interfaces, all 0.** A user controller that reads tactile
+  activates with the mock as it does with the robot hand.
+
+- **The hardware node offers `~/get_tactile_bias`.** It returns the values `~/set_tactile_bias`
+  took as zero, in the tactile layout of `HandState`, through the new
+  `aidin_hand2_msgs/srv/GetTactileBias`.
+
+- **The SDK writes a log file for every run under `~/.aidin_hand/log`.** Attach the file of the run
+  when reporting a fault. It holds the lines of both hands, including the diagnostics at the moment
+  a hand faulted.
+
+- **`aidin_hand2.launch.py` takes `log_level`.** It sets the log level of `ros2_control_node`, `info`
+  by default, and `left_hand_control:=debug` raises one hand alone. `hand_bringup.yaml` has the
+  same key.
+
+- **`aidin_hand2.launch.py` takes `controllers_file`.** It is the path of the controller parameter
+  YAML, and an empty value keeps the installed `controllers.yaml`. Copy `controllers.yaml`, change
+  the copy and pass its path, on the command line or as the key of the same name in the config
+  file.
+
+### Changed
+
+- **Breaking: requires SDK 1.0.x.** `find_package(aidin_hand2 1.0 REQUIRED)` fails at configure time
+  against 0.8. Install SDK 1.0, then rebuild every package.
+
+- **Breaking: `~/home` is an action of type `aidin_hand2_msgs/action/Home`.** Send a goal with
+  `ros2 action send_goal /left_hand_control/home aidin_hand2_msgs/action/Home "{}"`. The result
+  carries the SDK error message and error code on failure, and `~/stop` stops homing in progress.
+  The released GUI calls `~/home` as a service and cannot drive this version.
+
+- **Breaking: `~/clear_fault` replaces `~/reconnect`.** It leaves `Faulted` and returns the hand to
+  `Connected`, after which the hand needs homing again. In `Connected` it clears the actuator
+  errors and keeps the homing.
+
+- **Breaking: the `Stopped` lifecycle is removed.** `~/stop` and a failed `~/run` or `~/home` return
+  the hand to `Connected`, and `~/run` starts it again.
+
+- **Breaking: an actuator error stops a running hand under the default `safe` policy.** The hand
+  faults when an actuator error does not clear in time or repeats too often, and `~/run` and
+  `~/home` refuse to start on a silent actuator or an actuator error. Set
+  `actuator_safety_policy:=loose_safe` to keep the earlier behavior. Homing needs every actuator
+  outside `disabled_actuators` to enable, so list a dead actuator there.
+
+- **Breaking: a second program commanding the same hand faults it with E307.** `~/run` and `~/home`
+  refuse to start while another master sends commands on the same CAN interface. Run one program
+  per hand.
+
+- **Breaking: `HandState` groups its fields.** `actuators` holds `position_count`, `velocity_rpm`
+  and `current_ma`, `joints` holds `position_rad`, `velocity_rad_s` and `effort_nm`, and `commanded`
+  replaces `command_state`. The tactile arrays are sized by the hand model, one per area,
+  `tactile_palm` holding the whole palm. `hand_side` is removed, since the topic names the hand.
+  Rebuild every `HandState` subscriber and read the new fields.
+
+- **Breaking: `CommandState` is renamed `CommandedState` and holds the command in `target` and the
+  setpoint in `setpoint`.** `command_mode` sets the unit of `target`: rad per active joint for joint
+  position and joint impedance, encoder count or 0.1% of rated current per actuator for actuator
+  position and actuator effort. `setpoint_mode` sets that of `setpoint` the same way. `source` takes
+  `SOURCE_NONE` (0), `SOURCE_COMMAND` (1) or `SOURCE_INTERNAL` (2), and only `SOURCE_COMMAND` means
+  the command was applied.
+
+- **Breaking: `Diagnostics` replaces `HandDiagnostics` on `~/hand_diagnostics`.** `lifecycle` and
+  `homing_state` are numbers with `LIFECYCLE_*` and `HOMING_*` constants. `error_code` holds the
+  cause of `Faulted`, `actuator_health` the `issue` and `actuator_error_code` of each actuator,
+  `comms_health` the status of each frame and `loop_health` the control loop counters.
+  `rejected_command_count` replaces `nan_command_count` and also counts out-of-range targets.
+  Rebuild every subscriber.
+
+- **Breaking: the state interfaces follow the message names.** The actuators export
+  `position_count` in place of `position_cnt`. Each tactile area is one sensor with cells from
+  `tactile_0`, and the palm is the single `<side>_palm_sensor`. The diagnostics and command echo
+  interfaces take the field names of `Diagnostics` and `CommandedState`. Update the interface names
+  a user controller claims.
+
+- **Breaking: the tuning parameters are `joint_position.*` and `joint_impedance.*`.** They replace
+  `joint_position_controller.*` and `joint_impedance_controller.*` in the `left_hand_control` and
+  `right_hand_control` blocks of your controller configuration.
+
+- **Breaking: `joint_impedance.stiffness` takes a value from 0 to 1 per active joint.** It holds 1
+  or 16 values in the order thumb_joint0 to baby_joint3, where 1 is the joint's hard stiffness and
+  the SDK sets the damping to match. The default is 0.8, and a value above 1 is rejected. The new
+  `joint_impedance.filter_enabled` and `joint_impedance.cutoff_freq` parameters filter the target,
+  on at 10 Hz by default. Replace stored stiffness values.
+
+- **Breaking: `max_effort` rejects a value outside 0 to 2000.** `ros2 param set` fails with
+  `max_effort must be finite and in [0, 2000]`. A value above 2000 used to be accepted and clamped
+  by the SDK, so the parameter showed a value that was not in effect.
+
+- **Breaking: encoder count 0 is the hard stop.** `position_count` and the actuator position
+  command read 1000 higher than with SDK 0.8 at the same pose, so add 1000 to stored actuator
+  position targets. A target below 1000 is raised to 1000.
+
+- **Breaking: a tuning value in `controllers.yaml` that `ros2 param set` would refuse fails the
+  configure.** It used to be dropped without a word, leaving the SDK defaults in effect while the
+  parameter showed the refused value. The hardware now logs `cannot configure hand:` with the
+  reason and does not connect. Correct the value in your controller configuration.
+
+- **Error messages take the SDK 1.0 form, and the hardware logs them.** A failed configure,
+  activate or deactivate logs the SDK error on the hardware's logger, as in
+  `[left] [E305] cannot connect hand: CAN interface 'can0' is down`. A failed service or action
+  returns the same text, and the error code leads to its entry in the error message chapter of the
+  documentation. A `~/run`, `~/home` or `~/clear_fault` that `~/stop` cuts short fails with
+  `cannot <action>: interrupted by a stop request`, which carries no error code. Compare `success`,
+  not the text.
+
+- **joint_state_broadcaster no longer publishes `/dynamic_joint_states`.** `/joint_states`,
+  `hand_state` and `hand_diagnostics` carry all of its values. Set
+  `publish_dynamic_joint_states: true` in the `joint_state_broadcaster` block of `controllers.yaml`
+  to bring it back.
+
+- **After a communication fault the hand receives nothing, not even a stop.** A control loop
+  failure still sends the stop.
+
+- **`aidin_hand2_controllers.launch.py` brings its own controller types and parameters, and no
+  longer spawns `joint_state_broadcaster`.** Including it in your robot launch is enough to run the
+  hand controllers; your controller YAML needs no entry for them. Their parameters come from the new
+  `controllers_file` argument, the bundled `controllers.yaml` by default. If your launch relied on it
+  for `joint_state_broadcaster`, spawn `joint_state_broadcaster` yourself.
+
+### Removed
+
+- **Breaking: the `auto_reconnect`, `auto_reconnect_timeout_ms` and `auto_reconnect_home` launch
+  arguments, `hand_bringup.yaml` keys and hardware parameters.** The SDK no longer reconnects on
+  its own. Remove them from your launch and ros2_control macro calls, and call `~/clear_fault`
+  after a fault.
+
+- **Breaking: the `control_rate` hardware parameter and xacro argument.** The SDK runs its loop at
+  a fixed 500 Hz. Remove `control_rate` from your ros2_control macro calls, which otherwise fail
+  with `Invalid parameter "control_rate"`.
+
+- **Breaking: the `max_effort` hardware parameter and xacro argument.** The `max_effort` node
+  parameter is the one place for the effort cap, and the bringup launch already overrode the
+  xacro value from `controllers.yaml`. Set the initial value in the `left_hand_control` or
+  `right_hand_control` block of your controller configuration, and remove `max_effort` from your
+  ros2_control macro calls, which otherwise fail with `Invalid parameter "max_effort"`. The mock
+  holds the effort cap at 1000.
+
+- **Breaking: `joint_impedance_controller.damping`.** The SDK sets the damping from the stiffness.
+  Remove it from your controller configuration.
+
+- **Breaking: `CommandState.max_effort_pct` and the `max_effort_pct` command echo interfaces.** The
+  effort cap is a setting like the other hardware node parameters, so read it with
+  `ros2 param get /<side>_hand_control max_effort` or from `~/controller_config`.
+
+- **`aidin_hand2.repos`.** The SDK comes with this repository in the `sdk` folder, so there is
+  nothing for `vcs import` to fetch. Install it with `sudo ./sdk/install.sh`.
+
+- **The `read_tactile` parameter of the user controller skeletons.** The skeletons always read
+  tactile. Remove `read_tactile` from your skeleton parameter files.
+
+- **The actuator position and actuator effort command controllers in `controllers_mock.yaml`.**
+  `aidin_hand2_mock.launch.py` cannot load them any more, so try those modes on the robot hand.
+
+### Fixed
+
+- **A position or impedance controller activated after `Idle` left the hand torque free.**
+  `JointPositionController`, `JointImpedanceController` and `ActuatorPositionController` now hold
+  the current pose until their first target arrives.
+
+- **The SDK lines of each hand did not reach `/rosout`.** They went to the `aidin_hand2` logger,
+  which Humble does not publish on `/rosout`. They now go to that hand's logger, such as
+  `left_hand_control`.
+
 ## [0.8.1] - 2026-11-12
 
 The wrong thumb joint1 `<origin>` pitch in the URDF is fixed. Only the description and the viewer
@@ -446,7 +738,8 @@ of it. Glove teleop is gone. The URDF joint limits were wrong and are corrected.
 
 - Initial release.
 
-[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.1-humble...develop
+[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v1.0.0-humble...develop
+[1.0.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.1-humble...v1.0.0-humble
 [0.8.1]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.0-humble...v0.8.1-humble
 [0.8.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.7.2-humble...v0.8.0-humble
 [0.7.2]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.7.1-humble...v0.7.2-humble

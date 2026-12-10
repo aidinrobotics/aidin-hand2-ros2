@@ -6,3 +6,12 @@ https://github.com/aidinrobotics/aidin-hand2-ros2
 
 Licensed under the Apache License, Version 2.0. The full license text is in the
 LICENSE file at the root of this repository.
+
+The sdk folder carries the prebuilt AIDIN Hand Gen2 SDK, which includes
+third-party software. Its notices and license texts are in
+sdk/<arch>/share/doc/aidin_hand2, and sdk/install.sh installs them to
+/usr/local/share/doc/aidin_hand2.
+
+The aidin_hand2_dashboard package includes uWebSockets and uSockets under
+Apache-2.0, and IBM Plex Sans under the SIL Open Font License 1.1. See
+aidin_hand2_dashboard/NOTICE and the accompanying license files.

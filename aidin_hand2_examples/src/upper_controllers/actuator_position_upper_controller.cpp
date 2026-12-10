@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <algorithm>
-#include <array>
+#include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,13 +21,13 @@
 #include "sensor_msgs/msg/joint_state.hpp"
 
 // Chain interface
-//   claims and exports <side>_<actuator>/position_cnt x16 on the ActuatorPositionController
+//   claims and exports <side>_<actuator>/position_cnt on the ActuatorPositionController,
+//   one per actuator of hand_model
 // Command input
 //   subscribes ~/cmd as sensor_msgs/JointState matched by name, the command controller contract
 //   resolve_joint_state_command below is the same rule the command controllers apply
 // State input
 //   claims the hand's state interfaces and copies them into the members below every update
-//   tactile is claimed only with read_tactile, the mock exports none
 // Template behavior
 //   scales the input by zero and forwards it, replace the WRITE block with the algorithm
 namespace aidin_hand2_examples
@@ -35,82 +37,36 @@ namespace ah2 = aidin_hand2;
 namespace
 {
 
-// Interface names without the prefix
-// The position in the list is the actuator index
-constexpr std::array<const char *, ah2::kActuatorCount> kActuatorBaseNames = {
-  "thumb_actuator0",
-  "thumb_actuator1",
-  "thumb_actuator2",
-  "thumb_actuator3",
-  "index_actuator1",
-  "index_actuator2",
-  "index_actuator3",
-  "middle_actuator1",
-  "middle_actuator2",
-  "middle_actuator3",
-  "ring_actuator1",
-  "ring_actuator2",
-  "ring_actuator3",
-  "baby_actuator1",
-  "baby_actuator2",
-  "baby_actuator3",
-};
-
-// The position in the list is the joint index, the coupled joint4 of each digit included
-constexpr std::array<const char *, ah2::kJointCount> kJointBaseNames = {
-  "thumb_joint0",
-  "thumb_joint1",
-  "thumb_joint2",
-  "thumb_joint3",
-  "thumb_joint4",
-  "index_joint1",
-  "index_joint2",
-  "index_joint3",
-  "index_joint4",
-  "middle_joint1",
-  "middle_joint2",
-  "middle_joint3",
-  "middle_joint4",
-  "ring_joint1",
-  "ring_joint2",
-  "ring_joint3",
-  "ring_joint4",
-  "baby_joint1",
-  "baby_joint2",
-  "baby_joint3",
-  "baby_joint4",
-};
-
-constexpr std::array<const char *, ah2::kFingerCount> kFingerNames = {
-  "thumb",
-  "index",
-  "middle",
-  "ring",
-  "baby",
-};
+// The hardware's sensor name for a tactile area, such as palm_sensor
+std::string tactile_sensor(ah2::TactileArea area)
+{
+  std::string name = ah2::to_string(area);
+  std::transform(name.begin(), name.end(), name.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return name + "_sensor";
+}
 
 // A JointState resolved by name into the controller's own order, NaN for a name not sent
-// sequence 0 is no message yet
-template <std::size_t N>
+// sequence 0 is no message yet, with values empty
 struct JointStateCommand
 {
   std::uint64_t sequence{0};
-  std::array<double, N> values{};
+  std::vector<double> values{};
 };
 
 enum class JointStateField { kPosition, kEffort };
 
-// An empty name takes the N values in the controller's own order
+// out sized to names, which it fills in the controller's own order
+// An empty name takes out.size() values in that order
 // Otherwise false when name differs in length from the field read or repeats a name
 // A name the controller does not own is skipped
-template <std::size_t N>
 bool resolve_joint_state_command(
   const sensor_msgs::msg::JointState & msg, const std::vector<std::string> & names,
-  JointStateField field, std::array<double, N> & out)
+  JointStateField field, std::vector<double> & out)
 {
   const auto & values = field == JointStateField::kPosition ? msg.position : msg.effort;
   if (msg.name.empty()) {
-    if (values.size() != N) {
+    if (values.size() != out.size()) {
       return false;
     }
     std::copy(values.begin(), values.end(), out.begin());
@@ -119,10 +75,10 @@ bool resolve_joint_state_command(
   if (msg.name.size() != values.size()) {
     return false;
   }
-  out.fill(std::numeric_limits<double>::quiet_NaN());
-  std::array<bool, N> seen{};
+  std::fill(out.begin(), out.end(), std::numeric_limits<double>::quiet_NaN());
+  std::vector<bool> seen(out.size(), false);
   for (std::size_t k = 0; k < msg.name.size(); ++k) {
-    for (std::size_t i = 0; i < N; ++i) {
+    for (std::size_t i = 0; i < out.size() && i < names.size(); ++i) {
       if (msg.name[k] != names[i]) {
         continue;
       }
@@ -137,14 +93,31 @@ bool resolve_joint_state_command(
   return true;
 }
 
-// Claim order of the state interfaces, read_state() indexes it
-constexpr std::size_t kJointOffset = 0;
-constexpr std::size_t kActuatorPositionOffset = kJointOffset + ah2::kJointCount;
-constexpr std::size_t kActuatorVelocityOffset = kActuatorPositionOffset + ah2::kActuatorCount;
-constexpr std::size_t kActuatorCurrentOffset = kActuatorVelocityOffset + ah2::kActuatorCount;
-constexpr std::size_t kFingerTactileOffset = kActuatorCurrentOffset + ah2::kActuatorCount;
-constexpr std::size_t kPalmTactileOffset =
-  kFingerTactileOffset + ah2::kFingerCount * ah2::kTactileTaxelsPerFinger;
+// Lets one warning through at most once per period, per object
+// RCLCPP_*_THROTTLE keeps its time per call site, which both hands in one process would share
+// Not thread safe, each one belongs to the subscriber callback or to update
+class WarnThrottle
+{
+public:
+  explicit WarnThrottle(std::chrono::milliseconds period) : period_(period) {}
+
+  // True when the period has passed since the last true, and on the first call
+  bool allow()
+  {
+    const auto now = std::chrono::steady_clock::now();
+    if (armed_ && now - last_ < period_) {
+      return false;
+    }
+    armed_ = true;
+    last_ = now;
+    return true;
+  }
+
+private:
+  std::chrono::steady_clock::duration period_;
+  std::chrono::steady_clock::time_point last_{};
+  bool armed_{false};
+};
 
 }  // namespace
 
@@ -154,8 +127,8 @@ public:
   controller_interface::CallbackReturn on_init() override
   {
     auto_declare<std::string>("hand_side", "");
+    auto_declare<std::string>("hand_model", "gen2");
     auto_declare<std::string>("target_controller", "");
-    auto_declare<bool>("read_tactile", false);
     return controller_interface::CallbackReturn::SUCCESS;
   }
 
@@ -164,14 +137,22 @@ public:
   {
     const std::string side = get_node()->get_parameter("hand_side").as_string();
     target_controller_ = get_node()->get_parameter("target_controller").as_string();
-    read_tactile_ = get_node()->get_parameter("read_tactile").as_bool();
     if ((side != "left" && side != "right") || target_controller_.empty()) {
       return controller_interface::CallbackReturn::ERROR;
     }
+    const std::string hand_model = get_node()->get_parameter("hand_model").as_string();
+    const std::optional<ah2::HandModel> model = ah2::parse_hand_model(hand_model);
+    if (!model) {
+      RCLCPP_ERROR(
+        get_node()->get_logger(), "hand_model must be 'gen2' or 'gen2b', got '%s'",
+        hand_model.c_str());
+      return controller_interface::CallbackReturn::ERROR;
+    }
+    const ah2::HandDescription & description = ah2::get_description(*model);
 
     command_names_.clear();
     reference_suffixes_.clear();
-    for (const char * actuator : kActuatorBaseNames) {
+    for (const std::string & actuator : description.actuator_names) {
       command_names_.push_back(side + "_" + actuator);
       reference_suffixes_.push_back(side + "_" + actuator + "/position_cnt");
     }
@@ -180,44 +161,47 @@ public:
       lower_reference_names_.push_back(target_controller_ + "/" + suffix);
     }
 
+    // The claim order is the order read_state() copies in
     state_interface_names_.clear();
-    for (const char * joint : kJointBaseNames) {
+    for (const std::string & joint : description.joint_names) {
       state_interface_names_.push_back(side + "_" + joint + "/position");
     }
-    for (const char * interface : {"position_cnt", "velocity_rpm", "current_ma"}) {
-      for (const char * actuator : kActuatorBaseNames) {
+    for (const char * interface : {"position_count", "velocity_rpm", "current_ma"}) {
+      for (const std::string & actuator : description.actuator_names) {
         state_interface_names_.push_back(side + "_" + actuator + "/" + interface);
       }
     }
-    if (read_tactile_) {
-      for (const char * finger : kFingerNames) {
-        for (std::size_t k = 1; k <= ah2::kTactileTaxelsPerFinger; ++k) {
-          state_interface_names_.push_back(
-            side + "_" + finger + "_sensor/tactile_" + std::to_string(k));
-        }
-      }
-      const std::string palm = side + "_palm_sensor/";
-      for (std::size_t k = 1; k <= ah2::kPalm1UpperCount; ++k) {
-        state_interface_names_.push_back(palm + "palm1_upper_" + std::to_string(k));
-      }
-      for (std::size_t k = 1; k <= ah2::kPalm1LowerCount; ++k) {
-        state_interface_names_.push_back(palm + "palm1_lower_" + std::to_string(k));
-      }
-      for (std::size_t k = 1; k <= ah2::kPalm2Count; ++k) {
-        state_interface_names_.push_back(palm + "palm2_" + std::to_string(k));
+    for (std::size_t area = 0; area < description.tactile_areas.size(); ++area) {
+      const std::string sensor = side + "_" + tactile_sensor(description.tactile_areas[area]);
+      for (std::size_t k = 0; k < description.tactile_area_sizes[area]; ++k) {
+        state_interface_names_.push_back(sensor + "/tactile_" + std::to_string(k));
       }
     }
 
-    command_buffer_.writeFromNonRT(JointStateCommand<ah2::kActuatorCount>{});
+    // Every member at the model's size here, so update only writes values
+    target_.assign(command_names_.size(), 0.0);
+    joint_position_rad_.assign(description.joint_count, 0.0);
+    actuator_position_cnt_.assign(description.actuator_count, 0.0);
+    actuator_velocity_rpm_.assign(description.actuator_count, 0.0);
+    actuator_current_ma_.assign(description.actuator_count, 0.0);
+    tactile_.clear();
+    for (const std::size_t size : description.tactile_area_sizes) {
+      tactile_.emplace_back(size, 0.0);
+    }
+
+    command_buffer_.writeFromNonRT(JointStateCommand{});
     command_subscriber_ = get_node()->create_subscription<sensor_msgs::msg::JointState>(
       "~/cmd", rclcpp::SystemDefaultsQoS(),
       [this](const std::shared_ptr<sensor_msgs::msg::JointState> message) {
-        JointStateCommand<ah2::kActuatorCount> command;
+        JointStateCommand command;
+        command.values.resize(command_names_.size());
         if (!resolve_joint_state_command(
               *message, command_names_, JointStateField::kPosition, command.values)) {
-          RCLCPP_WARN_THROTTLE(
-            get_node()->get_logger(), *get_node()->get_clock(), 5000,
-            "ActuatorPosition upper command dropped — name and position differ in length, or a name repeats");
+          if (command_warning_.allow()) {
+            RCLCPP_WARN(
+              get_node()->get_logger(),
+              "ActuatorPosition upper command dropped: name and position differ in length, or a name repeats");
+          }
           return;
         }
         command.sequence = ++command_sequence_;
@@ -232,20 +216,17 @@ public:
     if (state_interfaces_.size() != state_interface_names_.size()) {
       return controller_interface::CallbackReturn::ERROR;
     }
-    command_buffer_.writeFromNonRT(JointStateCommand<ah2::kActuatorCount>{});
+    command_buffer_.writeFromNonRT(JointStateCommand{});
     consumed_sequence_ = 0;
     const double nan = std::numeric_limits<double>::quiet_NaN();
     std::fill(reference_interfaces_.begin(), reference_interfaces_.end(), nan);
-    joint_position_rad_.fill(nan);
-    actuator_position_cnt_.fill(nan);
-    actuator_velocity_rpm_.fill(nan);
-    actuator_current_ma_.fill(nan);
-    for (auto & finger : tactile_finger_) {
-      finger.fill(nan);
+    std::fill(joint_position_rad_.begin(), joint_position_rad_.end(), nan);
+    std::fill(actuator_position_cnt_.begin(), actuator_position_cnt_.end(), nan);
+    std::fill(actuator_velocity_rpm_.begin(), actuator_velocity_rpm_.end(), nan);
+    std::fill(actuator_current_ma_.begin(), actuator_current_ma_.end(), nan);
+    for (auto & area : tactile_) {
+      std::fill(area.begin(), area.end(), nan);
     }
-    tactile_palm1_upper_.fill(nan);
-    tactile_palm1_lower_.fill(nan);
-    tactile_palm2_.fill(nan);
     return controller_interface::CallbackReturn::SUCCESS;
   }
 
@@ -294,7 +275,8 @@ protected:
       return controller_interface::return_type::OK;
     }
     consumed_sequence_ = command.sequence;
-    for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
+    const std::size_t count = std::min(reference_interfaces_.size(), command.values.size());
+    for (std::size_t i = 0; i < count; ++i) {
       reference_interfaces_[i] = command.values[i];
     }
     return controller_interface::return_type::OK;
@@ -308,10 +290,11 @@ protected:
     read_state();
 
     // ------------------------------------ WRITE -----------------------------------
-    // Write the algorithm here, the input is in reference_interfaces_[0..15] (target_position_cnt)
+    // Write the algorithm here, the input is in reference_interfaces_ (target_position_cnt),
+    // one per actuator
     // The template scales it by zero, so any command sends zero
-    std::array<double, ah2::kActuatorCount> target{};
-    for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
+    std::vector<double> & target = target_;
+    for (std::size_t i = 0; i < target.size(); ++i) {
       target[i] = 0.0 * reference_interfaces_[i];
     }
 
@@ -325,15 +308,16 @@ protected:
     const bool has_complete_target = std::all_of(
       target.begin(), target.end(), [](double value) {return std::isfinite(value);});
     if (!has_complete_target) {
-      RCLCPP_WARN_THROTTLE(
-        get_node()->get_logger(), *get_node()->get_clock(), 5000,
-        "ActuatorPosition upper target dropped — not all 16 values are finite");
+      if (target_warning_.allow()) {
+        RCLCPP_WARN(
+          get_node()->get_logger(), "ActuatorPosition upper target dropped: not every value is finite");
+      }
       std::fill(
         reference_interfaces_.begin(), reference_interfaces_.end(),
         std::numeric_limits<double>::quiet_NaN());
       return controller_interface::return_type::OK;
     }
-    for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
+    for (std::size_t i = 0; i < target.size(); ++i) {
       (void)command_interfaces_[i].set_value(target[i]);
     }
     std::fill(
@@ -343,39 +327,25 @@ protected:
   }
 
 private:
+  // Copies in the claim order on_configure built
   void read_state()
   {
-    for (std::size_t i = 0; i < ah2::kJointCount; ++i) {
-      joint_position_rad_[i] = state_interfaces_[kJointOffset + i].get_value();
-    }
-    for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
-      actuator_position_cnt_[i] = state_interfaces_[kActuatorPositionOffset + i].get_value();
-      actuator_velocity_rpm_[i] = state_interfaces_[kActuatorVelocityOffset + i].get_value();
-      actuator_current_ma_[i] = state_interfaces_[kActuatorCurrentOffset + i].get_value();
-    }
-    if (!read_tactile_) {
-      return;
-    }
-    for (std::size_t finger = 0; finger < ah2::kFingerCount; ++finger) {
-      for (std::size_t k = 0; k < ah2::kTactileTaxelsPerFinger; ++k) {
-        tactile_finger_[finger][k] = state_interfaces_[
-          kFingerTactileOffset + finger * ah2::kTactileTaxelsPerFinger + k].get_value();
-      }
-    }
-    std::size_t index = kPalmTactileOffset;
-    for (double & value : tactile_palm1_upper_) {
-      value = state_interfaces_[index++].get_value();
-    }
-    for (double & value : tactile_palm1_lower_) {
-      value = state_interfaces_[index++].get_value();
-    }
-    for (double & value : tactile_palm2_) {
-      value = state_interfaces_[index++].get_value();
+    std::size_t index = 0;
+    const auto copy = [this, &index](std::vector<double> & values) {
+        for (double & value : values) {
+          value = state_interfaces_[index++].get_value();
+        }
+      };
+    copy(joint_position_rad_);
+    copy(actuator_position_cnt_);
+    copy(actuator_velocity_rpm_);
+    copy(actuator_current_ma_);
+    for (auto & area : tactile_) {
+      copy(area);
     }
   }
 
   std::string target_controller_;
-  bool read_tactile_{false};
   std::vector<std::string> command_names_;
   std::vector<std::string> reference_suffixes_;
   std::vector<std::string> lower_reference_names_;
@@ -383,20 +353,24 @@ private:
 
   std::uint64_t command_sequence_{0};
   std::uint64_t consumed_sequence_{0};
-  realtime_tools::RealtimeBuffer<JointStateCommand<ah2::kActuatorCount>> command_buffer_;
+  realtime_tools::RealtimeBuffer<JointStateCommand> command_buffer_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr command_subscriber_;
 
+  // A malformed command and an incomplete target, each warned at most once a second
+  WarnThrottle command_warning_{std::chrono::seconds(1)};
+  WarnThrottle target_warning_{std::chrono::seconds(1)};
+
+  // The algorithm's output, one per actuator
+  std::vector<double> target_;
+
   // ======================= Hand state, refreshed by read_state() every update =======================
-  // Index order is the SDK order, see kJointBaseNames and kActuatorBaseNames above
-  std::array<double, ah2::kJointCount> joint_position_rad_{};          // rad, passive joint4 included
-  std::array<double, ah2::kActuatorCount> actuator_position_cnt_{};    // encoder count
-  std::array<double, ah2::kActuatorCount> actuator_velocity_rpm_{};    // rpm
-  std::array<double, ah2::kActuatorCount> actuator_current_ma_{};      // mA
-  // Raw sensor counts, NaN unless read_tactile is set
-  std::array<std::array<double, ah2::kTactileTaxelsPerFinger>, ah2::kFingerCount> tactile_finger_{};
-  std::array<double, ah2::kPalm1UpperCount> tactile_palm1_upper_{};
-  std::array<double, ah2::kPalm1LowerCount> tactile_palm1_lower_{};
-  std::array<double, ah2::kPalm2Count> tactile_palm2_{};
+  // Index order is the hand_model description's order
+  std::vector<double> joint_position_rad_;      // rad, one per joint, coupled joints included
+  std::vector<double> actuator_position_cnt_;   // encoder count
+  std::vector<double> actuator_velocity_rpm_;   // rpm
+  std::vector<double> actuator_current_ma_;     // mA
+  // Tactile sensor counts, tactile_[area] in the description's tactile_areas order
+  std::vector<std::vector<double>> tactile_;
   // =================================================================================================
 };
 

@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>aidin_hand2_dashboard</name>
+  <version>1.0.0</version>
+  <description>Browser dashboard for AIDIN Hand Gen2 ROS 2 controllers.</description>
+  <maintainer email="jinh.lee@aidinrobotics.co.kr">jinh.lee</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>controller_manager_msgs</depend>
+  <depend>aidin_hand2_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>jsoncpp</depend>
+  <depend>tinyxml2_vendor</depend>
+  <exec_depend>launch_ros</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

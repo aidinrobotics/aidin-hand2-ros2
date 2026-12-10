@@ -14,7 +14,7 @@ find_package(rclcpp_lifecycle REQUIRED)
 find_package(realtime_tools REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(aidin_hand2_msgs REQUIRED)
-find_package(aidin_hand2 0.8 REQUIRED)  # 0.x treats a minor bump as breaking
+find_package(aidin_hand2 1.0 REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
   src/joint_position_controller.cpp
@@ -23,6 +23,7 @@ add_library(${PROJECT_NAME} SHARED
   src/joint_impedance_controller.cpp
   src/hand_state_broadcaster.cpp
   src/diagnostics_broadcaster.cpp
+  src/controller_config_broadcaster.cpp
 )
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 target_include_directories(${PROJECT_NAME} PUBLIC

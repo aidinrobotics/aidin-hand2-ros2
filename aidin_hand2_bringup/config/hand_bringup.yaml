@@ -15,6 +15,12 @@ use_right_hand: true
 left_hand_interface: can0
 right_hand_interface: can1
 
+# --------------------------------- Hand model --------------------------------
+
+# gen2 or gen2b, given with the hand
+left_hand_model: gen2
+right_hand_model: gen2
+
 # ----------------------------- Disabled actuator -----------------------------
 
 # Comma separated index list such as "7,8", empty leaves every actuator on
@@ -37,8 +43,24 @@ right_hand_cpu_affinity: -1
 # The hand moves right after startup
 auto_home: true
 
-# ------------------------------- Auto reconnect ------------------------------
+# ------------------------------- Communication -------------------------------
 
-auto_reconnect: false
-auto_reconnect_timeout_ms: 0   # ms before giving up, 0 = no limit
-auto_reconnect_home: false     # Homing before run on recovery
+# Frames the hand exchanges, both hands: tactile_included, tactile_excluded or tactile_only
+connection_mode: tactile_included
+
+# ----------------------------------- Safety ----------------------------------
+
+# Fault response, both hands: loose_safe, safe or strict_safe
+actuator_safety_policy: safe
+tactile_safety_policy: loose_safe
+
+# ------------------------------------ Log ------------------------------------
+
+# debug, info, warn, error or fatal for ros2_control_node, the SDK lines of each hand included
+# <logger>:=<level> sets one logger, such as left_hand_control:=debug for the left hand
+log_level: info
+
+# -------------------------------- Controllers --------------------------------
+
+# Path to the controller parameter YAML, empty uses config/controllers.yaml of this package
+controllers_file: ""

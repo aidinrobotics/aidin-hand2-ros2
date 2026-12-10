@@ -1,9 +1,9 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/02_hardware_setup.md) | 한국어
 
 # 하드웨어 셋업
 
 로봇 핸드를 장착하고 전원과 CAN FD 케이블을 연결합니다. 이 문서를 마친 뒤
-[3. Real-time kernel setup](03_real_time_kernel_setup.md)과 [4. CAN-FD setup](04_can_fd_setup.md)으로 진행하십시오.
+[3. 실시간 설정](03_real_time_kernel_setup.md)과 [4. CAN FD 설정](04_can_fd_setup.md)으로 진행하십시오.
 
 ## 목차
 
@@ -15,7 +15,9 @@
 &nbsp;&nbsp;[**3. 전원 및 케이블 연결**](#3-전원-및-케이블-연결)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.1 연결 순서](#31-연결-순서)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2 케이블 도면](#32-케이블-도면)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.3 USB to CAN FD adapter](#33-usb-to-can-fd-adapter)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.3 USB to CAN FD adapter](#33-usb-to-can-fd-adapter)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.3.1 PEAK PCAN-USB FD](#331-peak-pcan-usb-fd)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.3.2 Makerbase CANable 2.0 Pro](#332-makerbase-canable-20-pro)
 
 ## 1. 구성품
 
@@ -34,16 +36,16 @@
 
 | 항목 | 규격 | 쓰는 곳 |
 |---|---|---|
-| 로봇 플랜지 | ISO 9409-1-50-4-M6, Ø6 핀 구멍 | [2. 마운트](#2-마운트) |
-| 전원 공급기 | DC 12 V. 구성도는 10 A 제품을 예로 듭니다 | [3. 전원 및 케이블 연결](#3-전원-및-케이블-연결) |
-| USB to CAN FD adapter | 손마다 1개. 제품은 [3.3 USB to CAN FD adapter](#33-usb-to-can-fd-adapter)에 있습니다 | [3. 전원 및 케이블 연결](#3-전원-및-케이블-연결) |
-| 종단저항 | 120 Ω, 손마다 1개 | [3.1 연결 순서](#31-연결-순서) |
-| PC | Ubuntu 22.04 | [3. Real-time kernel setup](03_real_time_kernel_setup.md) |
+| 로봇 플랜지 | ISO 9409-1-50-4-M6, Ø6 핀 구멍 | [2.2 마운트](#2-마운트) |
+| 전원 공급기 | DC 12 V. 구성도는 10 A 제품을 예로 듭니다 | [2.3 전원 및 케이블 연결](#3-전원-및-케이블-연결) |
+| USB to CAN FD adapter | 손마다 1개. 제품은 [2.3.3 USB to CAN FD adapter](#33-usb-to-can-fd-adapter)에 있습니다 | [2.3 전원 및 케이블 연결](#3-전원-및-케이블-연결) |
+| 종단저항 | 120 Ω, 손마다 1개 | [2.3.1 연결 순서](#31-연결-순서) |
+| PC | Ubuntu 22.04 | [3. 실시간 설정](03_real_time_kernel_setup.md) |
 
 ## 2. 마운트
 
 로봇 핸드는 마운팅 어댑터를 거쳐 로봇 플랜지에 장착합니다. 어댑터의 로봇 쪽 체결면은 **ISO 9409-1-50-4-M6**
-규격입니다. 로봇 핸드의 외형 치수는 [1. 사양](01_specification.md#1-주요-사양)에 있습니다.
+규격입니다. 로봇 핸드의 외형 치수는 [1.1 사양](01_specification.md#1-주요-사양)에 있습니다.
 
 <img src="../assets/hardware_setup/mount/mount_parts.png" alt="로봇 핸드, 손목, M6 접시머리 볼트, 마운팅 어댑터, 평행 핀, M3 접시머리 볼트의 분해도" width="800">
 
@@ -144,11 +146,11 @@ CAN FD 신호선을 USB to CAN FD adapter에 연결합니다. 다음 그림에�
 5. 로봇 핸드 안에 120 Ω 종단저항이 들어 있으므로, 반대쪽 끝인 USB to CAN FD adapter 쪽의 `CAN_H`와 `CAN_L` 사이에
    120 Ω 종단저항을 연결합니다.
 6. 전원을 켜기 전에 `CANH` 선과 `CANL` 선 사이의 저항을 재어 약 60 Ω인지 확인합니다. 약 40 Ω이면 종단저항이 하나 더
-   연결된 것입니다. USB to CAN FD adapter의 내장 종단저항이 켜져 있으면 끄고, 120 Ω 종단저항이 로봇 핸드와 adapter
+   연결된 것입니다. USB to CAN FD adapter의 내장 종단저항이 켜져 있으면 끄고, 120 Ω 종단저항이 로봇 핸드와 어댑터
    쪽에 하나씩만 남게 합니다.
 7. USB to CAN FD adapter를 PC의 USB 포트에 연결합니다.
 8. 전원 전압과 배선의 극성을 확인한 뒤 전원 공급기의 출력을 켭니다.
-9. [4. CAN-FD setup](04_can_fd_setup.md)에서 interface를 활성화하고 수신 프레임을 확인합니다.
+9. [4. CAN FD 설정](04_can_fd_setup.md)에서 interface를 활성화하고 수신 프레임을 확인합니다.
 
 양손을 쓰면 왼손과 오른손을 서로 다른 USB to CAN FD adapter에 연결합니다.
 
@@ -176,7 +178,17 @@ CAN FD 신호선을 USB to CAN FD adapter에 연결합니다. 다음 그림에�
 
 ### 3.3 USB to CAN FD adapter
 
-권장 제품은 PEAK PCAN-USB FD입니다.
+[4. CAN FD 설정](04_can_fd_setup.md)은 다음 두 어댑터를 다룹니다.
 
-- Linux driver: `peak_usb`. 연결하면 바로 사용합니다.
+#### 3.3.1 PEAK PCAN-USB FD
+
+- 권장 제품입니다. 연결하면 바로 사용합니다.
+- Linux 드라이버: `peak_usb`
 - 제조사 자료: [제품 페이지와 매뉴얼](https://www.peak-system.com/products/hardware/external-pc-interfaces/pcan-usb-fd/)
+
+#### 3.3.2 Makerbase CANable 2.0 Pro
+
+- 처음 한 번 펌웨어를 설치해야 합니다.
+- USB Type-A 단자 모델을 기준으로 합니다.
+- Linux 드라이버: `gs_usb`. 커널 5.18 이상이 필요합니다.
+- 제조사 자료: [제품 페이지](https://makerbase3d.com/product/makerbase-canable-2-0-usb-to-can-adapter-analyzer-canfd-slcan-socketcan-candlelight-klipper/)

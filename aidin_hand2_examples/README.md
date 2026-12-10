@@ -1,18 +1,21 @@
+[← AIDIN Hand Gen2 ROS 2](../README.md) | English | [한국어](README.ko.md)
+
 # aidin_hand2_examples
 
-The [package guide (Korean)](README.ko.md) covers the source files,
-configuration and how to start using a skeleton.
+Four user controller skeletons, one for each command controller.
 
-| Kind | Source | Config |
-|---|---|---|
-| Upper controller skeleton, one per command controller | `src/upper_controllers/` | `config/upper_controllers/` |
+## Skeletons
 
-`src/upper_controllers/` holds a chainable upper controller skeleton for each of the four command
-controllers (JointPosition, JointImpedance, ActuatorPosition, ActuatorEffort). They are the same
-template, so they share one directory and one plugin library, and only the parameters are split
-into `config/upper_controllers/<mode>_upper.yaml`. Each one subscribes `~/cmd` as
-`sensor_msgs/JointState`, reads the robot hand's state through state interfaces into member arrays,
-and forwards the input scaled by zero.
+| Plugin | Config file | Command controller | Guide |
+|---|---|---|---|
+| `aidin_hand2_examples/JointPositionUpperController` | `config/upper_controllers/joint_position_upper.yaml` | `{side}_joint_position_controller` | [Provided skeletons](../docs/en/15_user_controllers.md#2-provided-skeletons) |
+| `aidin_hand2_examples/JointImpedanceUpperController` | `config/upper_controllers/joint_impedance_upper.yaml` | `{side}_joint_impedance_controller` | [Provided skeletons](../docs/en/15_user_controllers.md#2-provided-skeletons) |
+| `aidin_hand2_examples/ActuatorPositionUpperController` | `config/upper_controllers/actuator_position_upper.yaml` | `{side}_actuator_position_controller` | [Provided skeletons](../docs/en/15_user_controllers.md#2-provided-skeletons) |
+| `aidin_hand2_examples/ActuatorEffortUpperController` | `config/upper_controllers/actuator_effort_upper.yaml` | `{side}_actuator_effort_controller` | [Provided skeletons](../docs/en/15_user_controllers.md#2-provided-skeletons) |
 
-[EXAMPLE.md](EXAMPLE.md) is the reference for the interface names and for what to change in each
-skeleton.
+The `Command controller` column names the `aidin_hand2_controllers` controller whose reference interfaces the
+skeleton claims.
+
+## Guides
+
+- [Writing a user controller](../docs/en/15_user_controllers.md): how they connect, the provided skeletons, interface names, running and writing one

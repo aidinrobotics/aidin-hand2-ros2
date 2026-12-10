@@ -1,0 +1,7 @@
+# Homing of one hand, ~/stop stops it
+---
+bool success
+string message            # the SDK error message on failure
+uint16 error_code         # the SDK error code on failure, 0 on success
+---
+uint8 homing_state        # Diagnostics HOMING_* value

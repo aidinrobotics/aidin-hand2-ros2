@@ -4,9 +4,9 @@
 #include "aidin_hand2_controllers/actuator_effort_controller.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <limits>
+#include <optional>
 
 #include <aidin_hand2/types/description.hpp>
 
@@ -29,51 +29,31 @@
 //   is read
 //   A cycle with no input writes NaN, and a consumed input is reset to NaN at once
 //   A NaN target is an actuator no upper controller owns, and the hardware fills it
-//   The claim is command_lock x1 and target_effort_pct x16, 17 resources
+//   The claim is command_lock and one target_effort_pct per actuator of hand_model
 //   command_lock is claim-only, taken for mode exclusion
 //   This is a raw interface, the rated current is commanded with no position loop in the way
 
 namespace aidin_hand2_controllers
 {
 
-namespace ah2 = aidin_hand2;
-
-// Interface names without the prefix
-// The position in the list is the actuator index
-constexpr std::array<const char *, ah2::kActuatorCount> kActuatorBaseNames = {
-  "thumb_actuator0",
-  "thumb_actuator1",
-  "thumb_actuator2",
-  "thumb_actuator3",
-  "index_actuator1",
-  "index_actuator2",
-  "index_actuator3",
-  "middle_actuator1",
-  "middle_actuator2",
-  "middle_actuator3",
-  "ring_actuator1",
-  "ring_actuator2",
-  "ring_actuator3",
-  "baby_actuator1",
-  "baby_actuator2",
-  "baby_actuator3",
-};
 constexpr char kCommandLockInterface[] = "command_lock";
 constexpr char kTargetInterface[] = "target_effort_pct";
 constexpr char kReferenceInterface[] = "effort_pct";
 
 namespace
 {
-// Claimed command layout is the lock first, then the 16 targets
-// Exported reference layout is the 16 targets alone
+// Claimed command layout is the lock first, then the targets
+// Exported reference layout is the targets alone
 constexpr std::size_t kCommandLockCount = 1;
 
-std::vector<std::string> hardware_command_interfaces(const std::string & side)
+// actuators are the actuator names without the side prefix
+std::vector<std::string> hardware_command_interfaces(
+  const std::string & side, const std::vector<std::string> & actuators)
 {
   std::vector<std::string> names{
     side + "_hand_control/" + kCommandLockInterface};
   const std::string component = side + "_actuator_effort_command/";
-  for (const char * actuator : kActuatorBaseNames) {
+  for (const std::string & actuator : actuators) {
     names.push_back(component + kTargetInterface + "." + actuator);
   }
   return names;
@@ -85,6 +65,7 @@ std::vector<std::string> hardware_command_interfaces(const std::string & side)
 controller_interface::CallbackReturn ActuatorEffortController::on_init()
 {
   auto_declare<std::string>("hand_side", "");
+  auto_declare<std::string>("hand_model", "gen2");
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -99,11 +80,21 @@ controller_interface::CallbackReturn ActuatorEffortController::on_configure(
     return controller_interface::CallbackReturn::ERROR;
   }
 
-  actuator_names_.clear();
-  for (const char * base : kActuatorBaseNames) {
-    actuator_names_.push_back(hand_side_ + "_" + base);
+  const std::string hand_model = get_node()->get_parameter("hand_model").as_string();
+  const std::optional<aidin_hand2::HandModel> model = aidin_hand2::parse_hand_model(hand_model);
+  if (!model) {
+    RCLCPP_ERROR(
+      get_node()->get_logger(), "hand_model must be 'gen2' or 'gen2b', got '%s'",
+      hand_model.c_str());
+    return controller_interface::CallbackReturn::ERROR;
   }
-  command_interface_names_ = hardware_command_interfaces(hand_side_);
+
+  const aidin_hand2::HandDescription & description = aidin_hand2::get_description(*model);
+  actuator_names_.clear();
+  for (const std::string & actuator : description.actuator_names) {
+    actuator_names_.push_back(hand_side_ + "_" + actuator);
+  }
+  command_interface_names_ = hardware_command_interfaces(hand_side_, description.actuator_names);
 
   drop_buffered_command();
   subscribe();
@@ -115,7 +106,7 @@ controller_interface::CallbackReturn ActuatorEffortController::on_activate(
   const rclcpp_lifecycle::State &)
 {
   drop_buffered_command();
-  if (reference_interfaces_.size() != ah2::kActuatorCount) {
+  if (reference_interfaces_.size() != actuator_names_.size()) {
     return controller_interface::CallbackReturn::ERROR;
   }
   std::fill(
@@ -138,12 +129,15 @@ void ActuatorEffortController::subscribe()
   command_subscriber_ = get_node()->create_subscription<sensor_msgs::msg::JointState>(
     "~/cmd", rclcpp::SystemDefaultsQoS(),
     [this](const std::shared_ptr<sensor_msgs::msg::JointState> message) {
-      JointStateCommand<ah2::kActuatorCount> command;
+      JointStateCommand command;
+      command.values.resize(actuator_names_.size());
       if (!resolve_joint_state_command(
             *message, actuator_names_, JointStateField::kEffort, command.values)) {
-        RCLCPP_WARN_THROTTLE(
-          get_node()->get_logger(), *get_node()->get_clock(), 5000,
-          "ActuatorEffort command dropped — name and effort differ in length, or a name repeats");
+        if (command_warning_.allow()) {
+          RCLCPP_WARN(
+            get_node()->get_logger(),
+            "ActuatorEffort command dropped: name and effort differ in length, or a name repeats");
+        }
         return;
       }
       command.sequence = ++command_sequence_;
@@ -158,7 +152,7 @@ void ActuatorEffortController::unsubscribe()
 
 void ActuatorEffortController::drop_buffered_command()
 {
-  command_buffer_.writeFromNonRT(JointStateCommand<ah2::kActuatorCount>{});
+  command_buffer_.writeFromNonRT(JointStateCommand{});
   consumed_sequence_ = 0;
 }
 
@@ -181,10 +175,10 @@ std::vector<hardware_interface::CommandInterface>
 ActuatorEffortController::on_export_reference_interfaces()
 {
   reference_interfaces_.assign(
-    ah2::kActuatorCount, std::numeric_limits<double>::quiet_NaN());
+    actuator_names_.size(), std::numeric_limits<double>::quiet_NaN());
   std::vector<hardware_interface::CommandInterface> references;
-  references.reserve(ah2::kActuatorCount);
-  for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
+  references.reserve(actuator_names_.size());
+  for (std::size_t i = 0; i < actuator_names_.size(); ++i) {
     references.emplace_back(
       get_node()->get_name(),
       actuator_names_[i] + "/" + kReferenceInterface,
@@ -216,7 +210,8 @@ ActuatorEffortController::update_reference_from_subscribers()
     return controller_interface::return_type::OK;
   }
   consumed_sequence_ = command.sequence;
-  for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
+  const std::size_t count = std::min(reference_interfaces_.size(), command.values.size());
+  for (std::size_t i = 0; i < count; ++i) {
     reference_interfaces_[i] = command.values[i];
   }
   return controller_interface::return_type::OK;
@@ -226,32 +221,26 @@ controller_interface::return_type ActuatorEffortController::update_and_write_com
   const rclcpp::Time &, const rclcpp::Duration &)
 {
   const double nan = std::numeric_limits<double>::quiet_NaN();
-  std::array<double, ah2::kActuatorCount> target{};
   bool has_target = false;
   bool invalid = false;
 
-  for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
-    const double value = reference_interfaces_[i];
-    if (std::isnan(value)) {
-      target[i] = nan;  // Not owned, the hardware fills it
-    } else if (!std::isfinite(value)) {
-      target[i] = nan;
-      invalid = true;
-    } else {
-      target[i] = value;
+  // NaN is an actuator not owned, which the hardware fills, and Inf is dropped
+  for (const double value : reference_interfaces_) {
+    if (std::isfinite(value)) {
       has_target = true;
+    } else if (!std::isnan(value)) {
+      invalid = true;
     }
   }
 
-  if (invalid) {
-    RCLCPP_WARN_THROTTLE(
-      get_node()->get_logger(), *get_node()->get_clock(), 5000,
-      "ActuatorEffort reference has an Inf value — ignored");
+  if (invalid && reference_warning_.allow()) {
+    RCLCPP_WARN(get_node()->get_logger(), "ActuatorEffort reference ignored: it has an Inf value");
   }
 
-  for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
+  for (std::size_t i = 0; i < reference_interfaces_.size(); ++i) {
+    const double value = reference_interfaces_[i];
     (void)command_interfaces_[kCommandLockCount + i].set_value(
-      has_target ? target[i] : nan);
+      has_target && std::isfinite(value) ? value : nan);
   }
 
   // Marks the input consumed

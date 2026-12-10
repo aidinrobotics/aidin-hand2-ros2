@@ -1,4 +1,4 @@
-# Skeleton claiming the JointImpedanceController reference, position x16
+# Skeleton claiming the JointImpedanceController reference, position per active joint
 # Only one of the four in this directory can be active at a time
 controller_manager:
   ros__parameters:
@@ -8,6 +8,5 @@ controller_manager:
 left_joint_impedance_upper:
   ros__parameters:
     hand_side: left
+    hand_model: gen2
     target_controller: left_joint_impedance_controller
-    # The mock exports no tactile state interface, set true on the robot hand to read tactile
-    read_tactile: false

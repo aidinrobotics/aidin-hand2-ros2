@@ -1,0 +1,12 @@
+# The tactile values ~/set_tactile_bias took as zero, all 0 while no bias is set
+---
+bool success
+string message            # "tactile bias read", or the SDK error message
+
+# Same layout as the tactile fields of HandState
+int32[] tactile_thumb
+int32[] tactile_index
+int32[] tactile_middle
+int32[] tactile_ring
+int32[] tactile_baby
+int32[] tactile_palm

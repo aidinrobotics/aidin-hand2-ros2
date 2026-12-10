@@ -4,7 +4,7 @@
 #ifndef AIDIN_HAND2_HARDWARE__AIDIN_HAND2_MOCK_SYSTEM_INTERFACE_HPP_
 #define AIDIN_HAND2_HARDWARE__AIDIN_HAND2_MOCK_SYSTEM_INTERFACE_HPP_
 
-#include <array>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -42,21 +42,42 @@ public:
 private:
   std::string hand_side_;
   std::string prefix_;
+  aidin_hand2::HandModel hand_model_{aidin_hand2::HandModel::Gen2};
+
+  // The model's names and sizes, which size every vector below in on_init
+  const aidin_hand2::HandDescription * description_{nullptr};
+  std::vector<std::string> active_joint_names_;
 
   double command_lock_{};
-  std::array<double, aidin_hand2::kActiveJointCount> joint_position_target_rad_{};
-  std::array<double, aidin_hand2::kActiveJointCount> joint_impedance_target_rad_{};
-  std::array<double, aidin_hand2::kActuatorCount> actuator_position_target_cnt_{};
-  std::array<double, aidin_hand2::kActuatorCount> actuator_effort_target_pct_{};
+  std::vector<double> joint_position_target_rad_;
+  std::vector<double> joint_impedance_target_rad_;
+  std::vector<double> actuator_position_target_count_;
+  std::vector<double> actuator_effort_target_pct_;
 
   // Previous target, filling NaN command entries
-  std::array<double, aidin_hand2::kActiveJointCount> held_joint_target_rad_{};
-  std::array<double, aidin_hand2::kActuatorCount> held_actuator_target_cnt_{};
+  std::vector<double> held_joint_target_rad_;
+  std::vector<double> held_actuator_target_count_;
 
-  std::array<double, aidin_hand2::kActuatorCount> actuator_position_cnt_{};
-  std::array<double, aidin_hand2::kActuatorCount> actuator_velocity_rpm_{};
-  std::array<double, aidin_hand2::kActuatorCount> actuator_current_ma_{};
-  std::array<double, aidin_hand2::kJointCount> joint_position_rad_{};
+  std::vector<double> actuator_position_count_;
+  std::vector<double> actuator_velocity_rpm_;
+  std::vector<double> actuator_current_ma_;
+  std::vector<double> joint_position_rad_;
+
+  // The position change over the last write(), 0 while the pose holds
+  std::vector<double> joint_velocity_rad_s_;
+
+  // Always 0, the mock has no load, and exported for the active joints only
+  std::vector<double> joint_effort_nm_;
+
+  // Always 0, the mock has no contact, every taxel in tactile_areas order
+  std::vector<double> tactile_;
+
+  // write()'s working storage, made in on_init so write() does not allocate
+  std::optional<aidin_hand2::JointPositionCommand> joint_position_command_;
+  std::vector<int> encoder_;
+  std::vector<double> previous_joint_position_rad_;
+
+  // Rated current %, the SDK default
   double max_effort_pct_{1000.0};
 
   aidin_hand2::CommandMode command_mode_{aidin_hand2::CommandMode::Idle};
