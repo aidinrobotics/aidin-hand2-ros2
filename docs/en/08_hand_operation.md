@@ -117,7 +117,7 @@ The following actions do not stop the robot hand. To stop it, call the `~/stop` 
 
 Starts homing and waits until it ends. Homing pushes each finger to its hard stop and sets that position as the origin.
 No command is applied until the `homing_state` value becomes `Succeeded`. If you call it in the `Connected` state,
-homing enables the actuators and the robot hand enters the `Running` state, but the wrapper sends commands only after the `~/run` service succeeds.
+homing enables the actuators and the robot hand enters the `Running` state, and once homing succeeds commands are applied without calling the `~/run` service.
 
 > [!WARNING]
 > If a finger is blocked and cannot extend fully, the SDK recognizes the blocked point as the hard stop, and the `homing_state` value

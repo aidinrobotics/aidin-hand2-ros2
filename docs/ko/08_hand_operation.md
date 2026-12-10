@@ -118,7 +118,8 @@ ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 
 homing을 시작하고 끝날 때까지 기다립니다. homing은 각 finger를 hard stop까지 밀어 그 위치를 원점으로 설정하는
 절차입니다. `homing_state` 값이 `Succeeded`가 되기 전에는 명령이 적용되지 않습니다. `Connected` 상태에서 호출하면
-homing이 actuator를 enable하고 `Running` 상태가 되지만, wrapper는 `~/run` service가 성공한 뒤에 명령을 송신합니다.
+homing이 actuator를 enable하고 `Running` 상태가 되며, homing이 성공하면 `~/run` service를 호출하지 않아도 명령이
+적용됩니다.
 
 > [!WARNING]
 > finger가 완전히 펴지지 못하게 막혀 있으면 SDK가 막힌 지점을 hard stop으로 인식해, 원점이 어긋난 채
