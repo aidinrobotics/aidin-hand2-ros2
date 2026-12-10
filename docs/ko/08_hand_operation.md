@@ -200,7 +200,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
 ### 3.1 Actuator 상태
 
 `actuator_health` 필드는 actuator마다 [`aidin_hand2_msgs/ActuatorHealth`](../../aidin_hand2_msgs/msg/ActuatorHealth.msg)를
-포함하고, 순서는 [1.2.3 Actuator](01_specification.md#23-actuator)의 actuator 배열과 같습니다.
+포함하고, 순서는 [1.2.3 액추에이터](01_specification.md#23-액추에이터)의 actuator 배열과 같습니다.
 
 | 필드 | 타입 | 의미 |
 |---|---|---|
@@ -254,7 +254,7 @@ effort는 `0`을 송신합니다. 언제 `Faulted` 상태가 되는지는 `actua
 | `period_ms` | `float64` | 최근 1초 동안 cycle 시작 사이의 평균 간격 [ms] |
 | `compute_ms` | `float64` | 마지막 cycle의 계산 시간 [ms] |
 
-`deadline_misses` 값이 계속 늘면 [3. 실시간 kernel 설정](03_real_time_kernel_setup.md)과 `rt_cpu_affinity` launch
+`deadline_misses` 값이 계속 늘면 [3. 실시간 설정](03_real_time_kernel_setup.md)과 `rt_cpu_affinity` launch
 인자([7.2.1 인자 목록](07_launch_and_configuration.md#21-인자-목록))를 확인하십시오.
 
 ## 4. 안전 정책

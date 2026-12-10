@@ -4,7 +4,7 @@
 
 설치한 wrapper로 로봇 핸드 한 손을 처음 실행합니다. 호스트 설정을 확인하고 `aidin_hand2.launch.py`를 실행한 뒤 상태 확인,
 homing, 첫 명령, 정지까지 진행합니다. 마치면 로봇 핸드가 명령대로 움직이고 정지하는 것을
-확인한 상태가 됩니다. 먼저 [3. 실시간 kernel 설정](03_real_time_kernel_setup.md),
+확인한 상태가 됩니다. 먼저 [3. 실시간 설정](03_real_time_kernel_setup.md),
 [4. CAN FD 설정](04_can_fd_setup.md), [5. 빌드와 설치](05_installation.md)를 마치십시오.
 
 이 문서는 [`aidin_hand2_bringup`](../../aidin_hand2_bringup/README.ko.md)·[`aidin_hand2_hardware`](../../aidin_hand2_hardware/README.ko.md)·[`aidin_hand2_controllers`](../../aidin_hand2_controllers/README.ko.md)
@@ -22,7 +22,7 @@ package를 다룹니다. 예제는 왼손과 CAN interface `can0`을 사용하�
 
 ## 1. 호스트 확인
 
-[3. 실시간 kernel 설정](03_real_time_kernel_setup.md)의 결과를 확인합니다.
+[3. 실시간 설정](03_real_time_kernel_setup.md)의 결과를 확인합니다.
 
 ```bash
 cat /sys/kernel/realtime        # 1
@@ -188,7 +188,7 @@ source: 1
 `command_mode` 값 `1`은 joint position, `setpoint_mode` 값 `1`은 actuator 위치[encoder count], `source` 값 `1`은
 수신한 명령입니다. `target` 필드는 동작 범위 안으로 투영한 목표값이며, grasp 자세의 목표는 모두 동작 범위 안이라
 발행한 값과 같습니다. 실제 joint 각도는 `joints.position_rad` 필드에서 확인합니다. 필드의 뜻은
-[10.3 Hand state](10_state.md#3-hand-state)에, 배열 순서는 [1.2.2 전체 joint](01_specification.md#22-전체-joint)에,
+[10.3 Hand state](10_state.md#3-hand-state)에, 배열 순서는 [1.2.1 전체 관절](01_specification.md#21-전체-관절)에,
 송신값에 적용되는 effort 상한은 [9.1 Controller](09_commands.md#1-controller)에 있습니다.
 
 ## 6. 정지

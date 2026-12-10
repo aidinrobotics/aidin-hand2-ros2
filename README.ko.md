@@ -88,7 +88,7 @@ effort 상한, filter·stiffness, workspace clamp 방식은 hardware node의 ROS
 
 | 목적 | 읽는 순서 |
 |---|---|
-| 로봇 핸드 구동 | [실시간 kernel 설정](docs/ko/03_real_time_kernel_setup.md)·[CAN FD 설정](docs/ko/04_can_fd_setup.md) → [빌드와 설치](docs/ko/05_installation.md) → [첫 실행](docs/ko/06_first_run.md) |
+| 로봇 핸드 구동 | [실시간 설정](docs/ko/03_real_time_kernel_setup.md)·[CAN FD 설정](docs/ko/04_can_fd_setup.md) → [빌드와 설치](docs/ko/05_installation.md) → [첫 실행](docs/ko/06_first_run.md) |
 | 실행 중인 로봇 핸드 제어 | [동작 상태 제어](docs/ko/08_hand_operation.md) → [제어 모드와 명령](docs/ko/09_commands.md) → [상태 정보](docs/ko/10_state.md) |
 | 기존 로봇에 통합 | [첫 실행](docs/ko/06_first_run.md)으로 단독 동작 확인 → [ros2_control 통합](docs/ko/14_ros2_control_integration.md) |
 | user controller 작성 | [User controller 작성](docs/ko/15_user_controllers.md) |
@@ -106,12 +106,12 @@ effort 상한, filter·stiffness, workspace clamp 방식은 hardware node의 ROS
 
 ### 하드웨어
 
-- [사양](docs/ko/01_specification.md): 주요 사양, joint·actuator 순서, tactile 센서 번호
+- [사양](docs/ko/01_specification.md): 주요 사양, 관절·액추에이터 순서, 촉각 센서 번호
 - [하드웨어 셋업](docs/ko/02_hardware_setup.md): 마운트와 배선
 
 ### 시작하기
 
-- [실시간 kernel 설정](docs/ko/03_real_time_kernel_setup.md): PREEMPT_RT kernel 빌드와 real-time 설정(권장)
+- [실시간 설정](docs/ko/03_real_time_kernel_setup.md): 실시간 권한 설정(필수)과 PREEMPT_RT 커널(권장)
 - [CAN FD 설정](docs/ko/04_can_fd_setup.md): CAN interface 설정
 - [빌드와 설치](docs/ko/05_installation.md): SDK 설치와 wrapper 빌드
 - [첫 실행](docs/ko/06_first_run.md): 실행부터 homing, 첫 명령, 정지까지

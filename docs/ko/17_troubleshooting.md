@@ -157,7 +157,7 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 `~/clear_fault` service를 호출합니다. `~/clear_fault` service는 실행할 때 준 interface 이름으로 다시 연결합니다. adapter를
 다시 꽂아 interface 이름이나 왼손·오른손 대응이 바뀌었으면 `ros2 launch`를 종료하고 바뀐 이름을
 `{side}_hand_interface` launch 인자로 주어 다시 실행합니다. 프레임마다 500 Hz로 들어오는지는
-[4.2 수신 주기 확인](04_can_fd_setup.md#2-수신-주기-확인)의 명령어로 확인합니다.
+[4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)의 명령어로 확인합니다.
 
 ### 3.3 robot_description deprecation 경고
 

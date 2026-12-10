@@ -97,7 +97,7 @@ controller마다 읽는 필드와 이름이 다릅니다.
 | `/{side}_actuator_position_controller/cmd` | `position` | `{side}_thumb_actuator0` … `{side}_baby_actuator3` | encoder count. `int32` 범위 |
 | `/{side}_actuator_effort_controller/cmd` | `effort` | `{side}_thumb_actuator0` … `{side}_baby_actuator3` | 정격 전류(400 mA)의 0.1%. 부호가 방향이고 `1000`이 400 mA |
 
-이름 16개와 배열 순서는 [1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)에 있습니다.
+이름 16개와 배열 순서는 [1.2 관절과 액추에이터](01_specification.md#2-관절과-액추에이터)에 있습니다.
 command controller는 `~/cmd` topic을 RMW 기본 QoS로 구독합니다.
 
 command controller는 `name` 필드를 위 표의 이름과 대조하며, `name` 필드의 순서는 자유입니다.
@@ -198,7 +198,7 @@ ros2 topic pub --once \
 ```
 
 현재 각도는 `hand_state` topic의 `joints.position_rad` 필드로 확인합니다. `joints.position_rad` 필드는 passive
-`joint4`를 포함한 21개라 명령과 순서가 다릅니다([1.2.2 전체 joint](01_specification.md#22-전체-joint)).
+`joint4`를 포함한 21개라 명령과 순서가 다릅니다([1.2.1 전체 관절](01_specification.md#21-전체-관절)).
 
 ```bash
 ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field joints.position_rad
@@ -269,7 +269,7 @@ ros2 param set /left_hand_control joint_impedance.filter_enabled false
 ros2 param set /left_hand_control joint_impedance.cutoff_freq 5.0
 ```
 
-다음은 모든 finger의 joint3만 `0.5`로 낮추는 예입니다. 배열은 [active joint 순서](01_specification.md#21-active-joint)입니다.
+다음은 모든 finger의 joint3만 `0.5`로 낮추는 예입니다. 배열은 [능동 관절 순서](01_specification.md#22-능동-관절)입니다.
 
 ```bash
 ros2 param set /left_hand_control joint_impedance.stiffness \
@@ -304,7 +304,7 @@ ros2 control switch_controllers --strict \
 
 ### 6.2 명령 보내기
 
-현재 값을 읽습니다. 배열은 명령과 같은 [actuator 순서](01_specification.md#23-actuator)입니다.
+현재 값을 읽습니다. 배열은 명령과 같은 [actuator 순서](01_specification.md#23-액추에이터)입니다.
 
 ```bash
 ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field actuators.position_count

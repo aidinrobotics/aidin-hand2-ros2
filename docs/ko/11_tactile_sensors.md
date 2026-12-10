@@ -41,7 +41,7 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field tactile_i
   저장됩니다([11.2 Bias](#2-bias)).
 - tactile 센서는 100 Hz로 값을 송신합니다([1.1 주요 사양](01_specification.md#1-주요-사양)).
 - `connection_mode` launch 인자가 `tactile_excluded`이면 tactile 필드의 길이는 같고 값은 모두 `0`입니다.
-- taxel의 위치와 필드 인덱스의 대응은 [1.3 Tactile 센서](01_specification.md#3-tactile-센서)의 그림과 표에 있습니다.
+- taxel의 위치와 필드 인덱스의 대응은 [1.3 촉각 센서](01_specification.md#3-촉각-센서)의 그림과 표에 있습니다.
 
 ## 2. Bias
 

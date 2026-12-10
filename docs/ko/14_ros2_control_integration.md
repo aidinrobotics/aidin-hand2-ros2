@@ -180,7 +180,7 @@ ros2 control list_controllers
 | `hand_model` | `gen2` | `gen2` 또는 `gen2b` |
 | `auto_home` | `true` | homing을 마치지 않은 상태에서 실행하거나 `~/run` service를 호출하면 homing을 시작합니다. [8.2.3 Home](08_hand_operation.md#23-home) |
 | `rt_cpu_affinity` | `-1` | 제어·통신 루프의 CPU affinity. `-1`이면 지정하지 않습니다 |
-| `disabled_actuators` | `""` | 사용하지 않을 [actuator 인덱스](01_specification.md#23-actuator). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
+| `disabled_actuators` | `""` | 사용하지 않을 [actuator 인덱스](01_specification.md#23-액추에이터). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
 | `connection_mode` | `tactile_included` | SDK가 사용하는 CAN 프레임. `tactile_included`·`tactile_excluded`·`tactile_only` 중 하나. [7.2.1 인자 목록](07_launch_and_configuration.md#21-인자-목록) |
 | `actuator_safety_policy` | `safe` | actuator 오류에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
 | `tactile_safety_policy` | `safe` | tactile 프레임 끊김에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |

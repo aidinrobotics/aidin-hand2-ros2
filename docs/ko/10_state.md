@@ -92,7 +92,7 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once
 
 `actuators` 필드는 actuator별 측정값이고, `joints` 필드는 actuator 값을 kinematics로 joint 공간에 옮긴 값입니다.
 actuator 배열은 16개, joint 배열은 passive `joint4`를 포함한 21개이며, 순서는
-[1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)에 있습니다.
+[1.2 관절과 액추에이터](01_specification.md#2-관절과-액추에이터)에 있습니다.
 
 | 필드 | 타입 | 단위 |
 |---|---|---|
@@ -164,7 +164,7 @@ ros2 topic echo /left_controller_config_broadcaster/controller_config --once
 - `ControllerConfigBroadcaster`는 1 Hz로 발행하고, 설정 값이 바뀌면 바로 발행합니다.
 - `header.stamp` 필드는 발행한 cycle의 시각입니다.
 - 값을 바꾸는 방법은 [7.3 Controller 설정](07_launch_and_configuration.md#3-controller-설정)에, 배열 순서는
-  [1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)에 있습니다.
+  [1.2 관절과 액추에이터](01_specification.md#2-관절과-액추에이터)에 있습니다.
 
 | 필드 | 타입 | 설명 |
 |---|---|---|

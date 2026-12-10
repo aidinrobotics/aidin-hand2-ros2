@@ -153,7 +153,7 @@ user controller는 command controller가 내보내는 reference interface 16개�
 
 `{side}`는 `left` 또는 `right`입니다. `{joint}`는 active joint 16개이며 이름의 숫자는 thumb이 0~3, 나머지
 finger가 1~3입니다. `{actuator}`도 같은 규칙의 actuator 16개입니다. 이름과 배열 순서는
-[1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)에 있습니다.
+[1.2 관절과 액추에이터](01_specification.md#2-관절과-액추에이터)에 있습니다.
 
 command controller는 reference에 쓴 값을 `~/cmd` topic으로 받은 값과 같은 규칙으로 적용합니다.
 
@@ -178,7 +178,7 @@ user controller는 로봇 핸드의 상태를 state interface로 읽습니다. s
 | `tactile_` | 영역 6개. finger 영역마다 17, palm 58 | raw 값 | `{side}_{area}_sensor/tactile_0` ~ `tactile_{n-1}` |
 
 `{area}`는 `thumb`·`index`·`middle`·`ring`·`baby`·`palm`이고, `tactile_[0]`이 thumb, `tactile_[5]`가 palm입니다.
-`{n}`은 영역의 taxel 수입니다. tactile 인덱스는 [1.3 Tactile 센서](01_specification.md#3-tactile-센서) 그림의 번호와
+`{n}`은 영역의 taxel 수입니다. tactile 인덱스는 [1.3 촉각 센서](01_specification.md#3-촉각-센서) 그림의 번호와
 같습니다. tactile bias를 설정하면 tactile 값은 bias와의 차이가 됩니다. bias는 [11.2 Bias](11_tactile_sensors.md#2-bias)에
 있습니다.
 

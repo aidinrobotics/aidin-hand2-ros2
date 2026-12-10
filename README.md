@@ -94,7 +94,7 @@ The detailed guides are currently in Korean.
 
 | Goal | Reading order |
 |---|---|
-| Run the robot hand | [Real-time kernel setup](docs/ko/03_real_time_kernel_setup.md) and [CAN FD setup](docs/ko/04_can_fd_setup.md) → [Build and installation](docs/ko/05_installation.md) → [First run](docs/ko/06_first_run.md) |
+| Run the robot hand | [Real-time setup](docs/ko/03_real_time_kernel_setup.md) and [CAN FD setup](docs/ko/04_can_fd_setup.md) → [Build and installation](docs/ko/05_installation.md) → [First run](docs/ko/06_first_run.md) |
 | Control a running robot hand | [Operating state control](docs/ko/08_hand_operation.md) → [Control modes and commands](docs/ko/09_commands.md) → [State information](docs/ko/10_state.md) |
 | Integrate into your robot | Check the robot hand on its own with [First run](docs/ko/06_first_run.md) → [ros2_control integration](docs/ko/14_ros2_control_integration.md) |
 | Write a user controller | [Writing a user controller](docs/ko/15_user_controllers.md) |
@@ -120,7 +120,7 @@ The guides are in Korean.
 
 ### Getting started
 
-- [Real-time kernel setup](docs/ko/03_real_time_kernel_setup.md): Building the PREEMPT_RT kernel and real-time settings (recommended)
+- [Real-time setup](docs/ko/03_real_time_kernel_setup.md): real-time permission (required) and PREEMPT_RT kernel (recommended)
 - [CAN FD setup](docs/ko/04_can_fd_setup.md): CAN interface bring-up
 - [Build and installation](docs/ko/05_installation.md): SDK installation and wrapper build
 - [First run](docs/ko/06_first_run.md): From launch through homing and a first command to stop

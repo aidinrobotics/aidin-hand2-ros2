@@ -185,7 +185,7 @@ E3xx는 hardware component의 configure나 `Faulted` 상태에서 호출한 `~/c
 ```
 
 - 원인: kernel의 CAN 모듈(`can`, `can_raw`)을 load하지 못함
-- 조치: `sudo modprobe can can_raw`를 실행합니다. 직접 빌드한 kernel이면 [3.1.5 Kernel 빌드 옵션 설정](03_real_time_kernel_setup.md#15-kernel-빌드-옵션-설정)의 `CONFIG_CAN`·`CONFIG_CAN_RAW`를 확인합니다
+- 조치: `sudo modprobe can can_raw`를 실행합니다. 직접 빌드한 kernel이면 [3.2.5 커널 빌드 옵션 설정](03_real_time_kernel_setup.md#25-커널-빌드-옵션-설정)의 `CONFIG_CAN`·`CONFIG_CAN_RAW`를 확인합니다
 
 ```text
 [E304] cannot connect hand: kernel or interface '<name>' is not configured for CAN-FD (CAN_RAW_FD_FRAMES)
@@ -424,7 +424,7 @@ actuator <index> <error>
 ## 9. Actuator error code와 issue
 
 `hand_diagnostics` topic의 `actuator_health` 필드는 actuator마다 `issue`·`actuator_error_code` 필드를 갖습니다.
-배열 순서는 [1.2.3 Actuator](01_specification.md#23-actuator)의 actuator 인덱스와 같습니다.
+배열 순서는 [1.2.3 액추에이터](01_specification.md#23-액추에이터)의 actuator 인덱스와 같습니다.
 
 ### 9.1 Actuator error code
 

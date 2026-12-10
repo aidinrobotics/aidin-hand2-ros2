@@ -51,8 +51,8 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 | `right_hand_interface` | `can1` | 오른손의 CAN interface |
 | `left_hand_model` | `gen2` | 왼손의 model. `gen2` 또는 `gen2b` |
 | `right_hand_model` | `gen2` | 오른손의 model. `gen2` 또는 `gen2b` |
-| `left_hand_disabled_actuators` | `""` | 왼손에서 사용하지 않을 [actuator 인덱스](01_specification.md#23-actuator). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
-| `right_hand_disabled_actuators` | `""` | 오른손에서 사용하지 않을 [actuator 인덱스](01_specification.md#23-actuator). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
+| `left_hand_disabled_actuators` | `""` | 왼손에서 사용하지 않을 [actuator 인덱스](01_specification.md#23-액추에이터). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
+| `right_hand_disabled_actuators` | `""` | 오른손에서 사용하지 않을 [actuator 인덱스](01_specification.md#23-액추에이터). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
 | `left_hand_cpu_affinity` | `-1` | 왼손 제어·통신 루프의 CPU affinity. `-1`이면 지정하지 않습니다 |
 | `right_hand_cpu_affinity` | `-1` | 오른손 제어·통신 루프의 CPU affinity. `-1`이면 지정하지 않습니다 |
 | `auto_home` | `true` | homing을 마치지 않은 상태에서 실행하거나 `~/run` service를 호출하면 homing을 시작합니다. [8.2.3 Home](08_hand_operation.md#23-home) |
@@ -193,7 +193,7 @@ controller 파일의 블록과 키입니다. 기본 파일은
 | `workspace_clamp` | `string` | `nearest` | `nearest`·`preserve_flexion` | 동작 범위 밖의 joint 목표를 범위 안으로 투영하는 방식. `nearest`는 가장 가까운 경계점으로, `preserve_flexion`은 명령한 굽힘 각도를 유지하고 벌림 각도를 경계까지 줄입니다. joint position·joint impedance controller에 적용됩니다 |
 
 - 배열 parameter는 값이 1개면 16개 항목에 같은 값을, 16개면 항목마다 다른 값을 적용합니다. `max_effort` parameter는
-  actuator 순서, `stiffness` parameter는 active joint 순서입니다([1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)).
+  actuator 순서, `stiffness` parameter는 active joint 순서입니다([1.2 관절과 액추에이터](01_specification.md#2-관절과-액추에이터)).
 - `double` 값에는 소수점을 붙이고(`1000` 대신 `1000.0`), 유한한 값만 받습니다.
 
 ### 3.2 설정 방법
