@@ -969,6 +969,7 @@ void AidinHand2SystemInterface::stop_service_node()
   // A homing in progress is interrupted, its goal then aborts
   if (home_thread_.joinable()) {
     if (homing_active_.load() && hand_) {
+      stop_requests_.fetch_add(1);
       try {
         hand_->stop();
       } catch (const ah2::Exception & exception) {
@@ -996,11 +997,21 @@ void AidinHand2SystemInterface::stop_service_node()
 
 // ----------------------- Hand action [service thread] -----------------------
 
+std::string AidinHand2SystemInterface::interrupted_message(const std::string & action) const
+{
+  return "[" + hand_side_name_ + "] cannot " + action + ": interrupted by a stop request";
+}
+
 bool AidinHand2SystemInterface::exec_run(std::string & failure_message)
 {
   // With auto_home, an unhomed hand homes first and this blocks until homing ends
+  const std::uint64_t stops = stop_requests_.load();
   try {
     hand_->run();
+    if (stop_requests_.load() != stops) {
+      failure_message = interrupted_message("run hand");
+      return false;
+    }
     started_.store(true);
 
     // Blank the storage, the SDK holds the current pose until the first command arrives
@@ -1014,6 +1025,8 @@ bool AidinHand2SystemInterface::exec_run(std::string & failure_message)
 
 bool AidinHand2SystemInterface::exec_stop(std::string & failure_message)
 {
+  // Counted ahead of the SDK call, so a call it cuts short sees the count changed when it returns
+  stop_requests_.fetch_add(1);
   try {
     hand_->stop();
     started_.store(false);
@@ -1027,8 +1040,13 @@ bool AidinHand2SystemInterface::exec_stop(std::string & failure_message)
 bool AidinHand2SystemInterface::exec_clear_fault(std::string & failure_message)
 {
   // Back to Connected, unhomed when it was Faulted, and write() sends nothing until the next run
+  const std::uint64_t stops = stop_requests_.load();
   try {
     hand_->clear_fault();
+    if (stop_requests_.load() != stops) {
+      failure_message = interrupted_message("clear fault");
+      return false;
+    }
     started_.store(false);
     return true;
   } catch (const ah2::Exception & exception) {
@@ -1071,10 +1089,16 @@ void AidinHand2SystemInterface::execute_home(const std::shared_ptr<HomeGoalHandl
   });
 
   auto result = std::make_shared<HomeAction::Result>();
+  const std::uint64_t stops = stop_requests_.load();
   try {
     hand_->home();
-    result->success = true;
-    result->message = "homed";
+    if (stop_requests_.load() != stops) {
+      result->success = false;
+      result->message = interrupted_message("home hand");
+    } else {
+      result->success = true;
+      result->message = "homed";
+    }
   } catch (const ah2::Exception & exception) {
     result->success = false;
     result->message = exception.what();

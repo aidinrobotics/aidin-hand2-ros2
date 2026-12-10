@@ -6,6 +6,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <mutex>
 #include <optional>
 #include <set>
@@ -110,6 +111,9 @@ private:
   bool exec_stop(std::string & failure_message);
   bool exec_clear_fault(std::string & failure_message);
   bool exec_get_tactile_bias(ah2::TactileState & bias, std::string & failure_message);
+
+  // The failure of a call a stop cut short, worded like an SDK one: "[left] cannot run hand: ..."
+  std::string interrupted_message(const std::string & action) const;
 
   // ----------------------- Home action [home thread] ------------------------
 
@@ -289,6 +293,11 @@ private:
 
   // False after stop, which keeps write() from sending commands
   std::atomic<bool> started_{false};
+
+  // Counts the stops this component asked the SDK for. run(), home() and clear_fault() return
+  // without an exception when a stop cuts them short, so a caller compares the count before and
+  // after its call to tell whether one did
+  std::atomic<std::uint64_t> stop_requests_{0};
 
   // ----------- Cross thread: mutex [service thread -> CM thread] ------------
 
