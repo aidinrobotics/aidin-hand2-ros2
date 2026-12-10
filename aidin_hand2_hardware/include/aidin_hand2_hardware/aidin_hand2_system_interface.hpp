@@ -186,7 +186,6 @@ private:
   ah2::ConnectionMode connection_mode_{ah2::ConnectionMode::TactileIncluded};
   ah2::SafetyPolicy actuator_safety_policy_{ah2::SafetyPolicy::Safe};
   ah2::SafetyPolicy tactile_safety_policy_{ah2::SafetyPolicy::Safe};
-  ah2::WorkspaceClamp workspace_clamp_{ah2::WorkspaceClamp::Nearest};
 
   // The model's names and sizes, which size every vector below
   const ah2::HandDescription * description_{nullptr};
@@ -247,11 +246,12 @@ private:
   double observed_stamp_sec_{};
   double observed_stamp_nanosec_{};
 
-  // Max effort and controller configs the SDK holds, filter_enabled as 0 or 1
+  // Max effort, controller configs and workspace clamp the SDK holds, filter_enabled as 0 or 1
   std::vector<double> config_max_effort_;
   std::array<double, 3> config_joint_position_{};   // filter_enabled, cutoff_freq, deadband
   std::vector<double> config_stiffness_;
   std::array<double, 2> config_joint_impedance_{};  // filter_enabled, cutoff_freq
+  double config_workspace_clamp_{};                 // WorkspaceClamp ordinal
 
   // Backing memory of the exported command interfaces, written by the controllers
 
@@ -299,12 +299,14 @@ private:
   std::vector<double> staged_max_effort_;
   ah2::JointPositionConfig staged_joint_position_{};
   std::optional<ah2::JointImpedanceConfig> staged_joint_impedance_;
+  ah2::WorkspaceClamp staged_workspace_clamp_{ah2::WorkspaceClamp::Nearest};
   bool tuning_dirty_{false};
 
   // write()'s copies of the staging, applied outside the lock
   std::vector<double> applied_max_effort_;
   ah2::JointPositionConfig applied_joint_position_{};
   std::optional<ah2::JointImpedanceConfig> applied_joint_impedance_;
+  ah2::WorkspaceClamp applied_workspace_clamp_{ah2::WorkspaceClamp::Nearest};
 
   // --------------------- Service node [service thread] ----------------------
 

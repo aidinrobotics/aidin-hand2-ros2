@@ -97,6 +97,9 @@ constexpr char kPositionDeadbandParameter[] = "joint_position.deadband";
 constexpr char kStiffnessParameter[] = "joint_impedance.stiffness";
 constexpr char kImpedanceFilterParameter[] = "joint_impedance.filter_enabled";
 constexpr char kImpedanceCutoffParameter[] = "joint_impedance.cutoff_freq";
+constexpr char kWorkspaceClampParameter[] = "workspace_clamp";
+constexpr std::array<ah2::WorkspaceClamp, 2> kWorkspaceClamps{
+  ah2::WorkspaceClamp::PreserveFlexion, ah2::WorkspaceClamp::Nearest};
 
 // The SDK enum whose to_string() matches text, nullopt for anything else
 template <typename Enum, std::size_t N>
@@ -242,12 +245,9 @@ CallbackReturn AidinHand2SystemInterface::on_init(const hardware_interface::Hard
     ah2::ConnectionMode::TactileOnly};
   const std::array<ah2::SafetyPolicy, 3> safety_policies{
     ah2::SafetyPolicy::LooseSafe, ah2::SafetyPolicy::Safe, ah2::SafetyPolicy::StrictSafe};
-  const std::array<ah2::WorkspaceClamp, 2> workspace_clamps{
-    ah2::WorkspaceClamp::Nearest, ah2::WorkspaceClamp::PreserveFlexion};
   if (!parse("connection_mode", connection_mode_, connection_modes) ||
       !parse("actuator_safety_policy", actuator_safety_policy_, safety_policies) ||
-      !parse("tactile_safety_policy", tactile_safety_policy_, safety_policies) ||
-      !parse("workspace_clamp", workspace_clamp_, workspace_clamps))
+      !parse("tactile_safety_policy", tactile_safety_policy_, safety_policies))
   {
     return CallbackReturn::ERROR;
   }
@@ -340,7 +340,6 @@ CallbackReturn AidinHand2SystemInterface::on_configure(const rclcpp_lifecycle::S
     config.connection_mode = connection_mode_;
     config.actuator_safety_policy = actuator_safety_policy_;
     config.tactile_safety_policy = tactile_safety_policy_;
-    config.workspace_clamp = workspace_clamp_;
 
     // run() homes first while the hand is unhomed
     config.auto_home = auto_home_;
@@ -521,6 +520,7 @@ AidinHand2SystemInterface::export_state_interfaces()
     interfaces.emplace_back(controller_config, kJointImpedanceConfigInterfaceNames[i],
                             &config_joint_impedance_[i]);
   }
+  interfaces.emplace_back(controller_config, kWorkspaceClampParameter, &config_workspace_clamp_);
 
   const std::string timestamp = prefix_ + kTimestampComponent;
   interfaces.emplace_back(timestamp, kStampSecInterface, &observed_stamp_sec_);
@@ -1100,16 +1100,19 @@ bool AidinHand2SystemInterface::declare_tuning_parameters()
   const std::vector<double> max_effort = hand_->get_max_effort();
   const ah2::JointPositionConfig position = hand_->get_joint_position_config();
   const ah2::JointImpedanceConfig impedance = hand_->get_joint_impedance_config();
+  const ah2::WorkspaceClamp workspace_clamp = hand_->get_workspace_clamp();
   {
     std::lock_guard<std::mutex> lock(tuning_mutex_);
     staged_max_effort_ = max_effort;
     staged_joint_position_ = position;
     staged_joint_impedance_ = impedance;
+    staged_workspace_clamp_ = workspace_clamp;
 
     // apply_tuning_parameters() copies into these, sized here so it does not allocate
     applied_max_effort_ = max_effort;
     applied_joint_position_ = position;
     applied_joint_impedance_ = impedance;
+    applied_workspace_clamp_ = workspace_clamp;
 
     // The first write() pushes the declared values
     tuning_dirty_ = true;
@@ -1127,6 +1130,7 @@ bool AidinHand2SystemInterface::declare_tuning_parameters()
     kStiffnessParameter,
     kImpedanceFilterParameter,
     kImpedanceCutoffParameter,
+    kWorkspaceClampParameter,
   };
   rcl_interfaces::msg::SetParametersResult result;
   try {
@@ -1137,6 +1141,7 @@ bool AidinHand2SystemInterface::declare_tuning_parameters()
     declare(tuning_names[4], rclcpp::ParameterValue(impedance.stiffness));
     declare(tuning_names[5], rclcpp::ParameterValue(impedance.filter_enabled));
     declare(tuning_names[6], rclcpp::ParameterValue(impedance.cutoff_freq));
+    declare(tuning_names[7], rclcpp::ParameterValue(std::string(ah2::to_string(workspace_clamp))));
 
     // Stage what declare() picked up before attaching the callback, which sees only later changes
     result = on_set_tuning_parameters(service_node_->get_parameters(tuning_names));
@@ -1170,11 +1175,13 @@ rcl_interfaces::msg::SetParametersResult AidinHand2SystemInterface::on_set_tunin
   std::vector<double> max_effort;
   ah2::JointPositionConfig position;
   std::optional<ah2::JointImpedanceConfig> impedance;
+  ah2::WorkspaceClamp workspace_clamp;
   {
     std::lock_guard<std::mutex> lock(tuning_mutex_);
     max_effort = staged_max_effort_;
     position = staged_joint_position_;
     impedance = staged_joint_impedance_;
+    workspace_clamp = staged_workspace_clamp_;
   }
   if (!impedance) {
     result.successful = false;
@@ -1230,6 +1237,14 @@ rcl_interfaces::msg::SetParametersResult AidinHand2SystemInterface::on_set_tunin
       impedance->filter_enabled = parameter.as_bool();
     } else if (name == kImpedanceCutoffParameter) {
       scalar(parameter, impedance->cutoff_freq);
+    } else if (name == kWorkspaceClampParameter) {
+      const auto parsed = parse_enum(parameter.as_string(), kWorkspaceClamps);
+      if (!parsed) {
+        result.successful = false;
+        result.reason = name + " must be one of " + enum_names(kWorkspaceClamps);
+      } else {
+        workspace_clamp = *parsed;
+      }
     }
     if (!result.successful) return result;
   }
@@ -1239,6 +1254,7 @@ rcl_interfaces::msg::SetParametersResult AidinHand2SystemInterface::on_set_tunin
   staged_max_effort_ = max_effort;
   staged_joint_position_ = position;
   staged_joint_impedance_ = impedance;
+  staged_workspace_clamp_ = workspace_clamp;
   tuning_dirty_ = true;
   return result;
 }
@@ -1254,13 +1270,15 @@ void AidinHand2SystemInterface::apply_tuning_parameters()
               applied_joint_impedance_->stiffness.begin());
     applied_joint_impedance_->filter_enabled = staged_joint_impedance_->filter_enabled;
     applied_joint_impedance_->cutoff_freq = staged_joint_impedance_->cutoff_freq;
+    applied_workspace_clamp_ = staged_workspace_clamp_;
     tuning_dirty_ = false;
   }
 
   // A refused value, which the SDK logs, is tried again next cycle
   const bool applied = hand_->set_max_effort(applied_max_effort_) &&
                        hand_->set_controller_config(applied_joint_position_) &&
-                       hand_->set_controller_config(*applied_joint_impedance_);
+                       hand_->set_controller_config(*applied_joint_impedance_) &&
+                       hand_->set_workspace_clamp(applied_workspace_clamp_);
   if (!applied) {
     std::lock_guard<std::mutex> lock(tuning_mutex_);
     tuning_dirty_ = true;
@@ -1284,6 +1302,7 @@ void AidinHand2SystemInterface::read_controller_config()
                 std::min(impedance.stiffness.size(), config_stiffness_.size()),
                 config_stiffness_.begin());
     config_joint_impedance_ = {impedance.filter_enabled ? 1.0 : 0.0, impedance.cutoff_freq};
+    config_workspace_clamp_ = static_cast<double>(hand_->get_workspace_clamp());
   } catch (const ah2::Exception & exception) {
     RCLCPP_WARN(logger(), "%s", exception.what());
   }

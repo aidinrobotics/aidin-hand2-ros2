@@ -54,9 +54,6 @@ connection_mode: tactile_included
 actuator_safety_policy: safe
 tactile_safety_policy: safe
 
-# Joint target clamp, both hands: nearest or preserve_flexion
-workspace_clamp: nearest
-
 # ------------------------------------ Log ------------------------------------
 
 # debug, info, warn, error or fatal for ros2_control_node, the SDK lines of each hand included

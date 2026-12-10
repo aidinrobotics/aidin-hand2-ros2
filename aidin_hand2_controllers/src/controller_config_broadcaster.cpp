@@ -22,12 +22,13 @@
 //                     {side}_controller_config/joint_position.{field}
 //                     {side}_controller_config/joint_impedance.stiffness.{joint}
 //                     {side}_controller_config/joint_impedance.{field}
+//                     {side}_controller_config/workspace_clamp
 //   published topic : ~/controller_config
 //                     (aidin_hand2_msgs/ControllerConfig)
 //
-//   The claim is max_effort per actuator, 3 joint position fields, stiffness per active joint
-//   and 2 joint impedance fields, in the interface order the hardware exports
-//   filter_enabled arrives as 0 or 1
+//   The claim is max_effort per actuator, 3 joint position fields, stiffness per active joint,
+//   2 joint impedance fields and workspace_clamp, in the interface order the hardware exports
+//   filter_enabled arrives as 0 or 1, workspace_clamp as the WorkspaceClamp ordinal
 
 namespace aidin_hand2_controllers
 {
@@ -44,6 +45,7 @@ constexpr std::array<const char *, 2> kJointImpedanceFields = {
   "joint_impedance.filter_enabled",
   "joint_impedance.cutoff_freq",
 };
+constexpr char kWorkspaceClampField[] = "workspace_clamp";
 
 constexpr char kControllerConfigComponent[] = "controller_config";
 
@@ -101,6 +103,7 @@ controller_interface::CallbackReturn ControllerConfigBroadcaster::on_configure(
   for (const char * field : kJointImpedanceFields) {
     names.push_back(config + field);
   }
+  names.push_back(config + kWorkspaceClampField);
 
   // transient_local hands the last settings to a subscriber that joins later, such as rosbag
   auto publisher = get_node()->create_publisher<aidin_hand2_msgs::msg::ControllerConfig>(
@@ -180,6 +183,7 @@ controller_interface::return_type ControllerConfigBroadcaster::update(
   }
   impedance.filter_enabled = value(joint_impedance_offset_) != 0.0;
   impedance.cutoff_freq = value(joint_impedance_offset_ + 1);
+  message.workspace_clamp = static_cast<uint8_t>(value(published_values_.size() - 1));
   publisher_->unlockAndPublish();
 
   for (std::size_t i = 0; i < published_values_.size(); ++i) {

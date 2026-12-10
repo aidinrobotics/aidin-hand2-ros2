@@ -42,7 +42,6 @@ _ARG_DEFAULTS = {
                                             "tactile_included, tactile_excluded or tactile_only."),
     "actuator_safety_policy": ("safe", "Actuator fault response, both hands: loose_safe, safe or strict_safe."),
     "tactile_safety_policy": ("safe", "Tactile fault response, both hands: loose_safe, safe or strict_safe."),
-    "workspace_clamp": ("nearest", "Joint target clamp, both hands: nearest or preserve_flexion."),
     "log_level": ("info", "Log level of ros2_control_node: debug, info, warn, error or fatal. "
                           "<logger>:=<level> sets one logger, such as left_hand_control:=debug."),
     "controllers_file": ("", "Path to the controller parameter YAML, empty uses config/controllers.yaml of this package."),
@@ -106,7 +105,6 @@ def _setup(context, *_):
             " connection_mode:=", LaunchConfiguration("connection_mode"),
             " actuator_safety_policy:=", LaunchConfiguration("actuator_safety_policy"),
             " tactile_safety_policy:=", LaunchConfiguration("tactile_safety_policy"),
-            " workspace_clamp:=", LaunchConfiguration("workspace_clamp"),
         ]),
         value_type=str,
     )

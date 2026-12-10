@@ -73,7 +73,6 @@
     connection_mode            "tactile_included", "tactile_excluded" or "tactile_only"
     actuator_safety_policy     "loose_safe", "safe" or "strict_safe"
     tactile_safety_policy      "loose_safe", "safe" or "strict_safe"
-    workspace_clamp            "nearest" or "preserve_flexion"
     use_mock                   kinematic mock, tactile all 0, no diagnostics
   -->
   <xacro:macro name="aidin_hand2_ros2_control"
@@ -86,7 +85,6 @@
                        connection_mode:=^|tactile_included
                        actuator_safety_policy:=^|safe
                        tactile_safety_policy:=^|safe
-                       workspace_clamp:=^|nearest
                        use_mock:=^|false">
 
     <!-- Takes both the 'true'/'false' string from launch and the python bool -->
@@ -108,7 +106,6 @@
           <param name="connection_mode">${connection_mode}</param>
           <param name="actuator_safety_policy">${actuator_safety_policy}</param>
           <param name="tactile_safety_policy">${tactile_safety_policy}</param>
-          <param name="workspace_clamp">${workspace_clamp}</param>
         </xacro:unless>
         <xacro:if value="${hand2_mock}">
           <plugin>aidin_hand2_hardware/AidinHand2MockSystemInterface</plugin>
