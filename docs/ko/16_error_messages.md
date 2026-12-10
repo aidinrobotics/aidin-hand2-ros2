@@ -71,7 +71,7 @@ log의 logger 이름은 hardware component의 이름(`left_hand_control`·`right
 | E6xx | SDK의 제어·통신 루프 |
 | E9xx | 예상하지 못한 오류. SDK 내부 오류 |
 
-error code별 조치로 해결되지 않거나 같은 오류가 반복되면 [17.6 문의 자료](17_troubleshooting.md#6-문의-자료)를 모아
+error code별 조치로 해결되지 않거나 같은 오류가 반복되면 [17.1 로그](17_troubleshooting.md#1-로그)를 보내
 문의해 주십시오. SDK 내부 오류라고 적힌 error code와 이 문서에 없는 error code는 바로 문의해 주십시오.
 
 ### 1.3 Faulted에서 거부된 호출
@@ -159,7 +159,7 @@ E3xx는 hardware component의 configure나 `Faulted` 상태에서 호출한 `~/c
 적었습니다.
 
 - configure가 실패한 경우: `ros2 launch` 터미널에 ERROR로 남고 hardware component가 `active` 상태가 되지 않습니다. 원인을
-  해결한 뒤 `ros2 launch`를 다시 실행합니다([17.3.4 Hardware component가 active 상태가 되지 않음](17_troubleshooting.md#34-hardware-component가-active-상태가-되지-않음)).
+  해결한 뒤 `ros2 launch`를 다시 실행합니다([17.3.2 Hardware component가 active 상태가 되지 않음](17_troubleshooting.md#32-hardware-component가-active-상태가-되지-않음)).
 - `~/clear_fault` service가 실패한 경우: 이 error code를 원인으로 한 `Faulted` 상태로 남고, 메시지는 `cannot clear fault`로
   시작합니다. 원인을 해결한 뒤 `~/clear_fault` service를 다시 호출합니다. `~/clear_fault` service는 실행할 때 준
   interface 이름으로 다시 연결합니다.
@@ -171,7 +171,7 @@ E3xx는 hardware component의 configure나 `Faulted` 상태에서 호출한 `~/c
 ```
 
 - 원인: `<name>` 이름의 네트워크 interface가 없음. 이름이 틀렸거나 USB to CAN FD adapter가 연결되어 있지 않은 경우입니다
-- 조치: `ip link`로 이름을 확인하고 그 이름을 `{side}_hand_interface` launch 인자로 주어 `ros2 launch`를 다시 실행합니다. adapter를 다시 꽂아 이름이 바뀐 경우도 같습니다([17.3.5 CAN 연결 확인](17_troubleshooting.md#35-can-연결-확인))
+- 조치: `ip link`로 이름을 확인하고 그 이름을 `{side}_hand_interface` launch 인자로 주어 `ros2 launch`를 다시 실행합니다. adapter를 다시 꽂아 이름이 바뀐 경우도 같습니다([17.3.2 Hardware component가 active 상태가 되지 않음](17_troubleshooting.md#32-hardware-component가-active-상태가-되지-않음))
 
 ```text
 [E302] cannot connect hand: permission denied opening CAN socket on '<name>'
@@ -233,10 +233,10 @@ E4xx는 PC와 로봇 핸드 사이의 통신이 끊겼다는 뜻입니다. 먼�
 1. 로봇 핸드 전원이 켜져 있는지
 2. CAN cable이 연결되어 있는지
 3. [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)의 명령어로 interface가 CAN FD(`<FD>`)로 설정되어 있는지. 아니면 [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)대로 다시 `up` 상태로 전환
-4. `{side}_hand_interface` launch 인자로 준 interface에 그 쪽 로봇 핸드가 연결되어 있는지. SDK는 hardware component의 `hand_side`로 정한 쪽의 데이터만 받습니다([17.3.6 Interface에 왼손과 오른손이 바뀌어 연결됨](17_troubleshooting.md#36-interface에-왼손과-오른손이-바뀌어-연결됨))
+4. `{side}_hand_interface` launch 인자로 준 interface에 그 쪽 로봇 핸드가 연결되어 있는지. SDK는 hardware component의 `hand_side`로 정한 쪽의 데이터만 받습니다([17.3.2 Hardware component가 active 상태가 되지 않음](17_troubleshooting.md#32-hardware-component가-active-상태가-되지-않음))
 
 통신을 복구한 뒤 error code별로 적힌 호출을 다시 하십시오. 확인하는 절차는
-[17.3.5 CAN 연결 확인](17_troubleshooting.md#35-can-연결-확인)에 있습니다.
+[17.3.2 Hardware component가 active 상태가 되지 않음](17_troubleshooting.md#32-hardware-component가-active-상태가-되지-않음)에 있습니다.
 
 > [!WARNING]
 > 통신이 끊긴 동안에는 SDK가 stop을 송신할 수 없으므로, 로봇 핸드 전원이 켜져 있으면 actuator가

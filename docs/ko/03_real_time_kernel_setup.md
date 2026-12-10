@@ -205,6 +205,20 @@ ulimit -r      # rtprio  → 99
 ulimit -l      # memlock → unlimited
 ```
 
+설정이 적용되었는지는 `ros2 launch`로 로봇 핸드에 연결할 때 SDK가 log에 남기는 `Connection Info` 블록의 `scheduler`·`memory`
+줄로 확인합니다. 적용되었으면 `SCHED_FIFO 90`과 `locked`이고, 다음 줄이 나오면 제어·통신 루프의 `SCHED_FIFO` priority나
+memory lock이 적용되지 않은 것입니다.
+
+```text
+scheduler   SCHED_OTHER
+memory      not locked
+```
+
+동작은 계속되지만 `loop_health` 필드의 `deadline_misses` 값이 늘어날 수 있으므로([8.3.3 제어·통신 루프](08_hand_operation.md#33-제어통신-루프))
+위의 group과 limit을 다시 확인합니다. `{side}_hand_cpu_affinity` launch 인자에 없는 CPU 번호를 주면 요청한 CPU가 적용되지
+않습니다. `affinity` 줄의 번호와 `cpu` 줄의 값이 다르면 그 경우이므로, `nproc`과 `lscpu --extended`로 번호를 확인하고 확실하지
+않으면 `-1`로 둡니다.
+
 ## 3. 직접 빌드한 kernel 제거
 
 문제가 있어 되돌릴 때만 수행합니다. 먼저 GRUB에서 기존 Ubuntu kernel을 선택해 부팅하십시오.

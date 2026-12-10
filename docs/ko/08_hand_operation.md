@@ -99,9 +99,19 @@ ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 끊기면 `lifecycle` 값이 `Connected`가 되고, `~/clear_fault`가 끊기면 호출한 상태(`Connected` 또는 `Faulted`)로
 남습니다. 필요하면 `~/stop`이 끝난 뒤 같은 호출을 다시 합니다.
 
+다음 동작으로는 로봇 핸드가 정지하지 않습니다. 멈출 때는 `~/stop` service를 호출합니다.
+
+| 동작 | 결과 |
+|---|---|
+| 명령을 보내던 publisher 종료 | 로봇 핸드가 마지막 명령을 유지합니다 |
+| command controller를 모두 비활성화 | actuator가 enable 상태로 effort `0`을 입력받습니다 |
+| `ros2 launch`를 `Ctrl-C`로 종료 | SDK가 stop을 요청하지만, 실패해도 log에만 남습니다 |
+| `SIGKILL`, 터미널 닫기, 네트워크 단절 | stop이 확인되지 않습니다 |
+
 > [!WARNING]
-> `~/stop` service가 stop을 확인하지 못하면 `lifecycle` 값이 `Faulted`가 되고, 로봇 핸드가 마지막 명령을 유지할 수
-> 있습니다. 이때는 로봇 핸드의 전원을 차단하십시오.
+> `~/stop` service가 stop을 확인하지 못하면 응답의 `message` 값에 E402나 E505가 담기고 `lifecycle` 값이 `Faulted`가
+> 됩니다. 로봇 핸드가 마지막 명령을 유지할 수 있으므로 이때는 로봇 핸드의 전원을 차단하십시오
+> ([16.5 E4xx 통신](16_error_messages.md#5-e4xx-통신)).
 
 ### 2.3 Home
 

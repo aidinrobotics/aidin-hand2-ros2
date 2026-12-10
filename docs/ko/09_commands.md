@@ -134,6 +134,17 @@ wrapper는 3가지 조건이 맞지 않을 때 받은 명령을 버립니다. �
 
 mock hardware component로 실행하면 homing 없이 같은 topic으로 보낼 수 있습니다([12. Mock 하드웨어](12_run_without_the_robot_hand.md)).
 
+조건이 맞는데도 command controller가 명령을 적용하지 않으면 `ros2 launch` 터미널에 다음 warning이 남습니다. 문구의
+`JointPosition`은 controller에 따라 `JointImpedance`·`ActuatorPosition`·`ActuatorEffort`로 바뀌고, user controller
+skeleton의 문구에는 `JointPosition upper command dropped`처럼 `upper`가 붙습니다.
+
+| 문구 | 원인 | 조치 |
+|---|---|---|
+| `command skipped: some axes have never been commanded` | message에 없거나 NaN인 축에 유지할 직전 명령이 없음 | 첫 message에 16개 이름을 모두 유한한 값으로 담습니다 |
+| `JointPosition reference ignored: it has an Inf value` | Inf 값은 NaN 값과 같이 직전 명령 값으로 채워집니다 | 유한한 값을 보냅니다 |
+| `JointPosition command dropped: name and position differ in length, or a name repeats` | `name`과 값 배열의 길이가 다르거나, 같은 이름이 두 번 있거나, `name`을 비우고 값을 16개가 아닌 개수로 보내 message 전체를 버림 | 위 표의 형식으로 보냅니다. actuator effort controller는 `position` 대신 `effort`를 읽습니다 |
+| `[left_hand_control]: [E112] cannot set command: target contains NaN/Inf or a value out of range` | 값이 유한한데도 SDK가 명령을 거부함. actuator position 명령이 `int32` 범위를 벗어난 경우가 해당함 | 명령 값을 `int32` 범위 안에서 보냅니다. 거부가 이어지면 이 warning이 10초에 한 번 남고 `hand_diagnostics` topic의 `rejected_command_count` 필드가 늘어납니다([16.2 E1xx 인자와 설정](16_error_messages.md#2-e1xx-인자와-설정)) |
+
 같은 명령을 유지하려고 계속 publish할 필요는 없습니다.
 
 > [!IMPORTANT]

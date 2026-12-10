@@ -53,7 +53,8 @@ homing 없이 실행하도록 명령어에 인자를 줍니다.
 > [!WARNING]
 > `aidin_hand2.launch.py`를 실행하면 actuator가 enable되어 토크가 걸립니다.
 > `auto_home:=false`는 자동 homing만 끄는 설정입니다. `auto_home:=true`이면 AIDIN Hand Gen2가
-> 곧바로 hard stop까지 움직입니다. 주변을 비운 뒤 실행하십시오.
+> 곧바로 hard stop까지 움직입니다. 주변을 비운 뒤 실행하십시오. 로봇 핸드가 의도하지 않게 움직이면 로봇 핸드의
+> 전원을 먼저 차단하십시오.
 
 `ros2 launch`는 한 터미널에서 계속 실행하고 나머지 명령어는 다른 터미널에서 실행합니다. 새 터미널을 열 때마다
 ROS 2와 워크스페이스 환경을 적용합니다.

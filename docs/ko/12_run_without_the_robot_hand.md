@@ -28,6 +28,17 @@ mock hardware component는 로봇 핸드 없이 다음을 제공합니다.
 - [state interface](15_user_controllers.md#3-interface): joint 각도, actuator 위치(`position_count`), tactile 값(모두 0).
   user controller에서 읽습니다.
 
+명령 상태·diagnostics·controller 설정은 제공하지 않습니다. 이 값을 읽는 `{side}_hand_state_broadcaster`·
+`{side}_diagnostics_broadcaster`·`{side}_controller_config_broadcaster`는 mock hardware component로 activate할 수 없고,
+`aidin_hand2_mock.launch.py` 파일도 실행하지 않습니다. 직접 load하면 다음 메시지로 activate에 실패해 `inactive` 상태로
+남습니다. `hand_state`·`hand_diagnostics`·`controller_config` topic은 로봇 핸드로 실행해 확인합니다.
+
+```text
+Can't activate controller 'left_hand_state_broadcaster': State interface with key 'left_commanded/command_mode' does not exist
+```
+
+`~/run`·`~/stop`·`~/clear_fault` service와 `~/home` action도 mock hardware component로 실행하면 호출할 수 없습니다.
+
 ## 2. 실행
 
 새 터미널을 열 때마다 ROS 2와 워크스페이스 환경을 적용합니다.
