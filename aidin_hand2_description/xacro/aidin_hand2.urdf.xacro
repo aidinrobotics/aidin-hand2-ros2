@@ -54,7 +54,7 @@
   <xacro:arg name="right_hand_disabled_actuators" default=""/>
   <xacro:arg name="connection_mode"         default="tactile_included"/>
   <xacro:arg name="actuator_safety_policy"  default="safe"/>
-  <xacro:arg name="tactile_safety_policy"   default="safe"/>
+  <xacro:arg name="tactile_safety_policy"   default="loose_safe"/>
 
   <!-- Mock only -->
   <xacro:arg name="use_mock" default="false"/>

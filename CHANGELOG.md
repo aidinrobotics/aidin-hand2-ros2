@@ -17,10 +17,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   - The `hand_model` parameter is added to the hardware, the controllers and the broadcasters, with
     the `left_hand_model` and `right_hand_model` launch arguments. It defaults to `gen2`.
 - Connection and safety
-  - The `connection_mode` launch argument is added. The hardware waits for the tactile frames by
-    default, so set `tactile_excluded` for a hand without tactile sensors.
+  - The `connection_mode` launch argument is added. Under a `tactile_safety_policy` of `safe` or
+    `strict_safe` the hardware waits for the tactile frames, so set `tactile_excluded` for a hand
+    without tactile sensors.
   - The `actuator_safety_policy` and `tactile_safety_policy` launch arguments are added. Under the
-    default `safe`, an actuator error that does not clear stops a running hand.
+    default `safe` of `actuator_safety_policy`, an actuator error that does not clear stops a
+    running hand. `tactile_safety_policy` defaults to `loose_safe`.
   - A second program commanding the same hand faults it with E307. Run one program per hand.
   - The `auto_reconnect`, `auto_reconnect_timeout_ms` and `auto_reconnect_home` launch arguments
     and hardware parameters are removed.
@@ -110,7 +112,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **`aidin_hand2.launch.py` takes `connection_mode`, `actuator_safety_policy` and
   `tactile_safety_policy` for both hands.** `connection_mode` takes `tactile_included`, the default,
   or `tactile_excluded`, which ignores the tactile frames. The two policies take `loose_safe`,
-  `safe`, the default, or `strict_safe`. `hand_bringup.yaml` and the xacro macro have the same keys.
+  `safe` or `strict_safe`, and default to `safe` for `actuator_safety_policy` and `loose_safe` for
+  `tactile_safety_policy`. A `tactile_safety_policy` of `safe` or `strict_safe` makes the hardware
+  wait for the tactile frames when it connects and `~/run` and `~/home` refuse to start while they
+  are lost. `hand_bringup.yaml` and the xacro macro have the same keys.
 
 - **The hardware node has a `workspace_clamp` parameter, `nearest` or `preserve_flexion`.** It
   chooses how a joint target outside the workspace is pulled in, and `ros2 param set` changes it
@@ -163,10 +168,6 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Breaking: the `Stopped` lifecycle is removed.** `~/stop` and a failed `~/run` or `~/home` return
   the hand to `Connected`, and `~/run` starts it again.
-
-- **Breaking: the hardware waits for the tactile frames when it connects.** A hand without tactile
-  sensors fails to configure with the default `connection_mode`. Launch it with
-  `connection_mode:=tactile_excluded`.
 
 - **Breaking: an actuator error stops a running hand under the default `safe` policy.** The hand
   faults when an actuator error does not clear in time or repeats too often, and `~/run` and

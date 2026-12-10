@@ -252,7 +252,7 @@ E4xx는 PC와 로봇 핸드 사이의 통신이 끊겼다는 뜻입니다. 먼�
 - 원인: hardware component의 configure가 10 s 안에 필요한 데이터를 수신하지 못함. 첫 줄은 이 로봇 핸드의 데이터를 하나도 수신하지 못한 경우, 둘째 줄은 일부만 수신한 경우이고 `<frames>`는 오지 않은 데이터의 종류 이름과 CAN ID입니다. 필요한 데이터는 `connection_mode`·`tactile_safety_policy` launch 인자 값에 따라 다릅니다
 - configure가 실패한 경우: 원인을 해결한 뒤 `ros2 launch`를 다시 실행합니다
 - `~/clear_fault` service가 실패한 경우: 메시지는 `cannot clear fault`로 시작하고, `lifecycle` 값은 이 error code를 원인으로 한 `Faulted`로 남습니다. `~/clear_fault` service를 다시 호출합니다
-- tactile 센서가 없거나 끈 로봇 핸드: `connection_mode:=tactile_excluded`나 `tactile_safety_policy:=loose_safe`로 실행합니다([8.4 안전 정책](08_hand_operation.md#4-안전-정책))
+- tactile 센서가 없거나 끈 로봇 핸드: `connection_mode:=tactile_excluded`로 실행하거나 `tactile_safety_policy`를 기본값 `loose_safe`로 둡니다([8.4 안전 정책](08_hand_operation.md#4-안전-정책))
 
 ```text
 [E402] cannot stop hand: stop not confirmed (CAN communication failed)
@@ -282,7 +282,7 @@ log 줄의 `no <frames>` 뒤에 `, last RX error: conflicting command`가 붙으
 
 - 원인: `connection_mode` launch 인자가 `tactile_included`이고 `tactile_safety_policy` launch 인자가 `safe`나 `strict_safe`일 때 `~/run` service나 `~/home` action을 호출했는데 tactile 데이터 수신이 끊겨 있음
 - 상태: 호출은 상태를 변경하지 않고 lifecycle은 `Connected`로 남습니다
-- 조치: tactile 센서 연결을 확인한 뒤 다시 호출합니다. tactile 데이터 없이 운전하려면 `tactile_safety_policy:=loose_safe`로 실행합니다
+- 조치: tactile 센서 연결을 확인한 뒤 다시 호출합니다. tactile 데이터 없이 운전하려면 `tactile_safety_policy`를 기본값 `loose_safe`로 둡니다
 
 ```text
 [E404] CAN TX failed (errno <number>: <text>)

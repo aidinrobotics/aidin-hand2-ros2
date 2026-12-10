@@ -260,11 +260,12 @@ argument ([7.2.1 Argument list](07_launch_and_configuration.md#21-argument-list)
 ## 4. Safety policy
 
 The `actuator_safety_policy` launch argument sets the safety policy for actuator errors, and the `tactile_safety_policy` launch argument sets the safety policy for
-lost tactile frames. Both arguments apply to both hands, and the results for each value are as follows.
+lost tactile frames. Both arguments apply to both hands. The default is `safe` for `actuator_safety_policy` and `loose_safe` for
+`tactile_safety_policy`, and the results for each value are as follows.
 
 | Value | `actuator_safety_policy` | `tactile_safety_policy` |
 |---|---|---|
-| `safe` (default) | Rejects `~/run` and `~/home` if an actuator has an error, and switches to `Faulted` if an actuator error occurs for the 3rd time in `Running` or is not cleared within 100 ms. `UnderVoltageError` is excluded from the count | Rejects `~/run` and `~/home` while tactile frames are lost |
+| `safe` | Rejects `~/run` and `~/home` if an actuator has an error, and switches to `Faulted` if an actuator error occurs for the 3rd time in `Running` or is not cleared within 100 ms. `UnderVoltageError` is excluded from the count | Rejects `~/run` and `~/home` while tactile frames are lost |
 | `strict_safe` | Same as `safe`, and `UnderVoltageError` is also counted | Same as `safe`, and switches to `Faulted` if tactile frames are lost in `Running` |
 | `loose_safe` | Keeps running even with an actuator error | Does not wait for tactile frames |
 
@@ -272,12 +273,12 @@ lost tactile frames. Both arguments apply to both hands, and the results for eac
 > If `actuator_safety_policy` is `loose_safe`, the robot hand does not stop even if actuator errors repeat. Use it only for development and hardware
 > checks. The SDK logs a warning when it connects.
 
-The following example runs a left hand without a tactile sensor and without tactile frames.
+The following example runs a left hand so that `~/run` and `~/home` are rejected while tactile frames are lost.
 
 ```bash
 ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
   use_right_hand:=false left_hand_interface:=can0 auto_home:=false \
-  tactile_safety_policy:=loose_safe
+  tactile_safety_policy:=safe
 ```
 
 If you do not use the tactile values, you can also run with `connection_mode:=tactile_excluded` ([7.2.1 Argument list](07_launch_and_configuration.md#21-argument-list)).

@@ -189,7 +189,7 @@ private:
 
   ah2::ConnectionMode connection_mode_{ah2::ConnectionMode::TactileIncluded};
   ah2::SafetyPolicy actuator_safety_policy_{ah2::SafetyPolicy::Safe};
-  ah2::SafetyPolicy tactile_safety_policy_{ah2::SafetyPolicy::Safe};
+  ah2::SafetyPolicy tactile_safety_policy_{ah2::SafetyPolicy::LooseSafe};
 
   // The model's names and sizes, which size every vector below
   const ah2::HandDescription * description_{nullptr};

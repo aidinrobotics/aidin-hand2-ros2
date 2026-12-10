@@ -52,7 +52,7 @@ connection_mode: tactile_included
 
 # Fault response, both hands: loose_safe, safe or strict_safe
 actuator_safety_policy: safe
-tactile_safety_policy: safe
+tactile_safety_policy: loose_safe
 
 # ------------------------------------ Log ------------------------------------
 

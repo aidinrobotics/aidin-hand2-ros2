@@ -60,7 +60,7 @@ An argument whose name contains `left` or `right` applies only to that hand, and
 | `auto_home` | `true` | Starts homing when you run without finished homing or call the `~/run` service. [8.2.3 Home](08_hand_operation.md#23-home) |
 | `connection_mode` | `tactile_included` | CAN frames the SDK uses. Set `tactile_included` for a robot hand with tactile sensors, `tactile_excluded` for a robot hand without tactile sensors or when you do not use the tactile values, and `tactile_only` to read only the tactile values without actuators |
 | `actuator_safety_policy` | `safe` | Safety policy for actuator errors, one of `loose_safe`, `safe` and `strict_safe`. [8.4 Safety policy](08_hand_operation.md#4-safety-policy) |
-| `tactile_safety_policy` | `safe` | Safety policy for lost tactile frames, one of `loose_safe`, `safe` and `strict_safe`. [8.4 Safety policy](08_hand_operation.md#4-safety-policy) |
+| `tactile_safety_policy` | `loose_safe` | Safety policy for lost tactile frames, one of `loose_safe`, `safe` and `strict_safe`. [8.4 Safety policy](08_hand_operation.md#4-safety-policy) |
 | `log_level` | `info` | Log level of `ros2_control_node` and the SDK, one of `debug`, `info`, `warn`, `error` and `fatal`. To change only one hand, put the hardware component name in front, as in `left_hand_control:=debug` |
 | `controllers_file` | `""` | Path of the controller configuration file. If empty, the installed `controllers.yaml` is read. [7.3.2.1 Controller file](#321-controller-file) |
 | `config` | `hand_bringup.yaml` | Path of the file that stores argument values. [7.2.2.2 Argument file](#222-argument-file) |
@@ -96,7 +96,7 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
   left_hand_cpu_affinity:=-1 right_hand_cpu_affinity:=-1 \
   auto_home:=true \
   connection_mode:=tactile_included \
-  actuator_safety_policy:=safe tactile_safety_policy:=safe \
+  actuator_safety_policy:=safe tactile_safety_policy:=loose_safe \
   log_level:=info \
   controllers_file:=""
 ```

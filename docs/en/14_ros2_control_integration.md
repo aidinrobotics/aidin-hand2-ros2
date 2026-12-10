@@ -166,7 +166,7 @@ A changed value applies when you run the launch file again.
     disabled_actuators=""
     connection_mode="tactile_included"
     actuator_safety_policy="safe"
-    tactile_safety_policy="safe"
+    tactile_safety_policy="loose_safe"
     use_mock="false"/>
 ```
 
@@ -182,5 +182,5 @@ A changed value applies when you run the launch file again.
 | `disabled_actuators` | `""` | [Actuator indexes](01_specification.md#23-actuators) not to use. Separate them with commas without spaces, as in `7,8,9` |
 | `connection_mode` | `tactile_included` | CAN frames the SDK uses, one of `tactile_included`, `tactile_excluded` and `tactile_only`. [7.2.1 Argument list](07_launch_and_configuration.md#21-argument-list) |
 | `actuator_safety_policy` | `safe` | Safety policy for actuator errors, one of `loose_safe`, `safe` and `strict_safe`. [8.4 Safety policy](08_hand_operation.md#4-safety-policy) |
-| `tactile_safety_policy` | `safe` | Safety policy for lost tactile frames, one of `loose_safe`, `safe` and `strict_safe`. [8.4 Safety policy](08_hand_operation.md#4-safety-policy) |
+| `tactile_safety_policy` | `loose_safe` | Safety policy for lost tactile frames, one of `loose_safe`, `safe` and `strict_safe`. [8.4 Safety policy](08_hand_operation.md#4-safety-policy) |
 | `use_mock` | `false` | Uses the mock hardware component instead of the robot hand. What it provides is in [12.1 What it provides](12_run_without_the_robot_hand.md#1-what-it-provides) |

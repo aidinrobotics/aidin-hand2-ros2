@@ -84,7 +84,7 @@
                        disabled_actuators:=^|''
                        connection_mode:=^|tactile_included
                        actuator_safety_policy:=^|safe
-                       tactile_safety_policy:=^|safe
+                       tactile_safety_policy:=^|loose_safe
                        use_mock:=^|false">
 
     <!-- Takes both the 'true'/'false' string from launch and the python bool -->

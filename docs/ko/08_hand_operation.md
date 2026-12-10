@@ -262,11 +262,12 @@ effort는 `0`을 송신합니다. 언제 `Faulted` 상태가 되는지는 `actua
 ## 4. 안전 정책
 
 `actuator_safety_policy` launch 인자는 actuator 오류에, `tactile_safety_policy` launch 인자는 tactile 프레임 끊김에
-적용할 안전 정책을 지정합니다. 두 인자 모두 양손에 적용되며, 값별 결과는 다음과 같습니다.
+적용할 안전 정책을 지정합니다. 두 인자 모두 양손에 적용됩니다. 기본값은 `actuator_safety_policy`가 `safe`,
+`tactile_safety_policy`가 `loose_safe`이며, 값별 결과는 다음과 같습니다.
 
 | 값 | `actuator_safety_policy` | `tactile_safety_policy` |
 |---|---|---|
-| `safe`(기본값) | actuator 오류가 있으면 `~/run`·`~/home`을 거부하고, `Running` 중 actuator 오류가 3번째로 발생하거나 100 ms 안에 해제되지 않으면 `Faulted` 상태로 전환. `UnderVoltageError`는 횟수에서 제외 | tactile 프레임이 끊겨 있으면 `~/run`·`~/home`을 거부 |
+| `safe` | actuator 오류가 있으면 `~/run`·`~/home`을 거부하고, `Running` 중 actuator 오류가 3번째로 발생하거나 100 ms 안에 해제되지 않으면 `Faulted` 상태로 전환. `UnderVoltageError`는 횟수에서 제외 | tactile 프레임이 끊겨 있으면 `~/run`·`~/home`을 거부 |
 | `strict_safe` | `safe`와 같고 `UnderVoltageError`도 셈 | `safe`와 같고, `Running` 중 tactile 프레임이 끊기면 `Faulted` |
 | `loose_safe` | actuator 오류가 있어도 계속 운전 | tactile 프레임을 기다리지 않는 동작 |
 
@@ -274,12 +275,12 @@ effort는 `0`을 송신합니다. 언제 `Faulted` 상태가 되는지는 `actua
 > `actuator_safety_policy`가 `loose_safe`이면 actuator 오류가 반복되어도 로봇 핸드가 멈추지 않습니다. 개발과 하드웨어
 > 점검에만 사용하십시오. 연결할 때 SDK가 warning log를 남깁니다.
 
-다음은 tactile 센서를 연결하지 않은 왼손을 tactile 프레임 없이 실행하는 예입니다.
+다음은 tactile 프레임이 끊기면 `~/run`·`~/home`을 거부하도록 왼손을 실행하는 예입니다.
 
 ```bash
 ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
   use_right_hand:=false left_hand_interface:=can0 auto_home:=false \
-  tactile_safety_policy:=loose_safe
+  tactile_safety_policy:=safe
 ```
 
 tactile 값을 쓰지 않을 때는 `connection_mode:=tactile_excluded`로 실행해도 됩니다([7.2.1 인자 목록](07_launch_and_configuration.md#21-인자-목록)).

@@ -250,7 +250,7 @@ After you recover the communication, repeat the call listed for each error code.
 - Cause: the configure of the hardware component did not receive the required data within 10 s. The first line is the case where no data of this robot hand arrived, the second line is the case where only part of it arrived, and `<frames>` is the kind name and CAN ID of the data that did not arrive. The required data depends on the values of the `connection_mode` and `tactile_safety_policy` launch arguments
 - If the configure fails: resolve the cause and run `ros2 launch` again
 - If the `~/clear_fault` service fails: the message starts with `cannot clear fault`, and the `lifecycle` value stays `Faulted` with this error code as the cause. Call the `~/clear_fault` service again
-- A robot hand without tactile sensors or with them turned off: run with `connection_mode:=tactile_excluded` or `tactile_safety_policy:=loose_safe` ([8.4 Safety policy](08_hand_operation.md#4-safety-policy))
+- A robot hand without tactile sensors or with them turned off: run with `connection_mode:=tactile_excluded`, or leave `tactile_safety_policy` at the default `loose_safe` ([8.4 Safety policy](08_hand_operation.md#4-safety-policy))
 
 ```text
 [E402] cannot stop hand: stop not confirmed (CAN communication failed)
@@ -280,7 +280,7 @@ robot hand since you connected. Quit that program and call the `~/clear_fault` s
 
 - Cause: you called the `~/run` service or the `~/home` action while the `connection_mode` launch argument is `tactile_included` and the `tactile_safety_policy` launch argument is `safe` or `strict_safe`, and the reception of tactile data is lost
 - State: the call does not change the state and the lifecycle stays `Connected`
-- Action: check the tactile sensor connection and call again. To run without tactile data, run with `tactile_safety_policy:=loose_safe`
+- Action: check the tactile sensor connection and call again. To run without tactile data, leave `tactile_safety_policy` at the default `loose_safe`
 
 ```text
 [E404] CAN TX failed (errno <number>: <text>)

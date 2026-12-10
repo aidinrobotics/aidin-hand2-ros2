@@ -167,7 +167,7 @@ ros2 control list_controllers
     disabled_actuators=""
     connection_mode="tactile_included"
     actuator_safety_policy="safe"
-    tactile_safety_policy="safe"
+    tactile_safety_policy="loose_safe"
     use_mock="false"/>
 ```
 
@@ -183,5 +183,5 @@ ros2 control list_controllers
 | `disabled_actuators` | `""` | 사용하지 않을 [actuator 인덱스](01_specification.md#23-액추에이터). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
 | `connection_mode` | `tactile_included` | SDK가 사용하는 CAN 프레임. `tactile_included`·`tactile_excluded`·`tactile_only` 중 하나. [7.2.1 인자 목록](07_launch_and_configuration.md#21-인자-목록) |
 | `actuator_safety_policy` | `safe` | actuator 오류에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
-| `tactile_safety_policy` | `safe` | tactile 프레임 끊김에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
+| `tactile_safety_policy` | `loose_safe` | tactile 프레임 끊김에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
 | `use_mock` | `false` | 로봇 핸드 대신 mock hardware component를 사용합니다. 제공하는 것은 [12.1 제공하는 것](12_run_without_the_robot_hand.md#1-제공하는-것)에 있습니다 |
