@@ -1096,6 +1096,9 @@ void AidinHand2SystemInterface::execute_home(const std::shared_ptr<HomeGoalHandl
       result->success = false;
       result->message = interrupted_message("home hand");
     } else {
+      // Homing leaves the SDK Running, so the hand starts here as it does after run
+      clear_mode_command();
+      started_.store(true);
       result->success = true;
       result->message = "homed";
     }
