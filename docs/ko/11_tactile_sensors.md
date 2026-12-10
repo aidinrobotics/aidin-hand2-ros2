@@ -45,7 +45,7 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field tactile_i
 
 ## 2. Bias
 
-bias는 hardware node의 service 3개로 다룹니다. service 경로는 `/{side}_hand_control/set_tactile_bias`처럼
+bias는 hardware node의 service 3개로 설정·초기화하고 읽습니다. service 경로는 `/{side}_hand_control/set_tactile_bias`처럼
 구성됩니다.
 
 | Service | 타입 | 호출 가능 상태 |
@@ -59,14 +59,14 @@ bias는 hardware node의 service 3개로 다룹니다. service 경로는 `/{side
 
 ### 2.1 Bias 설정과 초기화
 
-아무것도 로봇 핸드에 닿지 않은 상태에서 `~/set_tactile_bias` service를 호출하면 그 시점의 값이 bias로 설정되고,
+아무것도 로봇 핸드에 닿지 않은 상태에서 `~/set_tactile_bias` service를 호출하면 다음 cycle의 tactile raw 값이 bias로 설정되고,
 이후 tactile 필드는 bias와의 차이를 담습니다.
 
 ```bash
 ros2 service call /left_hand_control/set_tactile_bias std_srvs/srv/Trigger
 ```
 
-응답의 `success` 값이 `True`이면 다음 cycle부터 적용됩니다.
+응답의 `success` 값이 `True`이면 bias는 다음 cycle부터 적용됩니다.
 
 ```bash
 ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field tactile_index

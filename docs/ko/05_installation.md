@@ -71,14 +71,13 @@ rosdep install --from-paths src/aidin-hand2-ros2 --ignore-src --rosdistro humble
 
 ## 2. SDK 설치
 
-mock hardware component도 SDK의 kinematics를 사용하므로 SDK 설치가 필요합니다. 저장소의 `sdk/install.sh`가
+mock hardware component로만 실행해도 SDK 설치가 필요합니다. 저장소의 `sdk/install.sh`가
 실행한 컴퓨터의 architecture(x86_64·aarch64)에 맞는 SDK를 `/usr/local`에 설치하고 라이브러리를 등록합니다. SDK 0.9.x를 직접 빌드해 `/usr/local`에 이미
 설치했다면 이 장을 건너뛰어도 됩니다.
 
 > [!IMPORTANT]
 > 예전에 SDK를 `~/.local`에 설치했다면 먼저 그 SDK를 지우고, `~/.bashrc` 등에 추가했던
-> `CMAKE_PREFIX_PATH`·`LD_LIBRARY_PATH` 설정도 지우십시오. `LD_LIBRARY_PATH`에 남은 경로는 `/usr/local`보다
-> 먼저 적재되므로 옛 SDK가 실행됩니다.
+> `CMAKE_PREFIX_PATH`·`LD_LIBRARY_PATH` 설정도 지우십시오.
 >
 > ```bash
 > rm -rf "$HOME/.local/lib/libaidin_hand2"* "$HOME/.local/lib/cmake/aidin_hand2" \
@@ -119,7 +118,7 @@ colcon build --base-paths src/aidin-hand2-ros2 --symlink-install \
   --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
 ```
 
-`Summary: 6 packages finished`로 끝나면 됩니다. `aidin_hand2`를 찾지 못하면
+`Summary: 6 packages finished`로 끝나면 빌드가 성공한 것입니다. `aidin_hand2`를 찾지 못하면
 [2.1.2 aidin_hand2를 찾지 못함](16_troubleshooting.md#212-aidin_hand2를-찾지-못함)을 확인하십시오.
 
 ## 4. 설치 확인

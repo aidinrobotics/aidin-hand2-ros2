@@ -2,13 +2,10 @@
 
 # 실시간 kernel 설정
 
-SDK의 500 Hz 제어·통신 루프와 `controller_manager` node의 update 루프를 실시간으로 스케줄링하려면
-`PREEMPT_RT` kernel과, root가 아닌 user가 real-time priority(`SCHED_FIFO`)와 memory lock을 쓸 수 있는
-permission이 필요합니다. 이 문서는 Ubuntu(x86_64 / arm64)에서 PREEMPT_RT kernel을 source에서
+로봇 핸드를 제어하는 컴퓨터에 `PREEMPT_RT` kernel을 설치하고, root가 아닌 user가 real-time
+priority(`SCHED_FIFO`)와 memory lock을 쓸 수 있게 설정합니다. 이 문서는 Ubuntu(x86_64 / arm64)에서 PREEMPT_RT kernel을 source에서
 빌드하고 실행 권한을 설정합니다. kernel과 권한 설정이 모두 없어도 wrapper는 동작하지만 다른 process의 부하에 따라 제어
-주기가 늦어질 수 있으므로, 로봇 핸드를 제어하는 컴퓨터에는 이 설정을 권장합니다. SDK 문서의
-[실시간 kernel 설정](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/03_real_time_kernel_setup.md)과
-같은 내용입니다.
+주기가 늦어질 수 있으므로, 로봇 핸드를 제어하는 컴퓨터에는 이 설정을 권장합니다.
 
 ## 목차
 
@@ -108,8 +105,7 @@ xzcat "../patch-${ver}-${rt}.patch.xz" | patch -p1
 
 현재 실행 중인 kernel의 config(`/boot/config-$(uname -r)`)를 기준으로 복사합니다. CAN driver를
 포함한 현재 하드웨어 설정이 그대로 유지됩니다. 여기에 `CONFIG_PREEMPT_RT`를 `y`로 설정하고, 로컬에 없는
-Canonical signing certificate 경로를 비운 뒤(그대로 두면 빌드가 없는 파일을 찾다 실패),
-`olddefconfig`로 새 옵션을 기본값으로 채웁니다.
+Canonical signing certificate 경로를 비운 뒤, `olddefconfig`로 새 옵션을 기본값으로 채웁니다.
 
 > [!NOTE]
 > `cp`는 **지금 부팅해서 작동 중인** kernel의 config를 복사합니다. 이미 직접 빌드한 kernel로
@@ -199,9 +195,7 @@ sudo tee /etc/security/limits.d/99-realtime.conf >/dev/null <<'EOF'
 EOF
 ```
 
-SDK는 제어·통신 루프를 priority 90으로 설정하고 `controller_manager` node는 update 루프를 기본값 50으로
-실행하므로 `rtprio`는 90 이상이어야 합니다. 또 SDK가 제어·통신 루프의 stack과 상태, SDK 코드를 메모리에
-잠그고, 같은 프로세스가 따로 잠그는 메모리도 같은 한도에 포함되므로 `memlock`은 `unlimited`로 둡니다.
+`rtprio`는 90 이상이어야 합니다. `memlock`은 `unlimited`로 둡니다.
 
 로그아웃 후 다시 로그인해 새 세션에서 확인합니다.
 

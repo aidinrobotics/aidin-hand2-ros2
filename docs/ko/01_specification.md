@@ -15,7 +15,7 @@ AIDIN Hand Gen2의 하드웨어 사양입니다.
 
 ## 1. 주요 사양
 
-다음 그림은 정면과 측면에서 본 외형 치수이며, 단위는 mm입니다. 엄지를 펼친 그림의 자세에서 전체 폭은
+다음 그림은 정면과 측면에서 본 외형 치수이며, 단위는 mm입니다. thumb을 펼친 그림의 자세에서 전체 폭은
 243.5 mm입니다.
 
 <img src="../assets/specification/dimensions.png" alt="AIDIN Hand Gen2 정면과 측면 외형 치수, 단위 mm" width="900">
@@ -90,8 +90,7 @@ actuator 배열의 길이는 16이고, finger 순서는 active joint와 같습�
 | 10~12 | `ring_actuator1`~`ring_actuator3` |
 | 13~15 | `baby_actuator1`~`baby_actuator3` |
 
-같은 인덱스의 joint와 actuator가 물리적으로 일대일 대응하는 것은 아닙니다. SDK가 kinematics로 두 공간 사이의
-값을 변환합니다.
+같은 인덱스의 joint와 actuator가 물리적으로 일대일 대응하는 것은 아닙니다.
 
 ## 3. Tactile 센서
 
@@ -99,10 +98,8 @@ actuator 배열의 길이는 16이고, finger 순서는 active joint와 같습�
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/specification/tactile_dark.svg">
-  <img src="../assets/specification/tactile.svg" alt="AIDIN Hand Gen2 tactile sensor 번호, 배열별">
+  <img src="../assets/specification/tactile.svg" alt="AIDIN Hand Gen2 tactile sensor 번호">
 </picture>
-
-**(ROS 2)**
 
 `hand_state` 필드와 그림 번호는 다음과 같이 대응합니다.
 
@@ -113,13 +110,4 @@ actuator 배열의 길이는 16이고, finger 순서는 active joint와 같습�
 | palm1 lower | 20~39 | `tactile_palm1_lower` | 그림 번호 − 20 |
 | palm2 | 40~57 | `tactile_palm2` | 그림 번호 − 40 |
 
-tactile 값을 읽고 bias를 다루는 방법은 [11. Tactile 센서](11_tactile_sensors.md)에 있습니다.
-
-다음 그림은 SDK의 tactile 번호(0~142)이며 참고용입니다.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/specification/tactile_flat_dark.svg">
-  <img src="../assets/specification/tactile_flat.svg" alt="AIDIN Hand Gen2 tactile sensor 번호, 0~142">
-</picture>
-
-**(SDK)**
+tactile 값을 읽고 bias를 설정하는 방법은 [11. Tactile 센서](11_tactile_sensors.md)에 있습니다.

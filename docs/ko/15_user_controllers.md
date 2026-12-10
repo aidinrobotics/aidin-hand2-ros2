@@ -47,8 +47,8 @@ package를 다룹니다. `~/your_ws`는 [5. 빌드와 설치](05_installation.md
 
 - command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 직접 보냅니다. 이름 대조 규칙과
   읽는 필드·단위는 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
-- user controller를 만들어 직접 정의한 topic과 message로 보냅니다. user controller는 명령을
-  처리해 목표값을 command controller의 reference interface에 쓰고, 그동안 command controller는 chained
+- user controller를 만들어 직접 정의한 topic과 message로 보냅니다. user controller는 명령에서
+  목표값을 계산해 command controller의 reference interface에 쓰고, 그동안 command controller는 chained
   mode가 되어 `~/cmd` topic을 읽지 않습니다.
 
 어느 경로든 한 손에 active인 command controller는 하나입니다.
@@ -61,12 +61,9 @@ package를 다룹니다. `~/your_ws`는 [5. 빌드와 설치](05_installation.md
 ```
 
 user controller는 controller_manager 안에서 작동하기 때문에 actuator 위치·joint 각도·tactile 같은 상태를
-topic이 아니라 state interface로 같은 cycle 안에서 읽을 수 있습니다. 상태 관측과 목표값 계산이 500 Hz
-cycle 하나에서 닫히므로 topic 왕복이 없는 제어 루프가 됩니다.
+topic이 아니라 state interface로 같은 cycle 안에서 읽을 수 있습니다.
 
-user controller의 입력 topic과 message 타입은 user controller가 정의합니다. chained mode에서는 명령
-controller가 `~/cmd` topic을 구독하지 않으므로 command controller의 `~/cmd` topic에 보낸 message는 적용되지
-않습니다.
+user controller의 입력 topic과 message 타입은 user controller가 정의합니다.
 
 user controller가 쓴 목표값도 topic으로 보낸 명령과 같은 조건에서 적용됩니다. 로봇 핸드에서는
 `lifecycle` 필드가 `Running`이고 `homing_state` 필드가 `Succeeded`이며 user controller와 command controller가 모두
@@ -76,13 +73,12 @@ user controller가 쓴 목표값도 topic으로 보낸 명령과 같은 조건�
 ## 2. 제공하는 skeleton
 
 `aidin_hand2_examples` package는 command controller마다 하나씩, user controller skeleton 4개를 제공합니다.
-skeleton은 알고리즘 자리를 표시하는 틀이며, 알고리즘 자리에는 입력에 0을 곱하는 한 줄이 들어 있습니다.
+skeleton은 알고리즘 자리를 표시하는 틀입니다.
 skeleton은 mock hardware component로도 실행할 수 있습니다.
 
 ### 2.1 파일
 
-네 skeleton은 같은 template이므로 소스는 `src/upper_controllers/`에 함께 있고 parameter만 controller별로
-나뉩니다. 사용할 command controller와 같은 제어 방식의 skeleton을 선택합니다.
+사용할 command controller와 같은 제어 방식의 skeleton을 선택합니다.
 
 | Command controller | Plugin 클래스 | 소스 | 설정 |
 |---|---|---|---|
@@ -99,10 +95,6 @@ interface로 claim하고, 같은 형태의 reference를 skeleton 이름 아래 �
 skeleton은 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를
 command controller와 같은 이름 대조 규칙으로 받습니다. actuator effort skeleton은 `effort` 필드를, 나머지 3개는 `position` 필드를 읽습니다. 로봇 핸드의
 상태는 topic 없이 같은 cycle에 state interface로 읽습니다.
-
-각 파일은 따로 복사해 고칠 수 있는 template이며, claim하고 내보내는 reference 형태만 다릅니다.
-한 로봇 핸드에서 제어 방식이 다른 command controller 2개를 동시에 active로 둘 수 없으므로, 같은 방식의
-skeleton과 command controller를 한 쌍으로 사용합니다.
 
 ### 2.2 설정
 
@@ -126,9 +118,7 @@ left_joint_position_upper:
 | `hand_side` | `string` | 필수 | `left` 또는 `right` |
 | `target_controller` | `string` | 필수 | 연결할 command controller 이름 |
 
-오른손은 `hand_side: right`와 오른손 command controller 이름을 사용합니다. `hand_side` parameter가 `left`·`right`가
-아니거나 `target_controller`가 비어 있으면 configure가 실패하고, spawner가 `Failed to configure controller`를
-출력합니다.
+오른손은 `hand_side: right`와 오른손 command controller 이름을 사용합니다.
 
 ### 2.3 Update 함수 구조
 
@@ -142,7 +132,7 @@ skeleton은 알고리즘 예제가 아니라 구조를 보여 주는 template입
   warning을 남기고 버립니다. 입력이 없는 cycle에는 아무것도 쓰지 않으며, 마지막 명령이 유지됩니다.
 
 입력은 skeleton 자신의 `~/cmd` topic(단독 실행) 또는 skeleton 위에 chain된 controller로부터 `reference_interfaces_`에
-들어옵니다. `on_activate()`가 reference를 NaN으로 채우고, 사용한 입력은 NaN으로 되돌립니다.
+들어옵니다.
 
 ## 3. Interface
 
@@ -163,20 +153,19 @@ user controller는 command controller가 내보내는 reference interface 16개�
 finger가 1~3입니다. `{actuator}`도 같은 규칙의 actuator 16개입니다. 이름과 배열 순서는
 [1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)에 있습니다.
 
-reference에 쓴 값은 command controller가 `~/cmd` topic으로 받은 값과 같게 처리됩니다.
+command controller는 reference에 쓴 값을 `~/cmd` topic으로 받은 값과 같은 규칙으로 적용합니다.
 
 - NaN인 축은 직전 명령의 값으로 채워집니다. 한 번도 명령을 받지 않은 축이 NaN이면 그 cycle의
   명령을 건너뜁니다.
-- Inf인 축은 NaN과 같이 처리되고 `JointPosition reference ignored: it has an Inf value` 같은 warning이 남습니다.
+- Inf인 축도 NaN인 축과 같이 직전 명령의 값으로 채워지고 `JointPosition reference ignored: it has an Inf value` 같은 warning이 남습니다.
 - 한 cycle에 아무 값도 쓰지 않으면 마지막 명령이 유지됩니다.
 
 전환 직후의 동작과 명령 수명은 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 
 ### 3.2 State interface
 
-user controller는 로봇 핸드의 상태를 state interface로 읽습니다. 네 skeleton은 모두
-`state_interface_configuration()`에서 state interface를 claim하고, `update_and_write_commands()` 첫머리의
-`read_state()`가 state interface 값을 멤버 배열에 복사합니다. 멤버는 각 파일 끝의 주석 블록 하나에 SDK 인덱스 순서로 있습니다.
+user controller는 로봇 핸드의 상태를 state interface로 읽습니다. skeleton은 state interface 값을 다음
+멤버로 읽습니다. 멤버는 각 파일 끝의 주석 블록 하나에 SDK 인덱스 순서로 있습니다.
 
 | 멤버 | 크기 | 단위 | State interface |
 |---|---|---|---|
@@ -190,7 +179,6 @@ user controller는 로봇 핸드의 상태를 state interface로 읽습니다. �
 
 `{finger}`는 `thumb`·`index`·`middle`·`ring`·`baby`입니다. tactile bias를 설정하면 tactile 값은
 bias와의 차이가 됩니다. bias는 [11.2 Bias](11_tactile_sensors.md#2-bias)에 있습니다.
-state interface는 공유되므로 claim해도 broadcaster가 읽는 데 영향을 주지 않습니다.
 
 skeleton이 claim하지 않는 joint state interface도 같은 방법으로 읽을 수 있습니다.
 `{side}_{joint}/velocity`는 passive `joint4`를 포함한 joint 21개의 속도[rad/s]이고,
@@ -204,8 +192,8 @@ joint position skeleton을 mock hardware component로 실행해 command controll
 
 ### 4.1 Mock 실행
 
-터미널 1에서 `aidin_hand2_mock.launch.py` 파일을 실행합니다. joint position command controller가 active로
-올라옵니다.
+터미널 1에서 `aidin_hand2_mock.launch.py` 파일을 실행합니다. joint position command controller가 `active`
+상태가 됩니다.
 
 ```bash
 ros2 launch aidin_hand2_bringup aidin_hand2_mock.launch.py use_rviz:=false
@@ -247,21 +235,19 @@ ros2 control switch_controllers --strict \
 ros2 control list_controllers
 ```
 
-목록에서 두 controller가 모두 `active` 상태이면 연결된 것입니다.
+목록에서 `left_joint_position_upper`와 `left_joint_position_controller`가 모두 `active` 상태이면 skeleton이
+command controller에 연결된 것입니다.
 
 ```text
 left_joint_position_upper       aidin_hand2_examples/JointPositionUpperController  active
 left_joint_position_controller  aidin_hand2_controllers/JointPositionController    active
 ```
 
-`left_joint_position_upper`가 `left_joint_position_controller`의 reference를 claim했으므로
-`left_joint_position_controller`는 chained mode가 되어 명령 topic 입력을 받지 않습니다.
-
 ### 4.3 명령 보내기
 
 명령은 skeleton의 `~/cmd` topic에 보냅니다. template은 입력에 0을 곱하므로 값과 관계없이 mock hardware
-component가 0 자세로 움직입니다. 16개 이름을 모두 보내야 합니다. 일부 이름만 보내면 나머지가 NaN이 되어 FORWARD 블록이
-`JointPosition upper target dropped: not all 16 values are finite` warning을 남기고 그 값을 버립니다.
+component가 0 자세로 움직입니다. 16개 이름을 모두 보내야 합니다. 일부 이름만 보내면
+`JointPosition upper target dropped: not all 16 values are finite` warning이 남고 명령이 적용되지 않습니다.
 
 ```bash
 ros2 topic pub --once /left_joint_position_upper/cmd sensor_msgs/msg/JointState \
@@ -281,7 +267,7 @@ hardware component에 전달된 것입니다.
 ros2 topic echo /joint_states --once
 ```
 
-skeleton을 내리고 command controller의 topic 입력으로 돌아가는 방법은
+skeleton을 비활성화하고 command controller의 topic 입력으로 돌아가는 방법은
 [15.6 Command controller 해제](#6-command-controller-해제)에 있습니다. mock 실행은 터미널 1에서
 `Ctrl-C`로 종료합니다.
 
@@ -308,7 +294,7 @@ skeleton을 내리고 command controller의 topic 입력으로 돌아가는 방�
 알고리즘은 `WRITE` 블록에 씁니다. 입력은 `reference_interfaces_[0..15]`에 있고 단위는
 [15.3.1 Reference interface](#31-reference-interface) 표의 단위와 같습니다. 계산한 목표를 `target` 배열에 넣으면
 FORWARD 블록이 command controller로 보냅니다. 상태는 [15.3.2 State interface](#32-state-interface)의 멤버에서
-읽습니다. 복사한 소스는 `hand_side`·`target_controller` parameter를 그대로 선언하므로 설정 파일도
+읽습니다. 복사한 소스는 skeleton과 같은 `hand_side`·`target_controller` parameter를 선언하므로 설정 파일도
 [15.2.2 설정](#22-설정)의 형식을 따릅니다.
 
 ### 5.2 구현 점검 목록
@@ -317,7 +303,6 @@ FORWARD 블록이 command controller로 보냅니다. 상태는 [15.3.2 State in
 - 같은 형태의 reference를 내보내면 user controller 위에 controller를 한 단계 더 chain할 수 있습니다.
 - subscriber 콜백에서 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를
   이름으로 해석하고, update에는 고정 크기 배열을 넘깁니다.
-- 상태는 topic이 아니라 state interface로 읽어 관측과 목표가 같은 cycle에 있게 합니다.
 - update에서 NaN과 Inf를 거부합니다.
 - activate할 때 reference를 NaN으로 둡니다.
 - command controller를 전환하기 전에 user controller를 비활성화합니다.
@@ -328,8 +313,7 @@ FORWARD 블록이 command controller로 보냅니다. 상태는 [15.3.2 State in
 skeleton은 SDK의 상수(`kActuatorCount`·`kActiveJointCount` 등, `<aidin_hand2/types/description.hpp>`)를
 사용합니다. 사용자 package에서 SDK를 쓰려면 `CMakeLists.txt`에서 SDK를 찾고 target에 연결합니다. SDK는
 [5.2 SDK 설치](05_installation.md#2-sdk-설치)에서 `sdk/install.sh`가 `/usr/local`에 설치한 것을
-사용합니다. 아래는 `aidin_hand2_examples/CMakeLists.txt`와 같은 구성이며, package 이름 `my_hand_controllers`는
-예시입니다.
+사용합니다. package 이름 `my_hand_controllers`는 예시입니다.
 
 ```cmake
 cmake_minimum_required(VERSION 3.8)
@@ -368,11 +352,10 @@ ament_package()
 ```
 
 `find_package(aidin_hand2 0.9 REQUIRED)`는 SDK 0.9.x만 찾습니다. `package.xml`에는 `rclcpp`·`controller_interface`·
-`sensor_msgs`·`pluginlib`·`realtime_tools`를 `<depend>`로 넣습니다. `aidin_hand2`는 rosdep key가 아니므로 넣지
-않습니다. 넣으면 `rosdep install`이 `aidin_hand2` key를 찾지 못해 실패합니다.
+`sensor_msgs`·`pluginlib`·`realtime_tools`를 `<depend>`로 넣습니다. `aidin_hand2`는 `<depend>`에 넣지
+않습니다.
 
-plugin 설명 파일은 controller_manager가 `--controller-type`의 이름으로 클래스를 찾는 데 사용합니다.
-`library path`는 CMake의 library 이름, `type` 속성은 `PLUGINLIB_EXPORT_CLASS`의 클래스와 같아야 합니다.
+plugin 설명 파일의 `library path`는 CMake의 library 이름, `type` 속성은 `PLUGINLIB_EXPORT_CLASS`의 클래스와 같아야 합니다.
 
 ```xml
 <class_libraries>
@@ -408,11 +391,9 @@ source ~/your_ws/install/setup.bash
 `--controller-type`, `--param-file`만 작성한 controller에 맞게 바꿔 실행합니다. `--inactive`를 빼면 spawner가 activate까지
 합니다.
 
-user controller는 연결할 command controller가 `active`여야 activate할 수 있습니다. command controller가
-`inactive`이면 controller_manager가 `The following controller with name 'left_joint_impedance_controller' is not
-active and will not be activated.` 같은 warning을 남기고 요청을 거부합니다. 같은 `switch_controllers` 요청에서
-command controller와 함께 activate하는 것은 됩니다. 사용자 launch 파일에서는 user controller의 spawner가 명령
-controller의 spawner가 끝난 뒤에 실행되게 합니다. launch 파일 구성은 [14.2 Launch 파일에 include 추가](14_ros2_control_integration.md#2-launch-파일에-include-추가)에
+user controller는 연결할 command controller가 `active`여야 activate할 수 있습니다. 같은 `switch_controllers`
+요청에서 command controller와 함께 activate할 수도 있습니다. 사용자 launch 파일에서는 user controller의 spawner가
+command controller의 spawner가 끝난 뒤에 실행되게 합니다. launch 파일 구성은 [14.2 Launch 파일에 include 추가](14_ros2_control_integration.md#2-launch-파일에-include-추가)에
 있습니다.
 
 작성한 user controller는 mock hardware component로 먼저 시험할 수 있습니다.
@@ -420,12 +401,12 @@ mock hardware component가 제공하는 것은 [12.1 제공하는 것](12_run_wi
 
 ## 6. Command controller 해제
 
-user controller가 active인 동안 command controller는 chained mode에 있어 `~/cmd` topic을 받지 않고,
-비활성화하거나 다른 command controller로 전환할 수도 없습니다. 항상 user controller를 먼저 내립니다.
+user controller가 active인 동안에는 command controller를 비활성화하거나 다른 command controller로 전환할 수
+없습니다. 항상 user controller를 먼저 비활성화합니다.
 
 ### 6.1 해제
 
-user controller를 비활성화하고 controller_manager에서 내립니다.
+user controller를 비활성화하고 controller_manager에서 unload합니다.
 
 ```bash
 ros2 control switch_controllers --strict \
@@ -436,22 +417,13 @@ ros2 control unload_controller left_joint_position_upper
 user controller를 비활성화하면 command controller는 chained mode에서 벗어나 다시 `~/cmd` topic을
 받습니다.
 
-user controller를 내리지 않고 command controller를 비활성화하거나 전환하면 `switch_controllers`가
-`Error switching controllers, check controller_manager logs`를 출력하고, controller_manager가 아무 controller도
-전환하지 않습니다. `ros2 launch`를 실행한 터미널에는 다음 warning이 남습니다.
-
-```text
-Could not deactivate controller with name 'left_joint_position_controller' because preceding controller with name 'left_joint_position_upper' is active and will not be deactivated.
-```
-
 ### 6.2 Mode 전환
 
 다른 제어 방식의 skeleton을 사용하려면 현재 user controller를 먼저 비활성화하고, command controller 2개를 한 번에
-전환한 뒤, 새 user controller를 마지막에 activate합니다. 한 로봇 핸드에서 제어 방식이 다른 command controller 2개를
-동시에 active로 둘 수 없습니다. 아래는 [15.6.1 해제](#61-해제)를 마친 뒤 joint impedance로 바꾸는 예입니다.
+전환한 뒤, 새 user controller를 마지막에 activate합니다. 아래는 [15.6.1 해제](#61-해제)를 마친 뒤 joint impedance로 바꾸는 예입니다.
 
 `aidin_hand2_mock.launch.py` 파일은 joint position command controller만 실행하므로 joint impedance command controller를
-먼저 load합니다. 로봇 핸드에서는 `aidin_hand2.launch.py`가 이미 load했으므로 이 명령어를 건너뜁니다.
+먼저 load합니다. 로봇 핸드에서는 `aidin_hand2.launch.py`가 이미 load했으므로 joint impedance command controller의 load 명령어를 건너뜁니다.
 
 ```bash
 ros2 run controller_manager spawner left_joint_impedance_controller \
@@ -479,5 +451,5 @@ ros2 control switch_controllers --strict \
 ```
 
 `ros2 control list_controllers`에서 `left_joint_impedance_upper`와 `left_joint_impedance_controller`가 `active` 상태이고
-`left_joint_position_controller`가 `inactive` 상태이면 바뀐 것입니다. 전환 방법은
+`left_joint_position_controller`가 `inactive` 상태이면 joint impedance로 전환된 것입니다. 전환 방법은
 [9.2 Controller 전환](09_commands.md#2-controller-전환)에 있습니다.

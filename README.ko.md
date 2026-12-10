@@ -47,19 +47,15 @@
 
 - command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 직접 보냅니다. 이름 대조 규칙과
   읽는 필드·단위는 [명령 message](docs/ko/09_commands.md#3-명령-message)에 있습니다.
-- user controller를 만들어 직접 정의한 topic과 message로 보냅니다. user controller는 명령을
-  처리해 목표값을 command controller의 reference interface에 쓰고, 그동안 command controller는 chained
-  mode가 되어 `~/cmd` topic 대신 reference interface의 값을 씁니다. reference 이름과 mode 전환 순서는
+- user controller를 만들어 직접 정의한 topic과 message로 보냅니다. reference 이름과 mode 전환 순서는
   [명령 경로](docs/ko/15_user_controllers.md#1-명령-경로)에 있습니다.
 
 어느 경로든 한 손에 active인 command controller는 하나입니다.
 
 user controller는 controller_manager 안에서 작동하기 때문에 actuator 위치·joint 각도·tactile 같은 상태를
-topic이 아니라 state interface로 같은 cycle 안에서 읽을 수 있습니다. 상태 관측과 목표값 계산이 500 Hz
-cycle 하나에서 닫히므로 topic 왕복이 없는 제어 루프가 됩니다. `aidin_hand2_examples` package는 state
-interface를 읽고 reference interface에 쓰는 user controller skeleton을 제공하며, 알고리즘 자리에는 입력에 0을
-곱하는 한 줄이 들어 있습니다. 읽을 수 있는 state interface
-목록과 실행 절차는 [User controller 작성](docs/ko/15_user_controllers.md)에 있습니다.
+topic이 아니라 state interface로 같은 cycle 안에서 읽을 수 있습니다. `aidin_hand2_examples` package는
+user controller skeleton을 제공합니다. 읽을 수 있는 state interface 목록과 실행 절차는
+[User controller 작성](docs/ko/15_user_controllers.md)에 있습니다.
 
 user node는 상태를 `/joint_states`, `~/hand_state`, `~/hand_diagnostics`, `~/controller_config` topic으로 읽습니다. `~`는
 topic이나 service를 제공하는 node의 이름입니다. 예를 들어 `~/cmd` topic은 `/left_joint_position_controller/cmd`가 됩니다.
@@ -73,18 +69,17 @@ effort 상한과 filter·stiffness는 hardware node의 ROS parameter로 설정�
 | 용어 | 의미 |
 |---|---|
 | controller_manager | controller를 load·unload하고 매 cycle 실행하는 node입니다. 이 wrapper에서는 `aidin_hand2.launch.py`가 띄웁니다 |
-| hardware component | 하드웨어와 통신하며 상태를 읽고 목표값을 쓰는 plugin입니다. 종류는 System·Actuator·Sensor 3가지이며, wrapper는 SDK를 호출하는 System을 로봇 핸드마다 하나씩 제공하고 이름은 `{side}_hand_control`입니다 |
+| hardware component | 하드웨어와 통신하며 상태를 읽고 목표값을 쓰는 plugin입니다. 로봇 핸드마다 하나씩 있고 이름은 `{side}_hand_control`입니다 |
 | hardware node | hardware component가 띄우는 node입니다. `~/run`·`~/stop`·`~/home`·`~/reconnect`·`~/set_tactile_bias`·`~/reset_tactile_bias`·`~/get_tactile_bias` service와 effort·filter·stiffness parameter를 제공합니다 |
 | controller | hardware component 위에서 매 cycle 실행되어 목표값을 만들거나 관측값을 발행합니다 |
 | broadcaster | 목표값을 만들지 않고 관측값만 topic으로 발행하는 controller입니다 |
-| `unconfigured` · `inactive` · `active` | ROS 2 managed node의 상태 이름이고 controller와 hardware component가 각각 가집니다. controller가 `active`면 매 cycle 실행됩니다. hardware component는 `active`가 될 때 로봇 핸드의 제어를 시작하고, 그 뒤 `~/stop`이나 fault로 제어가 멈춰도 `active`로 남습니다. 그래서 로봇 핸드가 실제로 제어 중인지는 `lifecycle` 필드로 확인합니다. `inactive`는 올라와 있지만 실행되지 않는 상태이며 `unconfigured`는 그 앞 단계입니다 |
+| `unconfigured` · `inactive` · `active` | ROS 2 managed node의 상태 이름이고 controller와 hardware component가 각각 가집니다. controller가 `active`면 매 cycle 실행됩니다. hardware component는 `active`가 될 때 로봇 핸드의 제어를 시작하고, 그 뒤 `~/stop`이나 fault로 제어가 멈춰도 `active`로 남으므로, 로봇 핸드가 실제로 제어 중인지는 `lifecycle` 필드로 확인합니다. `inactive`는 configure되었지만 실행되지 않는 상태이며 `unconfigured`는 configure 전 상태입니다 |
 | command interface | controller가 목표값을 쓰는 자리입니다. 한 번에 하나의 controller만 점유할 수 있습니다 |
 | state interface | 관측값을 읽는 자리입니다. 여럿이 함께 읽을 수 있습니다 |
-| reference interface | command controller가 user controller에게 열어 주는 입력입니다. 목표값이 들어오면 command controller는 `~/cmd` topic 대신 reference interface의 값을 씁니다 |
-| chained mode | command controller가 reference interface의 값을 쓰는 상태입니다 |
-| spawner | controller를 controller_manager에 load하는 실행 파일입니다. launch 파일이 controller마다 하나씩 실행합니다 |
+| reference interface | command controller가 user controller에게 열어 주는 입력입니다. command controller는 user controller가 reference interface에 쓴 목표값을 `~/cmd` topic 대신 읽습니다 |
+| chained mode | command controller가 reference interface의 값을 목표값으로 읽는 상태입니다 |
+| spawner | controller를 controller_manager에 load하는 실행 파일입니다 |
 
-`active` 상태는 controller와 hardware component 양쪽에 쓰이고, SDK가 `lifecycle` 필드로 나타내는 상태와도 다릅니다.
 `lifecycle` 필드가 나타내는 상태는 [Lifecycle](docs/ko/08_hand_operation.md#1-lifecycle)에 있습니다.
 
 ## 시작하기
@@ -99,7 +94,7 @@ effort 상한과 filter·stiffness는 hardware node의 ROS parameter로 설정�
 | user controller 작성 | [User controller 작성](docs/ko/15_user_controllers.md) |
 | 로봇 핸드 없이 확인 | [빌드와 설치](docs/ko/05_installation.md) → [Mock 하드웨어](docs/ko/12_run_without_the_robot_hand.md) |
 
-문서에서 쓰는 관절 이름과 회전 방향은 아래 뷰어에서 직접 움직여 확인할 수 있습니다.
+문서에서 쓰는 joint 이름과 회전 방향은 아래 뷰어에서 직접 움직여 확인할 수 있습니다.
 
 <div align="center">
 

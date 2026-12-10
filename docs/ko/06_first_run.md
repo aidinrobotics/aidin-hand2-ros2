@@ -44,10 +44,10 @@ candump -n 5 can0                                     # 0x2xx → 왼손, 0x1xx 
 
 `aidin_hand2.launch.py`를 실행하면 로봇 핸드에 연결하고 actuator를 enable합니다. 기본 config
 `hand_bringup.yaml`은 양손을 `can0`·`can1`에 `auto_home=true`로 실행하므로, 첫 실행에서는 왼손만
-homing 없이 실행하도록 인자로 덮습니다.
+homing 없이 실행하도록 명령어에 인자를 줍니다.
 
-로봇 핸드의 model은 로봇 핸드를 전달할 때 함께 알려 줍니다. 기본값은 `gen2`이므로 Gen2는 그대로
-실행합니다. Gen2B이면 아래 명령어에 `left_hand_model:=gen2b` 인자를 추가하십시오.
+로봇 핸드의 model은 로봇 핸드를 전달할 때 함께 알려 줍니다. 기본값은 `gen2`이므로 Gen2는 `left_hand_model` 인자
+없이 실행합니다. Gen2B이면 아래 명령어에 `left_hand_model:=gen2b` 인자를 추가하십시오.
 
 > [!WARNING]
 > `aidin_hand2.launch.py`를 실행하면 actuator가 enable되어 토크가 걸립니다.
@@ -115,7 +115,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
 ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --field control_cycles
 ```
 
-결과가 다르면 `ros2 launch` 터미널의 오류 메시지로 [16. 문제 해결](16_troubleshooting.md)에서 원인을 찾으십시오.
+상태가 위 목록·표와 다르거나 `control_cycles` 값이 증가하지 않으면 `ros2 launch` 터미널의 오류 메시지로 [16. 문제 해결](16_troubleshooting.md)에서 원인을 찾으십시오.
 
 ## 4. Homing
 
@@ -148,7 +148,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --field homing_st
 
 homing 중에는 `InProgress`가 출력되고, `Succeeded`가 출력되면 완료입니다. `ros2 topic echo` 명령어는
 `Ctrl-C`로 종료합니다. `Failed`가 출력되면 명령을 보내지 마십시오. 제한 시간과
-실패 처리는 [8.2.3 Home](08_hand_operation.md#23-home)에 있습니다.
+실패했을 때의 조치는 [8.2.3 Home](08_hand_operation.md#23-home)에 있습니다.
 
 ## 5. 명령 보내기
 
@@ -193,22 +193,21 @@ selected_source: 1
 ```
 
 `controller_input_mode` 값 `1`은 joint position, `selected_source` 값 `1`은 command입니다.
-`controller_input` 필드는 동작 범위 안으로 투영한 목표값이며, 위 목표는 모두 동작 범위 안이라 보낸 값과 같습니다.
-`controller_output` 필드는 SDK가 로봇 핸드로 보내는 actuator 목표 위치[encoder count]입니다.
+`controller_input` 필드는 동작 범위 안으로 투영한 목표값이며, grasp 자세의 목표는 모두 동작 범위 안이라 보낸 값과 같습니다.
 실제 joint 각도는 `joint_position` 필드에서 확인합니다. 필드의 뜻은 [10.3 Hand state](10_state.md#3-hand-state)에,
 배열 순서는 [1.2.2 전체 joint](01_specification.md#22-전체-joint)에, 전송값에 적용되는
 effort 상한은 [9.1 Controller](09_commands.md#1-controller)에 있습니다.
 
 ## 6. 정지
 
-`~/stop` service로 actuator를 quick stop합니다. 응답이 `stopped`이면 `lifecycle` 값이 `Stopped`이고
+`~/stop` service로 actuator를 stop합니다. 응답이 `stopped`이면 `lifecycle` 값이 `Stopped`이고
 actuator는 무토크입니다.
 
 ```bash
 ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 ```
 
-응답의 `success` 필드가 `False`이면 `message` 필드의 오류 번호에 따라 처리합니다.
+응답의 `success` 필드가 `False`이면 `message` 필드의 오류 번호에 따라 다음 표대로 조치합니다.
 
 | 오류 | 의미 | 조치 |
 |---|---|---|

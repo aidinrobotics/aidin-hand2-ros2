@@ -3,7 +3,7 @@
 # Mock 하드웨어
 
 로봇 핸드 없이 mock hardware component로 wrapper를 실행하고, controller를 확인한 뒤 명령을 보내 봅니다.
-로봇 핸드가 도착하기 전에 wrapper를 살펴볼 때와 user controller를 개발할 때 씁니다. 먼저 [5. 빌드와 설치](05_installation.md)를 마치십시오. RT kernel·CAN 설정과 homing은
+로봇 핸드가 도착하기 전에 wrapper를 살펴볼 때와 user controller를 개발할 때 사용합니다. 먼저 [5. 빌드와 설치](05_installation.md)를 마치십시오. RT kernel·CAN 설정과 homing은
 필요하지 않습니다.
 
 이 문서는 [`aidin_hand2_hardware`](../../aidin_hand2_hardware/README.ko.md)·[`aidin_hand2_bringup`](../../aidin_hand2_bringup/README.ko.md)·[`aidin_hand2_description`](../../aidin_hand2_description/README.ko.md)
@@ -18,8 +18,7 @@ package를 다룹니다. 예제는 왼손을 사용하며 `{side}`는 `left` 또
 
 ## 1. 제공하는 것
 
-mock hardware component는 로봇 핸드의 [hardware component](../../README.ko.md#용어)를 대신해 CAN 통신 없이 SDK의
-kinematics로 자세를 계산합니다. 다음을 제공합니다.
+mock hardware component는 로봇 핸드 없이 다음을 제공합니다.
 
 - [joint position](09_commands.md#4-joint-position) 명령: `{side}_joint_position_controller`의 `~/cmd` topic으로 받습니다.
   homing 없이, 동작 범위 안으로 투영한 자세로 바로 이동합니다.
@@ -44,7 +43,7 @@ source ~/your_ws/install/setup.bash
 ros2 launch aidin_hand2_bringup aidin_hand2_mock.launch.py
 ```
 
-RViz에 양손이 나타납니다. 왼손과 오른손은 URDF에서 y축으로 ±0.1 m 벌려 두므로 겹치지 않습니다.
+RViz에 양손이 나타납니다.
 `ros2 launch`는 실행한 터미널에서 계속 실행되므로 이후 명령어는 다른 터미널에서 실행합니다.
 출력의 `[Deprecated] Passing the robot description parameter ...`와
 `Could not enable FIFO RT scheduling policy` warning은 `aidin_hand2_mock.launch.py` 실행에 영향을 주지 않습니다.
@@ -125,5 +124,5 @@ ros2 control switch_controllers --strict \
   --activate left_joint_impedance_controller
 ```
 
-전환한 뒤에는 위와 같은 message를 `/left_joint_impedance_controller/cmd`로 보냅니다. 첫 명령에는 다시 16개 이름을
+전환한 뒤에는 grasp 자세 message를 `/left_joint_impedance_controller/cmd`로 보냅니다. 첫 명령에는 다시 16개 이름을
 모두 담습니다.

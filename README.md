@@ -48,21 +48,16 @@ A user node sends a command by one of two paths.
 - Publish [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) directly to a command controller's `~/cmd` topic. The name
   matching rule, the field read and the units are in
   [Command message](docs/ko/09_commands.md#3-명령-message).
-- Write a user controller and publish to the topic and message it defines. The user controller
-  processes the command and writes the targets to the command controller's reference interfaces, and
-  the command controller enters chained mode and uses its reference interfaces instead of its `~/cmd`
-  topic. The reference
+- Write a user controller and publish to the topic and message it defines. The reference
   names and the switching order are in
   [Command paths](docs/ko/15_user_controllers.md#1-명령-경로).
 
 On either path, one command controller is active per robot hand.
 
 Because the user controller runs inside the controller_manager, it can read actuator positions, joint
-angles and tactile values through state interfaces in the same cycle, without a topic. Observation and
-target computation close within one 500 Hz cycle, so the control loop has no topic round trip. The
-`aidin_hand2_examples` package provides user controller skeletons that read state interfaces and write
-reference interfaces, with a single line that scales the input by zero where the algorithm goes. The state interfaces they can read and the steps to run one are in
-[Writing a user controller](docs/ko/15_user_controllers.md).
+angles and tactile values through state interfaces in the same cycle, without a topic. The
+`aidin_hand2_examples` package provides user controller skeletons. The state interfaces they can read
+and the steps to run one are in [Writing a user controller](docs/ko/15_user_controllers.md).
 
 A user node reads state through the `/joint_states`, `~/hand_state`, `~/hand_diagnostics` and
 `~/controller_config` topics.
@@ -78,19 +73,18 @@ first. The full definitions are in the [ros2_control documentation](https://cont
 | Term | Meaning |
 |---|---|
 | controller_manager | The node that loads, unloads and runs controllers every cycle. The launch files start it |
-| hardware component | The plugin that talks to the hardware, reads state and writes targets. The kinds are System, Actuator and Sensor; the wrapper provides one System per robot hand, which calls the SDK and is named `{side}_hand_control` |
+| hardware component | The plugin that talks to the hardware, reads state and writes targets. There is one per robot hand, named `{side}_hand_control` |
 | hardware node | The node the hardware component starts. It offers the `~/run`, `~/stop`, `~/home`, `~/reconnect`, `~/set_tactile_bias`, `~/reset_tactile_bias` and `~/get_tactile_bias` services and the effort, filter and stiffness parameters |
 | controller | Runs every cycle on top of the hardware component to produce targets or publish observations |
 | broadcaster | A controller that produces no target and only publishes observations |
-| `unconfigured` · `inactive` · `active` | The ROS 2 managed node states, held separately by controllers and by hardware components. An `active` controller runs every cycle. A hardware component starts controlling the robot hand when it becomes `active`, and stays `active` after `~/stop` or a fault, so the `lifecycle` field tells whether the robot hand is actually under control. `inactive` means loaded but not running, and `unconfigured` comes before it |
+| `unconfigured` · `inactive` · `active` | The ROS 2 managed node states, held separately by controllers and by hardware components. An `active` controller runs every cycle. A hardware component starts controlling the robot hand when it becomes `active`, and stays `active` after `~/stop` or a fault, so the `lifecycle` field tells whether the robot hand is actually under control. `inactive` means configured but not running, and `unconfigured` means not yet configured |
 | command interface | Where a controller writes a target. Only one controller can claim it at a time |
 | state interface | Where observations are read. Several readers can share one |
-| reference interface | The input a command controller opens to a user controller. When a target arrives, the command controller uses it instead of its `~/cmd` topic |
+| reference interface | The input a command controller opens to a user controller. The command controller reads the targets a user controller writes to the reference interfaces instead of its `~/cmd` topic |
 | chained mode | The state in which a command controller takes its target from its reference interfaces |
-| spawner | The executable that loads a controller into the controller_manager. The launch files run one per controller |
+| spawner | The executable that loads a controller into the controller_manager |
 
-`active` applies to both controllers and hardware components, and both differ from the state the SDK
-reports in the `lifecycle` field. The states that the `lifecycle` field reports are in
+The states that the `lifecycle` field reports are in
 [Lifecycle](docs/ko/08_hand_operation.md#1-lifecycle).
 
 ## Getting started

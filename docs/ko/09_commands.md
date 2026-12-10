@@ -48,14 +48,13 @@ package를 다룹니다. 예제는 왼손과 기본 node 이름을 사용하며 
 
 ## 1. Controller
 
-command controller는 목표값을 받아 SDK에 전달합니다. 로봇 핸드마다 command controller는 하나만 활성화할 수
-있습니다. `aidin_hand2.launch.py`는 command controller 4개를 모두 load하고 `{side}_joint_position_controller`만
-활성화합니다.
+로봇 핸드마다 command controller는 하나만 활성화할 수 있습니다. `aidin_hand2.launch.py`는 command controller
+4개를 모두 load하고 `{side}_joint_position_controller`만 활성화합니다.
 
 | Controller | 입력 | 용도 |
 |---|---|---|
 | [`{side}_joint_position_controller`](#4-joint-position) | active joint 16개의 목표 각도 [rad] | joint 각도로 자세를 지정합니다 |
-| [`{side}_joint_impedance_controller`](#5-joint-impedance) | active joint 16개의 목표 각도 [rad] | joint 각도 목표를 부드럽게 따릅니다. finger가 외력에 밀리게 두거나 쥐는 힘을 조절할 때 씁니다 |
+| [`{side}_joint_impedance_controller`](#5-joint-impedance) | active joint 16개의 목표 각도 [rad] | joint 각도 목표를 부드럽게 따릅니다. finger가 외력에 밀리게 두거나 쥐는 힘을 조절할 때 사용합니다 |
 | [`{side}_actuator_position_controller`](#6-actuator-position) | actuator 16개의 목표 위치 [encoder count] | actuator 위치를 직접 지정합니다 |
 | [`{side}_actuator_effort_controller`](#7-actuator-effort) | actuator 16개의 목표 effort [정격 전류(400 mA)의 0.1%] | actuator effort를 직접 지정합니다. 부호는 방향입니다 |
 
@@ -81,7 +80,7 @@ ros2 control switch_controllers --strict \
 `--strict`를 붙이면 둘 중 하나라도 실패할 때 아무것도 바뀌지 않습니다. `ros2 control list_controllers`에서
 `left_joint_impedance_controller`가 `active` 상태이면 전환된 것입니다. controller별 명령어는 4~7장의 첫 절에 있습니다.
 
-- 전환한 controller는 첫 명령을 받을 때까지 그 순간의 자세를 유지합니다. actuator effort controller는 예외입니다
+- 전환한 controller는 첫 명령을 받을 때까지 전환한 순간의 자세를 유지합니다. actuator effort controller는 예외입니다
   ([9.7.1 전환](#71-전환)).
 - command controller를 모두 비활성화하면 actuator는 enable 상태로 effort `0`을 입력받습니다. 제어를 종료하려면
   `~/stop` service를 호출합니다([8.2.2 Stop](08_hand_operation.md#22-stop)).
@@ -100,11 +99,11 @@ controller마다 읽는 필드와 이름이 다릅니다.
 | `/{side}_actuator_effort_controller/cmd` | `effort` | `{side}_thumb_actuator0` … `{side}_baby_actuator3` | 정격 전류(400 mA)의 0.1%. 부호가 방향이고 `1000`이 400 mA |
 
 이름 16개와 배열 순서는 [1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)에 있습니다.
-command controller는 `~/cmd` topic을 `rclcpp::SystemDefaultsQoS()`로 구독합니다.
+command controller는 `~/cmd` topic을 RMW 기본 QoS로 구독합니다.
 
-`name` 필드를 controller가 받는 이름과 대조하며 순서는 자유입니다. 반대쪽 손의 이름이나 passive `joint4`처럼
-controller가 받지 않는 이름은 무시합니다. `name`을 비우면 값 16개를 위 순서로 받습니다. `name`과 값의 길이가
-다르거나 이름이 중복된 message는 warning과 함께 버려집니다.
+command controller는 `name` 필드를 위 표의 이름과 대조하며, `name` 필드의 순서는 자유입니다.
+반대쪽 손의 이름이나 passive `joint4`처럼 controller가 받지 않는 이름은 무시합니다. `name`을 비우면 값 16개를 배열 순서로 받습니다. `name`과 값의 길이가
+다르거나 이름이 중복된 message는 command controller가 warning을 남기고 버립니다.
 
 명령을 바꿀 joint나 actuator의 이름과 값만 담아 보낼 수 있습니다. message에 없거나 값이 NaN인 joint·actuator는 현재 명령 값을
 유지합니다. 다만 유지할 값이 없으면 message 전체가 적용되지 않으므로, 다음 경우에는 첫 message에 16개 이름을 모두 담습니다.
@@ -125,18 +124,17 @@ mock hardware component로 실행하면 첫 message에 16개 이름을 모두 �
 | `homing_state` 필드 | `Succeeded` | `hand_diagnostics` topic |
 
 다음 명령어로 세 상태를 확인합니다. 첫 명령어의 출력에서 command controller의 상태를, 둘째 명령어의 출력에서
-`lifecycle`·`homing_state` 값을 봅니다.
+`lifecycle`·`homing_state` 값을 확인합니다.
 
 ```bash
 ros2 control list_controllers
 ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
 ```
 
-조건이 맞지 않을 때 보낸 명령은 버려집니다. 조건을 확인한 뒤 보내십시오.
+wrapper는 3가지 조건이 맞지 않을 때 받은 명령을 버립니다. 조건을 확인한 뒤 보내십시오.
 
 mock hardware component로 실행하면 homing 없이 같은 topic으로 보낼 수 있습니다([12. Mock 하드웨어](12_run_without_the_robot_hand.md)).
 
-명령을 한 번 적용하면 다음 명령을 받을 때까지 SDK가 마지막 명령을 유지합니다.
 같은 명령을 유지하려고 계속 publish할 필요는 없습니다.
 
 > [!IMPORTANT]
@@ -151,7 +149,7 @@ active joint 16개의 목표 각도로 자세를 지정합니다. joint 목표�
 
 ### 4.1 전환
 
-`aidin_hand2.launch.py`로 실행하면 이미 `active` 상태이므로 이 절차가 필요 없습니다. 다른 controller에서 돌아올 때 전환합니다. 다음은
+`aidin_hand2.launch.py`로 실행하면 joint position controller가 이미 `active` 상태이므로 전환할 필요가 없습니다. 다른 controller에서 돌아올 때 전환합니다. 다음은
 joint impedance controller에서 돌아오는 예입니다.
 
 ```bash
@@ -209,7 +207,7 @@ ros2 param set /left_hand_control joint_position_controller.deadband 0.001
 
 ## 5. Joint impedance
 
-joint 각도 목표를 부드럽게 따릅니다. finger가 외력에 밀리게 두거나 쥐는 힘을 조절할 때 씁니다. joint 목표는
+joint 각도 목표를 부드럽게 따릅니다. finger가 외력에 밀리게 두거나 쥐는 힘을 조절할 때 사용합니다. joint 목표는
 finger별 동작 범위 안으로 투영되고, actuator effort는 `max_effort` 값을 넘지 않습니다([9.1 Controller](#1-controller)).
 
 ### 5.1 전환
@@ -275,7 +273,7 @@ ros2 param set /left_hand_control joint_impedance_controller.stiffness \
 ## 6. Actuator position
 
 actuator 위치를 encoder count로 직접 지정합니다. `0`이 hard stop 위치이고 homing을 마친 직후 값은 `1000`
-근처입니다. 목표가 `int32` 범위를 벗어나면 명령이 거부되고 `hand_diagnostics` topic의 `nan_command_count`
+근처입니다. 목표가 `int32` 범위를 벗어나면 SDK가 명령을 거부하고 `hand_diagnostics` topic의 `nan_command_count`
 필드가 증가합니다.
 
 > [!IMPORTANT]
@@ -303,7 +301,7 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field actuator_
 ```
 
 목표는 읽은 현재 값을 조금씩 바꿔 보내며, 바꿀 actuator만 보내도 됩니다. 다음은 index finger의 actuator2를
-현재 값보다 `8192` count 큰 위치로 보내는 예입니다. 현재 값이 `1000`이면 `9192.0`을 보냅니다.
+현재 값보다 `8192` count 큰 위치로 보내는 예입니다.
 
 ```bash
 ros2 topic pub --once \
@@ -336,7 +334,7 @@ ros2 control switch_controllers --strict \
 
 ### 7.2 명령 보내기
 
-전환한 뒤 첫 message에는 16개 이름을 모두 담습니다. 다음은 `300`(120 mA)을 보내는 예입니다.
+전환한 뒤 첫 message에는 16개 이름을 모두 담습니다. 다음은 `300`을 보내는 예입니다.
 
 ```bash
 ros2 topic pub --once \
@@ -354,7 +352,7 @@ ros2 topic pub --once \
              300.0, 300.0, 300.0]}"
 ```
 
-제한을 거쳐 전송된 effort는 `hand_state` topic의 `command_state.controller_output` 필드에, 측정 전류는
+SDK가 `max_effort` 값으로 제한해 전송한 effort는 `hand_state` topic의 `command_state.controller_output` 필드에, 측정 전류는
 `actuator_current` 필드[mA]에 있습니다.
 
 ```bash
@@ -362,7 +360,7 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field actuator_
 ```
 
 > [!IMPORTANT]
-> publisher를 끝내도 마지막 effort는 계속 걸려 있습니다. 멈추려면 position 계열 controller로 전환해 그 순간의
+> publisher를 끝내도 마지막 effort는 계속 걸려 있습니다. 멈추려면 position 계열 controller로 전환해 전환한 순간의
 > 자세를 유지하거나([9.4.1 전환](#41-전환)), `~/stop` service로 토크를 끕니다([8.2.2 Stop](08_hand_operation.md#22-stop)).
 
 ## 8. 슬라이더 명령
@@ -370,13 +368,13 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field actuator_
 ROS 2 도구인 `joint_state_publisher_gui`는 joint마다 끌어서 값을 바꾸는 슬라이더가 있는 창을 띄우고, 슬라이더 값을
 `sensor_msgs/JointState` message로 발행합니다. 이 message를 joint position controller나 joint impedance controller의
 `~/cmd` topic으로 보내면 슬라이더를 움직여 자세를 바꿀 수 있습니다. 자세를 찾아보거나 각 joint의 움직이는 방향을
-확인할 때 씁니다. 보낼 controller가 `active` 상태여야 합니다([9.4.1 전환](#41-전환),
+확인할 때 사용합니다. 보낼 controller가 `active` 상태여야 합니다([9.4.1 전환](#41-전환),
 [9.5.1 전환](#51-전환)).
 
 > [!WARNING]
 > 슬라이더 창은 열리자마자 모든 joint `0`의 자세를 보내므로 로봇 핸드가 곧바로 그 자세로 이동합니다.
-> homing 직후와 거의 같은 자세입니다. 다른 자세로 물체를 쥐고 있다면 놓은 뒤 실행하십시오.
-> 로봇 핸드는 토크가 걸린 상태입니다. 슬라이더를 크게 움직이면 손가락이 그만큼 빠르게
+> 모든 joint `0`의 자세는 homing 직후의 자세와 거의 같습니다. 다른 자세로 물체를 쥐고 있다면 놓은 뒤 실행하십시오.
+> 로봇 핸드는 토크가 걸린 상태입니다. 슬라이더를 크게 움직이면 finger가 그만큼 빠르게
 > 움직입니다. 물체나 사람과 접촉할 수 있는 자리에서는 사용하지 마십시오.
 
 다음은 왼손의 joint position controller로 보내는 예입니다. joint impedance controller로 보내려면 topic을

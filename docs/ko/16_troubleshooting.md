@@ -35,6 +35,7 @@ ROS 2와 워크스페이스 환경을 적용한 뒤 실행합니다([5.4 설치 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.3.6 Controller configure 실패](#236-controller-configure-실패)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.3.7 Mock hardware component에서 controller activate 실패](#237-mock-hardware-component에서-controller-activate-실패)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.3.8 Subscriber가 아무것도 받지 못함](#238-subscriber가-아무것도-받지-못함)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.3.9 User controller activate 실패](#239-user-controller-activate-실패)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.4 Service와 parameter](#24-service와-parameter)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.4.1 Service가 없음](#241-service가-없음)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.4.2 설정이 거부됨](#242-설정이-거부됨)<br>
@@ -64,7 +65,7 @@ ROS 2와 워크스페이스 환경을 적용한 뒤 실행합니다([5.4 설치 
 
 > [!WARNING]
 > AIDIN Hand Gen2가 의도하지 않게 움직이면 log 수집보다 전원 차단을 먼저 하십시오. `Ctrl-C`로 종료할 때
-> SDK가 요청하는 quick stop은 실패해도 log에만 남고, 네트워크가 끊겨도 로봇 핸드는 마지막 명령을 유지합니다.
+> SDK가 요청하는 stop은 실패해도 log에만 남고, 네트워크가 끊겨도 로봇 핸드는 마지막 명령을 유지합니다.
 
 ```bash
 printenv ROS_DISTRO
@@ -77,14 +78,14 @@ ip -details -statistics link show can0
 ```
 
 log는 `ros2 launch`를 실행한 터미널과 `/rosout` topic에 나옵니다. logger 이름은 hardware component의 이름
-(`left_hand_control`·`right_hand_control`)입니다. SDK가 남기는 줄도 앞의 `[left]`·`[right]`에 따라
+(`left_hand_control`·`right_hand_control`)입니다. SDK가 남기는 줄도 줄 맨 앞의 `[left]`·`[right]`에 따라
 `left_hand_control`·`right_hand_control` logger로 나옵니다.
 
 ```bash
 ros2 topic echo /rosout
 ```
 
-더 자세한 log가 필요하면 `log_level` launch 인자를 `debug`로 주고 실행합니다. 한 로봇 핸드만 바꾸려면 값 앞에
+더 자세한 log가 필요하면 `log_level` launch 인자를 `debug`로 주고 실행합니다. 한 로봇 핸드의 log level만 바꾸려면 값 앞에
 logger 이름을 붙입니다. `hand_bringup.yaml` 파일의 `log_level` 키로도 지정할 수 있습니다. 인자의 형식은
 [7.2.1 인자 목록](07_launch_and_configuration.md#21-인자-목록)에 있습니다.
 
@@ -202,7 +203,7 @@ ldd ~/your_ws/install/aidin_hand2_hardware/lib/libaidin_hand2_hardware.so | grep
 Package 'aidin_hand2_bringup' not found
 ```
 
-워크스페이스 환경을 적용하지 않은 shell입니다. 새 터미널에서 두 setup 파일을 적용합니다.
+워크스페이스 환경을 적용하지 않은 shell에서 실행한 경우입니다. 새 터미널에서 두 setup 파일을 적용합니다.
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -210,7 +211,7 @@ source ~/your_ws/install/setup.bash
 ros2 pkg prefix aidin_hand2_bringup
 ```
 
-다른 워크스페이스가 같은 package 이름을 가리는 경우도 있습니다. `AMENT_PREFIX_PATH`의 순서를 확인합니다.
+다른 워크스페이스에 있는 같은 이름의 package가 `aidin_hand2_bringup` package를 가리는 경우도 있습니다. `AMENT_PREFIX_PATH`의 순서를 확인합니다.
 
 ```bash
 printf '%s\n' "$AMENT_PREFIX_PATH" | tr ':' '\n'
@@ -238,9 +239,8 @@ FATAL로 남습니다. hardware component를 하나라도 만들지 못하면 `r
 [Deprecated] Passing the robot description parameter directly to the control_manager node is deprecated. Use '~/robot_description' topic from 'robot_state_publisher' instead.
 ```
 
-`aidin_hand2.launch.py`가 `robot_description`을 `ros2_control_node`의 parameter로 직접 전달하기 때문에 Humble이 내는
-warning입니다. hardware component와 controller가 이어서 configure·activate되면 실패 원인이 아니므로
-무시합니다.
+deprecation 경고 뒤에 hardware component와 controller가 configure·activate되면 deprecation 경고는 실패 원인이
+아니므로 무시합니다.
 
 #### 2.2.5 실시간 설정이 적용되지 않음
 
@@ -272,13 +272,13 @@ ulimit -l       # unlimited
 #### 2.2.6 실행 직후 로봇 핸드가 움직임
 
 `auto_home` launch 인자의 기본값이 `true`이기 때문입니다. hardware component가 activate된 직후 homing이
-시작되어 finger가 hard stop까지 움직입니다. 다음 실행부터 인자로 끕니다.
+시작되어 finger가 hard stop까지 움직입니다. 다음 실행부터 `auto_home` 인자를 `false`로 줍니다.
 
 ```bash
 ros2 launch aidin_hand2_bringup aidin_hand2.launch.py auto_home:=false
 ```
 
-끈 뒤에는 명령을 보내기 전에 `~/home` service로 homing해야 합니다. homing의 동작과 주의는
+`auto_home` 인자가 `false`이면 명령을 보내기 전에 `~/home` service로 homing해야 합니다. homing의 동작과 주의는
 [8.2.3 Home](08_hand_operation.md#23-home)에 있습니다.
 
 #### 2.2.7 GUI가 rosbridge에 접속하지 못함
@@ -304,7 +304,7 @@ Unable to start server: [Errno 98] Address already in use Retrying in 5.0s.
 ```
 
 `ss -ltnp` 출력의 `users:` 항목에서 rosbridge의 포트를 쓰는 프로그램을 확인합니다. 다른 사용자가 실행한
-프로그램은 `sudo ss -ltnp`로 확인합니다. 다른 프로그램을 끄거나, rosbridge를 다른 포트로 실행하고 GUI에 적는
+프로그램은 `sudo ss -ltnp`로 확인합니다. rosbridge의 포트를 쓰는 프로그램을 종료하거나, rosbridge를 다른 포트로 실행하고 GUI에 적는
 주소에도 새 포트를 붙입니다(예: `192.168.0.10:26352`).
 
 ```bash
@@ -315,7 +315,7 @@ GUI가 다른 PC에서 실행되면 주소에 `localhost`가 아니라 robot hos
 rosbridge를 `address:=127.0.0.1`로 실행했다면 다른 PC의 GUI는 접속할 수 없습니다. 포트를 신뢰할 수 없는
 네트워크에 열지 마십시오.
 
-rosbridge log에 `No match found`가 있으면 GUI가 쓰는 이름 밖의 요청이 온 것입니다. launch 파일에서 controller나
+rosbridge log에 `No match found`가 있으면 rosbridge가 허용하는 topic·service 밖의 요청이 온 것입니다. launch 파일에서 controller나
 hardware component의 이름을 바꿨다면 [7.4 GUI bridge](07_launch_and_configuration.md#4-gui-bridge)에 있는
 이름으로 remap합니다. 인자와 rosbridge가 허용하는 이름도 같은 절에 있습니다.
 
@@ -341,6 +341,15 @@ ros2 control switch_controllers --strict \
 새 controller가 `unconfigured`나 `finalized`이면 spawner log를 확인합니다. 전환 규칙은
 [9.2 Controller 전환](09_commands.md#2-controller-전환)에 있습니다.
 
+```text
+Could not deactivate controller with name 'left_joint_position_controller' because preceding controller with name 'left_joint_position_upper' is active and will not be deactivated.
+```
+
+user controller가 active인 동안 command controller를 비활성화하거나 전환한 경우입니다. `switch_controllers`가
+`Error switching controllers, check controller_manager logs`를 출력하고, controller_manager가 아무 controller도
+전환하지 않습니다. `Could not deactivate controller` warning은 `ros2 launch`를 실행한 터미널에 남습니다.
+[15.6.1 해제](15_user_controllers.md#61-해제)대로 user controller를 먼저 비활성화한 뒤 전환합니다.
+
 #### 2.3.2 명령을 발행해도 움직이지 않음
 
 publish는 성공하는데 로봇 핸드가 움직이지 않는 경우입니다. 다음을 순서대로 확인합니다.
@@ -363,10 +372,10 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field command_s
 
 `lifecycle` 값이 `Running`이고 `homing_state` 값이 `Succeeded`인데도 움직이지 않으면 `~/stop`이나
 `~/reconnect` service 뒤에 `~/run` 없이 `~/home` service만 호출한 경우입니다. `~/home` service는 `lifecycle`
-필드를 `Running`으로 만들지만 wrapper는 `~/run` service가 성공하기 전까지 명령을 보내지 않습니다. `~/run`
+필드를 `Running` 상태로 만들지만 wrapper는 `~/run` service가 성공하기 전까지 명령을 보내지 않습니다. `~/run`
 service를 호출합니다.
 
-wrapper는 조건이 맞지 않을 때 받은 명령을 오류 없이 건너뜁니다. 명령이 적용되는 조건은
+wrapper는 명령이 적용되는 조건이 맞지 않을 때 받은 명령을 오류 없이 건너뜁니다. 조건은
 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 
 #### 2.3.3 명령 일부가 무시됨
@@ -376,17 +385,17 @@ command skipped: some axes have never been commanded
 ```
 
 message에 없는 이름이나 NaN인 값의 축을 채울 직전 명령이 없는 경우입니다. 16개 이름을 모두 유한한
-값으로 담은 message를 한 번 보내면, 이후에는 빠진 축이 직전 값으로 채워집니다. 일부 이름만 보내도 되는
+값으로 담은 message를 한 번 보내면, 이후에는 빠진 축이 직전 명령의 값으로 채워집니다. 일부 이름만 보내도 되는
 때는 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 
-Inf는 controller가 NaN으로 바꾸며 다음 warning을 남깁니다. 앞의 `JointPosition`은 controller에 따라
+Inf 값도 NaN 값과 같이 직전 명령의 값으로 채워지며 다음 warning이 남습니다. 문구의 `JointPosition`은 controller에 따라
 `JointImpedance`·`ActuatorPosition`·`ActuatorEffort`로 바뀝니다.
 
 ```text
 JointPosition reference ignored: it has an Inf value
 ```
 
-값이 유한한데도 `hand_diagnostics` topic의 `nan_command_count` 필드 값이 늘면 SDK가 거부한 것입니다.
+값이 유한한데도 `hand_diagnostics` topic의 `nan_command_count` 필드 값이 늘면 SDK가 명령을 거부한 것입니다.
 actuator position 명령이 `int32` 범위를 벗어난 경우가 해당하며, 명령 값을 `int32` 범위 안에서 보냅니다. 거부가
 시작되면 SDK가 log에 다음 warning을 한 번 남깁니다.
 
@@ -401,7 +410,7 @@ JointPosition command dropped: name and position differ in length, or a name rep
 ```
 
 controller가 message 전체를 버린 경우입니다. `name`과 `position`의 길이가 다르거나, 같은 이름이 두 번
-있거나, `name`을 비우고 `position`에 16개가 아닌 값을 넣었을 때 나옵니다. 앞의 `JointPosition`은
+있거나, `name`을 비우고 `position`에 16개가 아닌 값을 넣었을 때 나옵니다. 문구의 `JointPosition`은
 controller에 따라 `JointImpedance`·`ActuatorPosition`·`ActuatorEffort`로 바뀌고, actuator effort
 controller는 `position` 대신 `effort`를 읽습니다. user controller skeleton의 문구에는
 `JointPosition upper command dropped`처럼 `upper`가 붙습니다. message 형식은
@@ -416,8 +425,8 @@ ros2 param get /left_hand_control joint_position_controller.filter_enabled
 ros2 param get /left_hand_control joint_position_controller.cutoff_freq
 ```
 
-`filter_enabled` 값이 `false`이면 filter 없이 명령이 반영됩니다. filter를 켜도 명령 값이 크게 바뀌면 joint가
-빠르게 움직이므로, 속도 제한이 필요하면 명령을 보내는 쪽이 시간에 따라 변하는 명령을 만들어야 합니다. filter
+`filter_enabled` 값이 `false`이면 filter 없이 명령이 적용됩니다. filter를 켜도 명령 값이 크게 바뀌면 joint가
+빠르게 움직이므로, 속도 제한이 필요하면 명령을 보내는 사용자 node가 시간에 따라 변하는 명령을 만들어야 합니다. filter
 설정의 의미와 바꾸는 방법은 [9.4 Joint position](09_commands.md#4-joint-position)에, joint impedance의 같은
 설정은 [9.5 Joint impedance](09_commands.md#5-joint-impedance)에 있습니다.
 
@@ -466,8 +475,19 @@ ros2 topic info /left_hand_state_broadcaster/hand_state --verbose
 `BEST_EFFORT` publisher와 `RELIABLE` subscriber, `VOLATILE` publisher와 `TRANSIENT_LOCAL` subscriber는
 연결되지 않습니다. command controller의 `~/cmd` 구독과 `hand_state`·`hand_diagnostics` 발행은 RMW 기본값을
 쓰므로 실제 값은 `ros2 topic info --verbose` 출력으로 확인하고, 사용자 node의 QoS를 출력의 `Reliability`·`Durability`
-값에 맞춥니다.
-`ros2 topic echo`는 publisher에 맞춰 QoS를 고르므로 message를 받습니다.
+값과 같게 설정합니다.
+`ros2 topic echo`는 publisher의 QoS와 호환되는 QoS를 고르므로 message를 받습니다.
+
+#### 2.3.9 User controller activate 실패
+
+```text
+The following controller with name 'left_joint_impedance_controller' is not active and will not be activated.
+```
+
+user controller를 activate할 때 연결할 command controller가 `inactive`인 경우입니다. controller_manager가 위
+warning을 남기고 요청을 거부합니다. command controller를 먼저 activate하거나, 같은 `switch_controllers` 요청에서
+command controller와 함께 activate합니다. 순서는
+[15.5.4 작성한 controller load](15_user_controllers.md#54-작성한-controller-load)에 있습니다.
 
 ### 2.4 Service와 parameter
 
@@ -514,9 +534,9 @@ Setting parameter failed: max_effort must have 1 or 16 values
 | `<name> must be finite and in [0, 2000]` | `max_effort` parameter를 0~2000 사이 값으로 줍니다 |
 | `<name> must be finite and in [0, 1]` | `joint_impedance_controller.stiffness` parameter를 0~1 사이 값으로 줍니다 |
 | `<name> must be finite and >= 0` | `cutoff_freq`·`deadband` parameter를 0 이상으로 줍니다 |
-| `Wrong parameter type, parameter {<name>} is of type {<type>}, setting it to {<type>} is not allowed.` | 앞의 `<type>`에 맞는 값을 줍니다. 실수에는 소수점을 붙입니다(`10.0`, `[1000.0]`) |
+| `Wrong parameter type, parameter {<name>} is of type {<type>}, setting it to {<type>} is not allowed.` | `is of type {<type>}`의 타입에 맞는 값을 줍니다. 실수에는 소수점을 붙입니다(`10.0`, `[1000.0]`) |
 
-`controllers.yaml` 파일의 초깃값이 같은 이유로 잘못되면 hardware component의 configure가 연결 전에 실패하고
+`controllers.yaml` 파일의 초깃값이 위 표의 문구와 같은 이유로 잘못되면 hardware component의 configure가 연결 전에 실패하고
 `ros2 launch` 터미널에 다음 문구가 ERROR로 남습니다. `<reason>`은 위 표의 문구입니다.
 
 ```text
@@ -527,7 +547,7 @@ cannot configure hand: <reason>
 
 ## 3. SDK 오류
 
-SDK 오류 문구는 다음 두 형태입니다. 앞의 `[left]`·`[right]`는 어느 로봇 핸드인지를 나타내고, `E` 뒤의 번호가
+SDK 오류 문구는 다음 두 형태입니다. 문구 맨 앞의 `[left]`·`[right]`는 어느 로봇 핸드인지를 나타내고, `E` 뒤의 번호가
 오류 번호입니다.
 
 ```text
@@ -547,7 +567,7 @@ topic에 남는 줄이고, 괄호 안은 log level입니다. 표에 없는 번�
 
 | 오류 | 문구 | 나타나는 곳 | 조치 |
 |---|---|---|---|
-| `E204` | `cannot <action>: not running` | `~/stop` 응답, log(ERROR) | `~/stop` 응답이면 제어를 시작하지 않은 `Connected` 상태입니다. log이면 `~/stop` service를 처리하는 동안 도착한 명령이 적용되지 않은 것입니다. 둘 다 조치하지 않습니다 |
+| `E204` | `cannot <action>: not running` | `~/stop` 응답, log(ERROR) | `~/stop` 응답이면 제어를 시작하지 않은 `Connected` 상태입니다. log이면 `~/stop` service 호출이 끝나기 전에 도착한 명령이 적용되지 않은 것입니다. 둘 다 조치하지 않습니다 |
 | `E206` | `cannot reconnect hand: not faulted` | `~/reconnect` 응답 | `Faulted` 상태가 아닙니다([16.3.2.4 reconnect 실패](#324-reconnect-실패)) |
 | `E301` | `cannot connect hand: CAN interface '<name>' not found` | `ros2 launch` 터미널, `~/reconnect` 응답 | interface 이름과 USB to CAN FD adapter 연결을 확인합니다([16.3.2.2 CAN 연결 확인](#322-can-연결-확인)) |
 | `E302` | `cannot connect hand: permission denied opening CAN socket on '<name>'` | `ros2 launch` 터미널, `~/reconnect` 응답 | container나 AppArmor·SELinux 같은 실행 환경이 CAN socket을 허용하는지 확인합니다 |
@@ -556,7 +576,7 @@ topic에 남는 줄이고, 괄호 안은 log level입니다. 표에 없는 번�
 | `E305` | `cannot connect hand: CAN interface '<name>' is down` | `ros2 launch` 터미널, `~/reconnect` 응답 | [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)의 명령어를 실행합니다 |
 | `E306` | `cannot connect hand: CAN interface '<name>' could not be opened (<reason>)` | `ros2 launch` 터미널, `~/reconnect` 응답 | [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)의 명령어를 다시 실행합니다. 반복되면 문의하십시오 |
 | `E307` | `cannot connect hand: another master is commanding this hand on <name>` | `ros2 launch` 터미널, `~/reconnect` 응답 | 같은 로봇 핸드에 명령을 보내는 다른 프로그램(같은 컴퓨터나 같은 CAN bus의 다른 컴퓨터)을 끝냅니다 |
-| `E401` | `cannot connect hand: no data received from <name> within 300 ms` | `ros2 launch` 터미널, `~/reconnect` 응답 | 전원과 CAN 연결, interface 대응을 확인합니다([16.3.2.2 CAN 연결 확인](#322-can-연결-확인)) |
+| `E401` | `cannot connect hand: no data received from <name> within 300 ms` | `ros2 launch` 터미널, `~/reconnect` 응답 | 전원과 CAN 연결, interface와 왼손·오른손의 대응을 확인합니다([16.3.2.2 CAN 연결 확인](#322-can-연결-확인)) |
 | `E402` | `cannot <action>: CAN communication failed` | `ros2 launch` 터미널, `~/run`·`~/home`·`~/set_tactile_bias` 응답 | CAN 연결을 확인하고 같은 service를 다시 호출합니다. `lifecycle` 필드가 `Faulted`이면 [16.3.4.1 로봇 핸드가 Faulted 상태임](#341-로봇-핸드가-faulted-상태임) |
 | `E403` | `cannot stop hand: quick stop not confirmed (CAN communication failed)` | `~/stop` 응답, `Ctrl-C` 종료 때 log(FATAL) | [16.3.3.3 stop 실패](#333-stop-실패) |
 | `E404` | `communication lost (no RX)` | log(FATAL), `fault_code` 필드 `404` | [16.3.4.1 로봇 핸드가 Faulted 상태임](#341-로봇-핸드가-faulted-상태임) |
@@ -617,15 +637,14 @@ candump -n 5 can0
 | 증상 | 원인 | 조치 |
 |---|---|---|
 | `can0`가 없거나, `DOWN` 상태이고 `<FD>`가 없음 | USB to CAN FD adapter를 뺐다가 다시 꽂아 bitrate와 CAN FD 설정이 사라짐 | [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)의 명령어를 다시 실행하고, [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)으로 interface 이름과 왼손·오른손 대응을 다시 확인합니다 |
-| `state`가 `BUS-OFF` | bus 오류가 쌓여 CAN controller가 송수신을 멈춤 | CAN cable 연결과 termination을 점검한 뒤 [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)의 명령어를 다시 실행합니다. 명령어가 interface를 `down` 상태로 내렸다가 다시 설정해 `BUS-OFF`에서 복구합니다 |
+| `state`가 `BUS-OFF` | bus 오류가 쌓여 CAN controller가 송수신을 멈춤 | CAN cable 연결과 termination을 점검한 뒤 [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)의 명령어를 다시 실행합니다 |
 | `state`가 `ERROR-PASSIVE`이거나 `berr-counter`가 계속 오름 | CAN cable 연결·termination·bitrate 문제 | CAN cable 연결, termination, bitrate를 점검합니다 |
 | 프레임이 들어오지 않음 | 로봇 핸드 전원이 꺼졌거나 CAN cable이 빠짐 | 전원과 CAN cable 연결을 점검합니다 |
-| 다른 쪽의 ID가 들어옴(`can0`의 왼손 설정에 `0x1xx`) | interface와 로봇 핸드의 대응이 바뀜 | [16.3.2.3 Interface에 왼손과 오른손이 바뀌어 연결됨](#323-interface에-왼손과-오른손이-바뀌어-연결됨)대로 대응을 맞춥니다 |
+| 다른 쪽의 ID가 들어옴(`can0`의 왼손 설정에 `0x1xx`) | interface와 로봇 핸드의 대응이 바뀜 | [16.3.2.3 Interface에 왼손과 오른손이 바뀌어 연결됨](#323-interface에-왼손과-오른손이-바뀌어-연결됨)대로 확인한 대응을 launch 인자로 줍니다 |
 
-SDK는 `hand_side` 매크로 인자로 정한 쪽의 프레임만 받습니다. `left_hand_interface` launch 인자로 준 interface에는
-왼손이, `right_hand_interface` launch 인자로 준 interface에는 오른손이 연결되어 있어야 합니다.
+`left_hand_interface` launch 인자로 준 interface에는 왼손이, `right_hand_interface` launch 인자로 준 interface에는 오른손이 연결되어 있어야 합니다.
 
-해결한 뒤 configure에서 실패했으면 `ros2 launch`를 다시 실행하고, `lifecycle` 필드가 `Faulted`이면 `~/reconnect` service를
+원인을 해결한 뒤, configure에서 실패했으면 `ros2 launch`를 다시 실행하고, `lifecycle` 필드가 `Faulted`이면 `~/reconnect` service를
 호출합니다. `~/reconnect` service는 실행할 때 준 interface 이름으로 다시 연결합니다. adapter를 다시 꽂아 interface
 이름이나 왼손·오른손 대응이 바뀌었으면 `ros2 launch`를 종료하고 바뀐 이름을 `{side}_hand_interface` launch 인자로 주어
 다시 실행합니다.
@@ -701,7 +720,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once --field li
 ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once --field actuator_fault_name
 ```
 
-`E501`이면 SDK가 quick stop을 요청하고, quick stop이 확인되면 `lifecycle` 값이 `Stopped`가 됩니다. 원인을
+`E501`이면 SDK가 stop을 요청하고, stop이 확인되면 `lifecycle` 값이 `Stopped`가 됩니다. 원인을
 제거한 뒤 실행 직후에 실패했으면 `ros2 launch`를 다시 실행하고, `~/run` service에서 실패했으면 `~/run` service를 다시
 호출합니다. 원인을 찾지 못하면 문의하십시오.
 
@@ -752,26 +771,26 @@ homing이 실패하면 log에 다음 줄이 WARN으로 남습니다. `<list>`는
 [left] [E403] cannot stop hand: quick stop not confirmed (CAN communication failed)
 ```
 
-`~/stop` service가 500 ms 안에 actuator quick stop을 확인하지 못하면 `success` 필드가 `False`이고
+`~/stop` service가 500 ms 안에 actuator의 stop을 확인하지 못하면 `success` 필드가 `False`이고
 `message` 필드에 E503 또는 E403 문구가 담기며, `lifecycle` 값은 `Running`으로 남습니다. actuator가 마지막
 명령을 유지하고 있을 수 있습니다. 정지 동작은 [8.2.2 Stop](08_hand_operation.md#22-stop)에
 있습니다.
 
 > [!WARNING]
 > `~/stop` service를 다시 호출하고, 그래도 실패하면 로봇 핸드의 전원을 차단하십시오. CAN이 끊긴 상태라면
-> quick stop을 로봇 핸드로 전송하지 못합니다.
+> SDK가 stop을 로봇 핸드로 전송하지 못합니다.
 
 `[E204] cannot stop hand: not running`은 제어를 시작하지 않은 `Connected` 상태라는 뜻이므로 조치하지 않습니다.
 `Faulted` 상태에서는 `~/stop` service가 E601로 거부됩니다([16.3.3.4 Service가 E601을 반환함](#334-service가-e601을-반환함)).
 
-로봇 핸드를 멈출 때는 `~/stop` service를 씁니다. 다음 동작으로는 로봇 핸드가 정지하지 않습니다.
+로봇 핸드를 멈출 때는 `~/stop` service를 호출합니다. 다음 동작으로는 로봇 핸드가 정지하지 않습니다.
 
 | 조치 | 결과 |
 |---|---|
 | 명령을 보내던 publisher 종료 | 로봇 핸드가 마지막 명령을 유지합니다 |
 | command controller를 모두 비활성화 | SDK가 effort `0`을 보내지만 actuator는 enable 상태로 남습니다 |
-| `ros2 launch`를 `Ctrl-C`로 종료 | SDK가 quick stop을 요청하지만, 실패해도 log에만 남습니다 |
-| `SIGKILL`, 터미널 닫기, 네트워크 단절 | quick stop이 확인되지 않습니다 |
+| `ros2 launch`를 `Ctrl-C`로 종료 | SDK가 stop을 요청하지만, 실패해도 log에만 남습니다 |
+| `SIGKILL`, 터미널 닫기, 네트워크 단절 | stop이 확인되지 않습니다 |
 
 #### 3.3.4 Service가 E601을 반환함
 
@@ -799,7 +818,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once --field fa
 
 | `fault_code` | Log | 원인 |
 |---|---|---|
-| `404` | `[left] [E404] communication lost (no RX)` | 약 100 ms 동안 로봇 핸드의 프레임을 받지 못함 |
+| `404` | `[left] [E404] communication lost (no RX)` | 로봇 핸드의 프레임을 받지 못함 |
 | `405` | `[left] [E405] CAN TX failed (errno <number>: <text>)` | CAN 송신 실패 |
 | `702` | `[left] [E702] control loop terminated, quick stop sent without confirmation (<reason>)` | SDK 내부 오류 |
 
@@ -811,7 +830,7 @@ E404 log 줄의 `no RX` 뒤에 `, last RX error: conflicting command`가 붙으�
 #### 3.4.2 Topic은 계속 발행되지만 로봇 핸드가 멈춤
 
 broadcaster는 마지막 관측값을 같은 주기로 반복 발행하므로 topic이 계속 와도 SDK가 정지한 상태일 수
-있습니다. 값의 변화로 판단합니다. `ros2 topic echo` 명령어는 `Ctrl-C`로 종료합니다.
+있습니다. `lifecycle`·`control_cycles` 필드 값의 변화로 판단합니다. `ros2 topic echo` 명령어는 `Ctrl-C`로 종료합니다.
 
 ```bash
 ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics
@@ -819,12 +838,12 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics
 
 `lifecycle` 값이 `Faulted`이면 통신 오류나 제어·통신 루프 예외로 정지한 것이고, `control_cycles` 값이
 `Faulted` 상태로 전이한 시점부터 멈춥니다. 원인과 복구는 [16.3.4.1 로봇 핸드가 Faulted 상태임](#341-로봇-핸드가-faulted-상태임)에
-있습니다. `auto_reconnect` launch 인자가 `true`이면 복구 중에도 마지막 state가 반복 발행됩니다.
+있습니다. `auto_reconnect` launch 인자가 `true`이면 복구 중에도 마지막 관측값이 반복 발행됩니다.
 
 #### 3.4.3 자동 복구
 
 `auto_reconnect:=true`로 실행했는데 `lifecycle` 값이 `Faulted`로 남는 경우입니다. 재시도 중이면 log에
-다음 줄이 남고, 통신이 돌아오면 복구됩니다.
+다음 줄이 남고, 통신이 다시 연결되면 `lifecycle` 값이 `Running`으로 돌아갑니다.
 
 ```text
 [left] auto-reconnect started, retrying communication until it recovers
@@ -833,14 +852,14 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics
 다음 2가지 경우에는 자동 복구가 동작하지 않습니다.
 
 - `fault_code` 값이 `702`인 경우
-- `auto_reconnect_timeout_ms` launch 인자에 준 시간 안에 통신이 돌아오지 않아 다음 줄이 남은 경우. 기본값
+- `auto_reconnect_timeout_ms` launch 인자에 준 시간 안에 통신이 다시 연결되지 않아 다음 줄이 남은 경우. 기본값
   `0`은 시간 제한 없이 재시도합니다.
 
 ```text
 [left] [E406] auto-reconnect timed out
 ```
 
-이때는 [8.4.1 수동 복구](08_hand_operation.md#41-수동-복구)대로 복구합니다. 자동 복구의
+자동 복구가 동작하지 않으면 [8.4.1 수동 복구](08_hand_operation.md#41-수동-복구)대로 복구합니다. 자동 복구의
 동작은 [8.4.2 자동 복구](08_hand_operation.md#42-자동-복구)에 있습니다.
 
 `auto_reconnect_home=false`여도 자동 복구 직후 homing이 시작될 수 있습니다. `auto_home=true`이고 마지막으로

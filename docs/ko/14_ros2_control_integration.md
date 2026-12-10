@@ -77,8 +77,8 @@ include합니다.
 
 `ros2_control_node`를 실행하는 launch 파일에서
 [`aidin_hand2_controllers.launch.py`](../../aidin_hand2_bringup/launch/aidin_hand2_controllers.launch.py)를 include하고,
-반환된 `hand_controllers`를 launch description에 추가합니다. 이 launch 파일이 로봇 핸드의 controller를 타입과
-parameter까지 넘겨 spawn하므로, 로봇의 controller 설정 YAML에는 로봇 핸드의 controller를 선언하지 않습니다.
+반환된 `hand_controllers`를 launch description에 추가합니다. 로봇의 controller 설정 YAML에는 로봇 핸드의
+controller를 선언하지 않습니다.
 
 ```python
 import os
@@ -103,9 +103,9 @@ hand_controllers = IncludeLaunchDescription(
 | `controllers_file` | 배포된 [`controllers.yaml`](../../aidin_hand2_bringup/config/controllers.yaml) | controller별 `hand_side`·`update_rate`를 담은 YAML |
 
 - `joint_state_broadcaster`는 spawn하지 않습니다. 로봇의 `joint_state_broadcaster`가 로봇 핸드의 joint도 발행합니다.
-- SDK는 로봇 핸드를 500 Hz로 제어합니다. controller_manager의 `update_rate` parameter가 이보다 낮으면 명령이
+- SDK는 로봇 핸드를 500 Hz로 제어합니다. controller_manager의 `update_rate` parameter가 500 Hz보다 낮으면 명령이
   계단 입력으로 전달됩니다.
-- URDF를 설치 경로에서 읽는다면 그 package를 다시 빌드합니다.
+- URDF를 설치 경로에서 읽는다면 URDF가 든 package를 다시 빌드합니다.
 
 effort 상한과 controller 설정 초깃값을 정하려면 로봇의 controller 설정 YAML에 hardware component 이름의 블록을
 추가합니다. 다음은 기본값을 적은 예이며, 각 값은 [7.3.1 설정 목록](07_launch_and_configuration.md#31-설정-목록)에
@@ -138,7 +138,7 @@ ros2 control list_controllers
 
 `left_joint_position_controller`와 broadcaster 3개는 `active`, 나머지 command controller 3개는 `inactive` 상태입니다.
 각 controller의 역할은 [9.1 Controller](09_commands.md#1-controller)에, broadcaster가 발행하는 topic은
-[10.1 Topic](10_state.md#1-topic)에 있습니다. 다르면 launch 파일을 실행한 터미널의 오류 메시지로
+[10.1 Topic](10_state.md#1-topic)에 있습니다. controller 상태가 위와 다르면 launch 파일을 실행한 터미널의 오류 메시지로
 [16. 문제 해결](16_troubleshooting.md)에서 원인을 찾으십시오.
 
 다음 단계는 다음과 같습니다.
@@ -171,7 +171,7 @@ ros2 control list_controllers
 
 | 인자 | 기본값 | 설명 |
 |---|---|---|
-| `name` | 필수 | hardware component 이름. 손마다 달라야 합니다. 다른 문서의 명령어와 [GUI bridge](07_launch_and_configuration.md#4-gui-bridge)는 `{side}_hand_control`을 씁니다 |
+| `name` | 필수 | hardware component 이름. 손마다 달라야 합니다. 다른 문서의 명령어와 [GUI bridge](07_launch_and_configuration.md#4-gui-bridge)는 `{side}_hand_control`을 사용합니다 |
 | `prefix` | 필수 | joint·actuator·interface 이름 접두어. `hand_side` 값에 `_`를 붙인 `left_` 또는 `right_` |
 | `hand_side` | 필수 | `left` 또는 `right` |
 | `can_interface` | 필수 | 로봇 핸드가 연결된 CAN interface |
@@ -182,4 +182,4 @@ ros2 control list_controllers
 | `auto_reconnect` | `false` | 통신 오류가 발생하면 SDK가 다시 연결합니다. [8.4.2 자동 복구](08_hand_operation.md#42-자동-복구) |
 | `auto_reconnect_timeout_ms` | `0` | 자동 재연결을 포기하기까지의 시간 [ms]. `0`은 제한하지 않습니다 |
 | `auto_reconnect_home` | `false` | 자동 재연결 뒤 homing을 시작합니다 |
-| `use_mock` | `false` | 로봇 핸드 대신 mock hardware component를 씁니다. 제공하는 것은 [12.1 제공하는 것](12_run_without_the_robot_hand.md#1-제공하는-것)에 있습니다 |
+| `use_mock` | `false` | 로봇 핸드 대신 mock hardware component를 사용합니다. 제공하는 것은 [12.1 제공하는 것](12_run_without_the_robot_hand.md#1-제공하는-것)에 있습니다 |

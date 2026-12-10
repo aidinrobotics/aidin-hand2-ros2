@@ -45,9 +45,9 @@ package를 다룹니다. 예제는 왼손과 기본 node 이름을 사용하며 
 | `Connected` | 연결됨. 제어는 시작하지 않음 | `~/run`을 호출합니다([8.2.1 Run](#21-run)) |
 | `Running` | 제어 중 | homing을 마친 뒤 명령을 보냅니다 |
 | `Stopped` | 정지함. actuator 토크 꺼짐 | 다시 제어하려면 `~/run`을 호출합니다([8.2.1 Run](#21-run)) |
-| `Faulted` | 통신 오류 등으로 제어가 끝남 | [8.4 Fault와 복구](#4-fault와-복구)로 복구합니다 |
+| `Faulted` | 통신 오류나 SDK 내부 오류로 제어가 끝남 | [8.4 Fault와 복구](#4-fault와-복구)로 복구합니다 |
 
-`aidin_hand2.launch.py`를 실행하면 곧바로 `Running` 상태가 됩니다. `auto_home=true`이면 이어서 homing이 시작됩니다([8.2.3 Home](#23-home)).
+`aidin_hand2.launch.py`를 실행하면 `lifecycle` 값이 곧바로 `Running`이 됩니다. `auto_home=true`이면 이어서 homing이 시작됩니다([8.2.3 Home](#23-home)).
 `ros2 control` 명령어가 보여 주는 `active` 상태와 `lifecycle` 값은 다른 것입니다([용어](../../README.ko.md#용어)).
 명령을 보낼 수 있는 조건은 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 
@@ -81,7 +81,7 @@ ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 ```
 
 > [!WARNING]
-> 실패하면 다시 호출하고, 그래도 실패하면 로봇 핸드의 전원을 차단하십시오.
+> `~/stop` service가 실패하면 다시 호출하고, 그래도 실패하면 로봇 핸드의 전원을 차단하십시오.
 
 ### 2.3 Home
 
@@ -136,7 +136,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
 | `nan_command_count` | `uint64` | 값이 유효하지 않아 거부된 명령 수 | 늘지 않음 |
 | `control_cycles` | `uint64` | 제어·통신 루프가 실행한 cycle 수 | 계속 증가 |
 | `deadline_misses` | `uint64` | 계산이 제어 주기를 넘긴 cycle 수 | 늘지 않음 |
-| `last_period_ms` | `float64` | cycle 간격 [ms]. 제어 주기가 500 Hz라 `2.0`이 기준입니다 | `2.0` |
+| `last_period_ms` | `float64` | cycle 간격 [ms] | `2.0` |
 | `last_compute_ms` | `float64` | 마지막 cycle의 계산 시간 [ms] | 정해진 값 없음 |
 | `actuator_enabled` | `bool[16]` | actuator별 enable 여부 | 모두 `true` |
 | `actuator_fault_name` | `string[16]` | actuator별 fault 이름([8.4 Fault와 복구](#4-fault와-복구)) | 모두 빈 문자열 |
@@ -145,16 +145,15 @@ actuator 배열의 순서는 [1.2.3 Actuator](01_specification.md#23-actuator)�
 
 ## 4. Fault와 복구
 
-fault는 로봇 핸드 전체의 fault와 actuator fault 2가지입니다. 두 값은 [8.3 Diagnostics](#3-diagnostics)의 필드로 읽습니다.
+fault는 로봇 핸드 전체의 fault와 actuator fault 2가지입니다. 두 fault는 [8.3 Diagnostics](#3-diagnostics)의 필드로 읽습니다.
 
 | Fault | 필드 | 결과 | 조치 |
 |---|---|---|---|
 | 로봇 핸드 전체 | `lifecycle` 값 `Faulted`, `fault_code` 값 | 제어가 끝나고 `~/run`·`~/stop`·`~/home` service가 거부됩니다 | [8.4.1 수동 복구](#41-수동-복구)대로 복구합니다 |
-| actuator | `actuator_fault_name` 필드 | 그 actuator만 제어에서 빠지고 나머지는 제어를 계속합니다. `lifecycle` 값은 바뀌지 않습니다. SDK가 fault reset을 반복 시도하며, 풀리면 다시 제어됩니다 | `UnderVoltageError`이면 로봇 핸드의 전원 공급을 확인합니다. 다른 값이면 문의하십시오 |
+| actuator | `actuator_fault_name` 필드 | fault가 난 actuator만 제어에서 제외되고 나머지 actuator는 제어를 계속합니다. `lifecycle` 값은 바뀌지 않습니다. SDK가 fault reset을 반복 시도하며, fault가 풀리면 그 actuator를 다시 제어합니다 | `UnderVoltageError`이면 로봇 핸드의 전원 공급을 확인합니다. 다른 값이면 문의하십시오 |
 
 > [!WARNING]
-> 통신 오류로 `Faulted` 상태가 되면 SDK는 로봇 핸드에 아무것도 보내지 않습니다. 로봇 핸드가 마지막 명령을 유지할
-> 수 있습니다.
+> 통신 오류로 `Faulted` 상태가 되면 로봇 핸드가 마지막 명령을 유지할 수 있습니다.
 
 ### 4.1 수동 복구
 
@@ -206,6 +205,6 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
   auto_reconnect:=true auto_reconnect_home:=true
 ```
 
-관련 인자는 [7.2.1 인자 목록](07_launch_and_configuration.md#21-인자-목록)에 있습니다. 자동 복구가 되지 않을
+관련 인자는 [7.2.1 인자 목록](07_launch_and_configuration.md#21-인자-목록)에 있습니다. 자동 복구가 동작하지 않을
 때는 [16.3.4.3 자동 복구](16_troubleshooting.md#343-자동-복구)를
 확인하십시오.

@@ -62,7 +62,7 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 | `auto_reconnect_timeout_ms` | `0` | 자동 재연결을 포기하기까지의 시간 [ms]. `0`은 제한하지 않습니다 |
 | `auto_reconnect_home` | `false` | 자동 재연결 뒤 homing을 시작합니다 |
 | `log_level` | `info` | `ros2_control_node`와 SDK의 log level. `debug`·`info`·`warn`·`error`·`fatal` 중 하나. 한 손만 바꾸려면 `left_hand_control:=debug`처럼 hardware component 이름을 앞에 붙입니다 |
-| `controllers_file` | `""` | controller 설정 파일의 경로. 비우면 설치된 `controllers.yaml`을 씁니다. [7.3.2.1 Controller 파일](#321-controller-파일) |
+| `controllers_file` | `""` | controller 설정 파일의 경로. 비우면 설치된 `controllers.yaml`을 읽습니다. [7.3.2.1 Controller 파일](#321-controller-파일) |
 | `config` | `hand_bringup.yaml` | 인자 값을 담은 파일의 경로. [7.2.2.2 인자 파일](#222-인자-파일) |
 
 `ros2 launch --show-args`는 `config` 인자만 표시하므로 전체 인자는 위 표를 보십시오.
@@ -73,7 +73,7 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 controller 설정 파일은 `controllers_file` 인자로 넘깁니다([7.3.2.1 Controller 파일](#321-controller-파일)). 인자는 `aidin_hand2.launch.py`를 실행할 때 한 번 적용되므로, 값을
 바꾸려면 종료하고 다시 실행합니다.
 
-같은 인자를 여러 곳에서 주면 다음 순서로 앞의 값이 우선합니다.
+같은 인자를 여러 곳에서 주면 다음 순서에서 왼쪽에 있는 곳의 값이 우선합니다.
 
 ```text
 명령의 key:=value  ▸  인자 파일  ▸  2.1 표의 기본값
@@ -81,7 +81,7 @@ controller 설정 파일은 `controllers_file` 인자로 넘깁니다([7.3.2.1 C
 
 #### 2.2.1 커맨드 라인
 
-다음은 모든 인자를 기본값으로 적은 명령어입니다. 이 명령어를 복사해 값을 바꿔 씁니다.
+다음은 모든 인자를 기본값으로 적은 명령어입니다. 명령어를 복사해 값을 바꾼 뒤 실행합니다.
 
 > [!WARNING]
 > `aidin_hand2.launch.py`를 실행하면 actuator가 enable되어 토크가 걸립니다. 아래 명령어에는 기본값인 `auto_home:=true`가 들어 있어
@@ -104,12 +104,12 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 
 - `use_left_hand`·`use_right_hand`: 연결하지 않은 손은 `false`로 둡니다.
 - `left_hand_interface`·`right_hand_interface`: interface 이름과 어느 손이 연결되어 있는지는 컴퓨터마다
-  다릅니다. [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)에서 `candump`로 확인한 대로 씁니다.
-- `left_hand_model`·`right_hand_model`: 로봇 핸드를 전달할 때 `gen2b`로 안내받았으면 `gen2b`, 그 외에는 `gen2`를 씁니다.
+  다릅니다. [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)에서 `candump`로 확인한 대로 줍니다.
+- `left_hand_model`·`right_hand_model`: 로봇 핸드를 전달할 때 `gen2b`로 안내받았으면 `gen2b`, 그 외에는 `gen2`로 줍니다.
 - `auto_home`: `true`이면 실행 직후 로봇 핸드가 움직입니다. 직접 homing하려면 `false`로 두고 `~/home` service를
   호출합니다([8.2.3 Home](08_hand_operation.md#23-home)).
 
-나머지 인자는 필요할 때만 바꿉니다. 기본값과 같은 인자는 빼도 되므로 실제 명령어에는 바꾼 값만 적습니다.
+위 목록에 없는 인자는 필요할 때만 바꿉니다. 기본값과 같은 인자는 빼도 되므로 실제 명령어에는 바꾼 값만 적습니다.
 다음은 왼손만 `can0`에서 homing 없이 실행하는 예입니다.
 
 ```bash
@@ -121,9 +121,9 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 
 자주 쓰는 인자 값은 파일에 적어 두고 `config` 인자로 넘깁니다.
 
-- `config` 인자를 주지 않으면 `aidin_hand2_bringup` package의 `config/hand_bringup.yaml`을 읽습니다. 이 파일의
+- `config` 인자를 주지 않으면 `aidin_hand2_bringup` package의 `config/hand_bringup.yaml`을 읽습니다. `hand_bringup.yaml` 파일의
   값은 [7.2.1 인자 목록](#21-인자-목록) 표의 기본값과 같습니다.
-- 사용자 파일에는 바꿀 키만 적으면 되고, 적지 않은 키는 기본값을 씁니다.
+- 사용자 파일에는 바꿀 키만 적으면 되고, 적지 않은 키에는 기본값이 적용됩니다.
 
 다음은 왼손만 `can0`에서 homing 없이 실행하는 인자 파일입니다. 키 이름은 인자 이름과 같고, 파일 이름과
 위치는 자유롭게 정합니다. 이 예에서는 홈 디렉터리에 `my_hand.yaml`로 저장합니다.
@@ -135,7 +135,7 @@ auto_home: false
 ```
 
 > [!WARNING]
-> 다음 경우 `aidin_hand2.launch.py`는 오류 없이 실행되고 해당 값을 무시합니다. 기본값은 양손을 `auto_home=true`로 실행하므로
+> 다음 경우 `aidin_hand2.launch.py`는 오류 없이 실행되고 인자 파일의 값을 무시합니다. 기본값은 양손을 `auto_home=true`로 실행하므로
 > 로봇 핸드가 실행 직후 움직일 수 있습니다.
 >
 > - `config` 경로에 파일이 없으면 파일 전체를 무시합니다. 경로는 절대 경로로 적고, `~`는 shell이 펼치지
@@ -172,8 +172,8 @@ controller 파일의 블록과 키입니다. 기본 파일은
 | 블록 | 키 | 타입 | 기본값 | 설명 |
 |---|---|---|---|---|
 | `controller_manager` | `update_rate` | `int` | `500` | controller_manager의 주기 [Hz]. 로봇 핸드의 제어 주기(500 Hz)보다 낮으면 명령이 계단 입력으로 전달됩니다 |
-| `controller_manager` | `lock_memory` | `bool` | 주석 처리됨 | memory lock. 쓰려면 주석을 풉니다 |
-| `controller_manager` | `cpu_affinity` | `int` | 주석 처리됨 | CPU affinity. 쓰려면 주석을 풀고 `{side}_hand_cpu_affinity` 인자와 다른 CPU를 지정합니다 |
+| `controller_manager` | `lock_memory` | `bool` | 주석 처리됨 | memory lock. 사용하려면 주석을 풉니다 |
+| `controller_manager` | `cpu_affinity` | `int` | 주석 처리됨 | CPU affinity. 사용하려면 주석을 풀고 `{side}_hand_cpu_affinity` 인자와 다른 CPU를 지정합니다 |
 | `joint_state_broadcaster` | `update_rate` | `int` | `100` | `/joint_states` topic의 발행 주기 [Hz] |
 | `{side}_hand_state_broadcaster` | `update_rate` | `int` | `100` | `hand_state` topic의 발행 주기 [Hz] |
 | `{side}_diagnostics_broadcaster` | `update_rate` | `int` | `20` | `hand_diagnostics` topic의 발행 주기 [Hz] |
@@ -222,9 +222,6 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 controllers_file: /home/user/my_controllers.yaml
 ```
 
-hardware node의 parameter가 형식이나 범위에 맞지 않으면 hardware node가 `cannot configure hand:`로 시작하는 오류를
-남기고 로봇 핸드에 연결하지 않습니다.
-
 #### 3.2.2 실행 중 변경
 
 hardware node의 parameter는 `ros2 param set`으로 바꿉니다. 다음은 parameter마다 값을 바꾸는 예이며, 필요한 줄만
@@ -259,14 +256,13 @@ ros2 param get /left_hand_control max_effort
 ```
 
 - 바꾼 값은 다음 제어 주기부터 적용됩니다. 정지 중에도 바꿀 수 있고 `~/reconnect` 뒤에도 유지되며, `ros2 launch`를
-  다시 실행하면 파일의 값으로 돌아갑니다.
-- 거부되면 `ros2 param set`이 `Setting parameter failed:` 뒤에 이유를 출력하고 어느 값도 바뀌지 않습니다.
-  `[1000]`·`20`처럼 소수점이 없는 값은 `Wrong parameter type`으로 거부됩니다.
+  다시 실행하면 controller 파일의 값으로 돌아갑니다.
+- hardware node가 값을 거부하면 `ros2 param set`이 `Setting parameter failed:` 뒤에 이유를 출력하고 어느 값도 바뀌지 않습니다.
 - SDK에 적용된 값은 [10.4 적용된 설정](10_state.md#4-적용된-설정)에서 확인합니다.
 
 ## 4. GUI bridge
 
-`gui_bridge.launch.py`는 GUI의 `web_bridge`가 접속하는 `rosbridge_websocket`을 실행합니다.
+`gui_bridge.launch.py`는 GUI가 접속하는 `rosbridge_websocket`을 실행합니다.
 `aidin_hand2.launch.py`와 별도의 터미널에서 실행하며, 어느 쪽을 먼저 실행해도 됩니다.
 
 | 인자 | 기본값 | 설명 |
@@ -288,8 +284,8 @@ ros2 launch aidin_hand2_bringup gui_bridge.launch.py
 GUI 프로필의 `ip`에는 `gui_bridge.launch.py`를 실행한 PC의 주소를 적습니다.
 
 - GUI가 같은 PC에서 실행되면 `localhost`
-- GUI가 다른 PC에서 실행되면 그 PC의 IP(예: `192.168.0.10`)
-- `port` 인자를 바꿨으면 주소 뒤에 그 포트(예: `192.168.0.10:26352`)
+- GUI가 다른 PC에서 실행되면 `gui_bridge.launch.py`를 실행한 PC의 IP(예: `192.168.0.10`)
+- `port` 인자를 바꿨으면 주소 뒤에 바꾼 포트(예: `192.168.0.10:26352`)
 
 rosbridge는 GUI가 쓰는 topic과 service만 허용하고, 그 밖의 요청은 `No match found` 경고를 남기고 거절합니다.
 
