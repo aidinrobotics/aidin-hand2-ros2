@@ -7,7 +7,7 @@
   <!-- Actuator physical state -->
   <xacro:macro name="hand_actuator" params="joint_name">
     <joint name="${joint_name}">
-      <state_interface name="position_cnt"/>
+      <state_interface name="position_count"/>
       <state_interface name="velocity_rpm"/>
       <state_interface name="current_ma"/>
     </joint>
@@ -16,7 +16,20 @@
   <!-- Actuator health, suffixed with the unprefixed actuator base name -->
   <xacro:macro name="diagnostics_actuator_health" params="actuator_base">
     <state_interface name="enabled_${actuator_base}"/>
-    <state_interface name="fault_${actuator_base}"/>
+    <state_interface name="issue_${actuator_base}"/>
+    <state_interface name="actuator_error_code_${actuator_base}"/>
+  </xacro:macro>
+
+  <!-- Received frame health, suffixed with the SDK frame name -->
+  <xacro:macro name="diagnostics_receive_health" params="frame">
+    <state_interface name="receive_status_${frame}"/>
+    <state_interface name="receive_interval_ms_${frame}"/>
+  </xacro:macro>
+
+  <!-- Transmitted frame health, suffixed with the SDK frame name -->
+  <xacro:macro name="diagnostics_transmit_health" params="frame">
+    <state_interface name="transmit_status_${frame}"/>
+    <state_interface name="transmit_interval_ms_${frame}"/>
   </xacro:macro>
 
   <!-- Joint state for joint_state_broadcaster, effort only on an active joint -->
@@ -37,19 +50,10 @@
     </xacro:if>
   </xacro:macro>
 
-  <!-- Finger tactile, 17 cells -->
-  <xacro:macro name="finger_tactile_sensor" params="sensor_name">
+  <!-- One tactile area, cells numbered from 0 like the SDK -->
+  <xacro:macro name="tactile_sensor" params="sensor_name cells">
     <sensor name="${sensor_name}">
-      <xacro:state_interface_range prefix="tactile_" idx_min="1" idx_max="17"/>
-    </sensor>
-  </xacro:macro>
-
-  <!-- Palm tactile, 3 regions, 58 cells -->
-  <xacro:macro name="palm_tactile_sensor" params="sensor_name">
-    <sensor name="${sensor_name}">
-      <xacro:state_interface_range prefix="palm1_upper_" idx_min="1" idx_max="20"/>
-      <xacro:state_interface_range prefix="palm1_lower_" idx_min="1" idx_max="20"/>
-      <xacro:state_interface_range prefix="palm2_"       idx_min="1" idx_max="18"/>
+      <xacro:state_interface_range prefix="tactile_" idx_min="0" idx_max="${cells - 1}"/>
     </sensor>
   </xacro:macro>
 
@@ -63,12 +67,13 @@
     hand_side                  "left" or "right"
     hand_model                 "gen2" or "gen2b"
     can_interface              one CAN bus per hand, tactile included
-    auto_home                  homing on activate, otherwise the ~/home service
+    auto_home                  homing on activate, otherwise the ~/home action
     rt_cpu_affinity            core the RT loop is pinned to, -1 = unset
     disabled_actuators         comma separated index list such as "0,1,2,3", empty = all on
-    auto_reconnect             reconnect after a lost link
-    auto_reconnect_timeout_ms  0 = no limit
-    auto_reconnect_home        homing before run on recovery
+    connection_mode            "tactile_included", "tactile_excluded" or "tactile_only"
+    actuator_safety_policy     "loose_safe", "safe" or "strict_safe"
+    tactile_safety_policy      "loose_safe", "safe" or "strict_safe"
+    workspace_clamp            "nearest" or "preserve_flexion"
     use_mock                   kinematic mock, tactile all 0, no diagnostics
   -->
   <xacro:macro name="aidin_hand2_ros2_control"
@@ -78,9 +83,10 @@
                        auto_home:=^|true
                        rt_cpu_affinity:=^|-1
                        disabled_actuators:=^|''
-                       auto_reconnect:=^|false
-                       auto_reconnect_timeout_ms:=^|0
-                       auto_reconnect_home:=^|false
+                       connection_mode:=^|tactile_included
+                       actuator_safety_policy:=^|safe
+                       tactile_safety_policy:=^|safe
+                       workspace_clamp:=^|nearest
                        use_mock:=^|false">
 
     <!-- Takes both the 'true'/'false' string from launch and the python bool -->
@@ -99,9 +105,10 @@
           <param name="auto_home">${auto_home}</param>
           <param name="rt_cpu_affinity">${rt_cpu_affinity}</param>
           <param name="disabled_actuators">${disabled_actuators}</param>
-          <param name="auto_reconnect">${auto_reconnect}</param>
-          <param name="auto_reconnect_timeout_ms">${auto_reconnect_timeout_ms}</param>
-          <param name="auto_reconnect_home">${auto_reconnect_home}</param>
+          <param name="connection_mode">${connection_mode}</param>
+          <param name="actuator_safety_policy">${actuator_safety_policy}</param>
+          <param name="tactile_safety_policy">${tactile_safety_policy}</param>
+          <param name="workspace_clamp">${workspace_clamp}</param>
         </xacro:unless>
         <xacro:if value="${hand2_mock}">
           <plugin>aidin_hand2_hardware/AidinHand2MockSystemInterface</plugin>
@@ -165,19 +172,17 @@
 
       <!-- ============================ Tactile =========================== -->
 
-      <!-- Finger tactile, 5 x 17 cells, all 0 on the mock -->
-      <xacro:finger_tactile_sensor sensor_name="${prefix}thumb_sensor"/>
-      <xacro:finger_tactile_sensor sensor_name="${prefix}index_sensor"/>
-      <xacro:finger_tactile_sensor sensor_name="${prefix}middle_sensor"/>
-      <xacro:finger_tactile_sensor sensor_name="${prefix}ring_sensor"/>
-      <xacro:finger_tactile_sensor sensor_name="${prefix}baby_sensor"/>
-
-      <!-- Palm tactile, 3 regions, 58 cells -->
-      <xacro:palm_tactile_sensor sensor_name="${prefix}palm_sensor"/>
+      <!-- One sensor per SDK tactile area, all 0 on the mock -->
+      <xacro:tactile_sensor sensor_name="${prefix}thumb_sensor" cells="17"/>
+      <xacro:tactile_sensor sensor_name="${prefix}index_sensor" cells="17"/>
+      <xacro:tactile_sensor sensor_name="${prefix}middle_sensor" cells="17"/>
+      <xacro:tactile_sensor sensor_name="${prefix}ring_sensor" cells="17"/>
+      <xacro:tactile_sensor sensor_name="${prefix}baby_sensor" cells="17"/>
+      <xacro:tactile_sensor sensor_name="${prefix}palm_sensor" cells="58"/>
 
       <!-- ============================ Command =========================== -->
 
-      <!-- Homing goes through the ~/home service, it has no state interface -->
+      <!-- Homing goes through the ~/home action, it has no command interface -->
 
       <!-- One complete command port per mode, claimed whole with the lock by one controller
            command_lock is claim-only -->
@@ -263,19 +268,20 @@
 
       <!-- ========================== Diagnostics ========================= -->
 
-      <!-- Diagnostics, 8 hand-wide fields plus enabled and fault per actuator, 40 interfaces
+      <!-- SDK Diagnostics, 9 hand-wide fields, 3 per actuator and 2 per frame, 83 interfaces
            Not exported by the mock
-           lifecycle and homing_state go out as ordinals, the broadcaster names them -->
+           Enums go out as their SDK values -->
       <xacro:unless value="${hand2_mock}">
       <gpio name="${prefix}diagnostics">
+        <state_interface name="alert"/>
         <state_interface name="lifecycle"/>
-        <state_interface name="fault_code"/>
-        <state_interface name="nan_command_count"/>
-        <state_interface name="control_cycles"/>
-        <state_interface name="deadline_misses"/>
-        <state_interface name="last_period_ms"/>
-        <state_interface name="last_compute_ms"/>
         <state_interface name="homing_state"/>
+        <state_interface name="error_code"/>
+        <state_interface name="rejected_command_count"/>
+        <state_interface name="cycles"/>
+        <state_interface name="deadline_misses"/>
+        <state_interface name="period_ms"/>
+        <state_interface name="compute_ms"/>
 
         <!-- Same order as the hand_actuator calls above -->
         <xacro:diagnostics_actuator_health actuator_base="thumb_actuator0"/>
@@ -294,6 +300,20 @@
         <xacro:diagnostics_actuator_health actuator_base="baby_actuator1"/>
         <xacro:diagnostics_actuator_health actuator_base="baby_actuator2"/>
         <xacro:diagnostics_actuator_health actuator_base="baby_actuator3"/>
+        <!-- Same order as the SDK receive_names and transmit_names -->
+        <xacro:diagnostics_receive_health frame="position"/>
+        <xacro:diagnostics_receive_health frame="velocity"/>
+        <xacro:diagnostics_receive_health frame="current"/>
+        <xacro:diagnostics_receive_health frame="status"/>
+        <xacro:diagnostics_receive_health frame="thumb"/>
+        <xacro:diagnostics_receive_health frame="index"/>
+        <xacro:diagnostics_receive_health frame="middle"/>
+        <xacro:diagnostics_receive_health frame="ring"/>
+        <xacro:diagnostics_receive_health frame="baby"/>
+        <xacro:diagnostics_receive_health frame="palm1_upper"/>
+        <xacro:diagnostics_receive_health frame="palm1_lower"/>
+        <xacro:diagnostics_receive_health frame="palm2"/>
+        <xacro:diagnostics_transmit_health frame="command"/>
       </gpio>
       </xacro:unless>
     </ros2_control>

@@ -38,9 +38,11 @@ _ARG_DEFAULTS = {
     "left_hand_cpu_affinity": ("-1", "Core the left hand RT loop is pinned to, -1 = unset."),
     "right_hand_cpu_affinity": ("-1", "Core the right hand RT loop is pinned to, -1 = unset."),
     "auto_home": ("true", "Home right after startup, which moves the hand."),
-    "auto_reconnect": ("false", "Reconnect after a lost link, both hands."),
-    "auto_reconnect_timeout_ms": ("0", "Timeout before giving up on auto reconnect [ms], 0 = no limit."),
-    "auto_reconnect_home": ("false", "Home before run when auto reconnect recovers."),
+    "connection_mode": ("tactile_included", "Frames the hand exchanges, both hands: "
+                                            "tactile_included, tactile_excluded or tactile_only."),
+    "actuator_safety_policy": ("safe", "Actuator fault response, both hands: loose_safe, safe or strict_safe."),
+    "tactile_safety_policy": ("safe", "Tactile fault response, both hands: loose_safe, safe or strict_safe."),
+    "workspace_clamp": ("nearest", "Joint target clamp, both hands: nearest or preserve_flexion."),
     "log_level": ("info", "Log level of ros2_control_node: debug, info, warn, error or fatal. "
                           "<logger>:=<level> sets one logger, such as left_hand_control:=debug."),
     "controllers_file": ("", "Path to the controller parameter YAML, empty uses config/controllers.yaml of this package."),
@@ -101,9 +103,10 @@ def _setup(context, *_):
             " left_hand_cpu_affinity:=", LaunchConfiguration("left_hand_cpu_affinity"),
             " right_hand_cpu_affinity:=", LaunchConfiguration("right_hand_cpu_affinity"),
             " auto_home:=", LaunchConfiguration("auto_home"),
-            " auto_reconnect:=", LaunchConfiguration("auto_reconnect"),
-            " auto_reconnect_timeout_ms:=", LaunchConfiguration("auto_reconnect_timeout_ms"),
-            " auto_reconnect_home:=", LaunchConfiguration("auto_reconnect_home"),
+            " connection_mode:=", LaunchConfiguration("connection_mode"),
+            " actuator_safety_policy:=", LaunchConfiguration("actuator_safety_policy"),
+            " tactile_safety_policy:=", LaunchConfiguration("tactile_safety_policy"),
+            " workspace_clamp:=", LaunchConfiguration("workspace_clamp"),
         ]),
         value_type=str,
     )

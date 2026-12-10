@@ -5,101 +5,66 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
-#include <aidin_hand2/types/description.hpp>
-#include <aidin_hand2/types/state.hpp>
-
 // --------------------------- State interface name ---------------------------
 //   side       ∈ {left, right}
-//   finger     ∈ {thumb, index, middle, ring, baby}
-//   n          : thumb = 0..3, otherwise 1..3
+//   frame      ∈ the hand model's receive and transmit frame names
 //
-//   state interface : {side}_diagnostics/{field}                        (7 fields)
-//                     {side}_diagnostics/enabled_{finger}_actuator{n}   (0 or 1)
-//                     {side}_diagnostics/fault_{finger}_actuator{n}     (ActuatorFault bits)
+//   state interface : {side}_diagnostics/{field}                        (9 hand-wide fields)
+//                     {side}_diagnostics/enabled_{actuator}             (0 or 1)
+//                     {side}_diagnostics/issue_{actuator}               (ActuatorHealth ISSUE_*)
+//                     {side}_diagnostics/actuator_error_code_{actuator} (what the actuator reports)
+//                     {side}_diagnostics/receive_status_{frame}         (CommsHealth COMMS_*)
+//                     {side}_diagnostics/receive_interval_ms_{frame}    (ms)
+//                     {side}_diagnostics/transmit_status_{frame}        (CommsHealth COMMS_*)
+//                     {side}_diagnostics/transmit_interval_ms_{frame}   (ms)
 //   published topic : ~/hand_diagnostics
-//                     (aidin_hand2_msgs/HandDiagnostics)
+//                     (aidin_hand2_msgs/Diagnostics)
 //
-//   The claim is 8 hand-wide fields, then enabled x16, then fault x16, 40 resources
-//   The claim order is the interface order the hardware exports, and the offsets below
-//   index the claim
-//   lifecycle and homing_state arrive as an ordinal and go out as a name
-//   An empty fault name is a healthy actuator
+//   Claim order is the hand-wide fields, then the 3 actuator fields interleaved per actuator,
+//   then the 2 receive fields per receive frame, then the 2 transmit fields per transmit frame
+//   Enums arrive as an ordinal and go out as the same uint8
 
 namespace aidin_hand2_controllers
 {
 
 namespace ah2 = aidin_hand2;
 
-// Interface names without the prefix
-// The position in the list is the actuator index
-constexpr std::array<const char *, ah2::kActuatorCount> kActuatorBaseNames = {
-  "thumb_actuator0",
-  "thumb_actuator1",
-  "thumb_actuator2",
-  "thumb_actuator3",
-  "index_actuator1",
-  "index_actuator2",
-  "index_actuator3",
-  "middle_actuator1",
-  "middle_actuator2",
-  "middle_actuator3",
-  "ring_actuator1",
-  "ring_actuator2",
-  "ring_actuator3",
-  "baby_actuator1",
-  "baby_actuator2",
-  "baby_actuator3",
-};
-
 // Hand-wide fields, in the interface order the hardware exports
-constexpr std::array<const char *, 8> kDiagnosticsFields = {
+constexpr std::array<const char *, 9> kHandFields = {
+  "alert",
   "lifecycle",
-  "fault_code",
-  "nan_command_count",
-  "control_cycles",
-  "deadline_misses",
-  "last_period_ms",
-  "last_compute_ms",
   "homing_state",
+  "error_code",
+  "rejected_command_count",
+  "cycles",
+  "deadline_misses",
+  "period_ms",
+  "compute_ms",
 };
 
 constexpr char kDiagnosticsComponent[] = "diagnostics";
-constexpr char kEnabledPrefix[] = "enabled_";
-constexpr char kFaultPrefix[] = "fault_";
 
 namespace
 {
-// Index into kDiagnosticsFields, and into the claimed state interfaces
-constexpr std::size_t kLifecycleIndex = 0;
-constexpr std::size_t kFaultCodeIndex = 1;
-constexpr std::size_t kNanCommandCountIndex = 2;
-constexpr std::size_t kControlCyclesIndex = 3;
-constexpr std::size_t kDeadlineMissesIndex = 4;
-constexpr std::size_t kLastPeriodMsIndex = 5;
-constexpr std::size_t kLastComputeMsIndex = 6;
-constexpr std::size_t kHomingStateIndex = 7;
+// Index into kHandFields, and into the claimed state interfaces
+constexpr std::size_t kAlertIndex = 0;
+constexpr std::size_t kLifecycleIndex = 1;
+constexpr std::size_t kHomingStateIndex = 2;
+constexpr std::size_t kErrorCodeIndex = 3;
+constexpr std::size_t kRejectedCommandCountIndex = 4;
+constexpr std::size_t kCyclesIndex = 5;
+constexpr std::size_t kDeadlineMissesIndex = 6;
+constexpr std::size_t kPeriodMsIndex = 7;
+constexpr std::size_t kComputeMsIndex = 8;
 
-// The per-actuator blocks follow the hand-wide fields
-constexpr std::size_t kEnabledOffset = kDiagnosticsFields.size();
-constexpr std::size_t kFaultOffset = kEnabledOffset + ah2::kActuatorCount;
-
-std::string lifecycle_name(double ordinal)
-{
-  return ah2::to_string(static_cast<ah2::HandLifecycle>(static_cast<int>(ordinal)));
-}
-
-std::string homing_state_name(double ordinal)
-{
-  return ah2::to_string(static_cast<ah2::HomingState>(static_cast<int>(ordinal)));
-}
-
-ah2::ActuatorFault actuator_fault(double bits)
-{
-  return static_cast<ah2::ActuatorFault>(static_cast<std::uint16_t>(bits));
-}
+// The per-actuator and per-frame blocks follow the hand-wide fields
+constexpr std::size_t kActuatorOffset = kHandFields.size();
+constexpr std::size_t kActuatorStride = 3;
+constexpr std::size_t kFrameStride = 2;
 }  // namespace
 
 // --------------------------------- Lifecycle --------------------------------
@@ -107,6 +72,7 @@ ah2::ActuatorFault actuator_fault(double bits)
 controller_interface::CallbackReturn DiagnosticsBroadcaster::on_init()
 {
   auto_declare<std::string>("hand_side", "");
+  auto_declare<std::string>("hand_model", "gen2");
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -120,12 +86,50 @@ controller_interface::CallbackReturn DiagnosticsBroadcaster::on_configure(
       hand_side_.c_str());
     return controller_interface::CallbackReturn::ERROR;
   }
+  const std::string hand_model = get_node()->get_parameter("hand_model").as_string();
+  const std::optional<ah2::HandModel> model = ah2::parse_hand_model(hand_model);
+  if (!model) {
+    RCLCPP_ERROR(
+      get_node()->get_logger(), "hand_model must be 'gen2' or 'gen2b', got '%s'",
+      hand_model.c_str());
+    return controller_interface::CallbackReturn::ERROR;
+  }
+  description_ = &ah2::get_description(*model);
+  const ah2::HandDescription & description = *description_;
 
-  auto publisher = get_node()->create_publisher<aidin_hand2_msgs::msg::HandDiagnostics>(
+  const std::string diagnostics = hand_side_ + "_" + kDiagnosticsComponent + "/";
+  std::vector<std::string> & names = state_interface_names_;
+  names.clear();
+  for (const char * field : kHandFields) {
+    names.push_back(diagnostics + field);
+  }
+  for (const std::string & actuator : description.actuator_names) {
+    names.push_back(diagnostics + "enabled_" + actuator);
+    names.push_back(diagnostics + "issue_" + actuator);
+    names.push_back(diagnostics + "actuator_error_code_" + actuator);
+  }
+  for (const std::string & frame : description.receive_names) {
+    names.push_back(diagnostics + "receive_status_" + frame);
+    names.push_back(diagnostics + "receive_interval_ms_" + frame);
+  }
+  for (const std::string & frame : description.transmit_names) {
+    names.push_back(diagnostics + "transmit_status_" + frame);
+    names.push_back(diagnostics + "transmit_interval_ms_" + frame);
+  }
+
+  auto publisher = get_node()->create_publisher<aidin_hand2_msgs::msg::Diagnostics>(
     "~/hand_diagnostics", rclcpp::SystemDefaultsQoS());
   publisher_ =
-    std::make_shared<realtime_tools::RealtimePublisher<aidin_hand2_msgs::msg::HandDiagnostics>>(
+    std::make_shared<realtime_tools::RealtimePublisher<aidin_hand2_msgs::msg::Diagnostics>>(
       publisher);
+
+  // Every array at the model's size here, so update() only writes values
+  auto & message = publisher_->msg_;
+  message.actuator_health.resize(description.actuator_count);
+  message.comms_health.receive_status.assign(description.receive_names.size(), 0);
+  message.comms_health.receive_interval_ms.assign(description.receive_names.size(), 0.0F);
+  message.comms_health.transmit_status.assign(description.transmit_names.size(), 0);
+  message.comms_health.transmit_interval_ms.assign(description.transmit_names.size(), 0.0F);
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -152,19 +156,7 @@ DiagnosticsBroadcaster::command_interface_configuration() const
 controller_interface::InterfaceConfiguration
 DiagnosticsBroadcaster::state_interface_configuration() const
 {
-  const std::string diagnostics = hand_side_ + "_" + kDiagnosticsComponent + "/";
-  std::vector<std::string> names;
-  names.reserve(kFaultOffset + ah2::kActuatorCount);
-  for (const char * field : kDiagnosticsFields) {
-    names.push_back(diagnostics + field);
-  }
-  for (const char * actuator : kActuatorBaseNames) {
-    names.push_back(diagnostics + kEnabledPrefix + actuator);
-  }
-  for (const char * actuator : kActuatorBaseNames) {
-    names.push_back(diagnostics + kFaultPrefix + actuator);
-  }
-  return {controller_interface::interface_configuration_type::INDIVIDUAL, names};
+  return {controller_interface::interface_configuration_type::INDIVIDUAL, state_interface_names_};
 }
 
 // ---------------------------------- Update ----------------------------------
@@ -179,24 +171,38 @@ controller_interface::return_type DiagnosticsBroadcaster::update(
   }
 
   auto & message = publisher_->msg_;
+  const auto value = [this](std::size_t index) { return state_interfaces_[index].get_value(); };
   message.header.stamp = time;
-  message.hand_side = hand_side_;
-  message.lifecycle = lifecycle_name(state_interfaces_[kLifecycleIndex].get_value());
-  message.fault_code = static_cast<std::uint16_t>(state_interfaces_[kFaultCodeIndex].get_value());
-  message.nan_command_count =
-    static_cast<std::uint64_t>(state_interfaces_[kNanCommandCountIndex].get_value());
-  message.control_cycles =
-    static_cast<std::uint64_t>(state_interfaces_[kControlCyclesIndex].get_value());
-  message.deadline_misses =
-    static_cast<std::uint64_t>(state_interfaces_[kDeadlineMissesIndex].get_value());
-  message.last_period_ms = state_interfaces_[kLastPeriodMsIndex].get_value();
-  message.last_compute_ms = state_interfaces_[kLastComputeMsIndex].get_value();
-  message.homing_state = homing_state_name(state_interfaces_[kHomingStateIndex].get_value());
+  message.alert = static_cast<std::uint8_t>(value(kAlertIndex));
+  message.lifecycle = static_cast<std::uint8_t>(value(kLifecycleIndex));
+  message.homing_state = static_cast<std::uint8_t>(value(kHomingStateIndex));
+  message.error_code = static_cast<std::uint16_t>(value(kErrorCodeIndex));
+  message.rejected_command_count = static_cast<std::uint64_t>(value(kRejectedCommandCountIndex));
+  message.loop_health.cycles = static_cast<std::uint64_t>(value(kCyclesIndex));
+  message.loop_health.deadline_misses = static_cast<std::uint64_t>(value(kDeadlineMissesIndex));
+  message.loop_health.period_ms = value(kPeriodMsIndex);
+  message.loop_health.compute_ms = value(kComputeMsIndex);
 
-  for (std::size_t i = 0; i < ah2::kActuatorCount; ++i) {
-    message.actuator_enabled[i] = state_interfaces_[kEnabledOffset + i].get_value() != 0.0;
-    message.actuator_fault_name[i] =
-      ah2::to_string(actuator_fault(state_interfaces_[kFaultOffset + i].get_value()));
+  for (std::size_t i = 0; i < message.actuator_health.size(); ++i) {
+    const std::size_t index = kActuatorOffset + i * kActuatorStride;
+    auto & health = message.actuator_health[i];
+    health.enabled = value(index) != 0.0;
+    health.issue = static_cast<std::uint8_t>(value(index + 1));
+    health.actuator_error_code = static_cast<std::uint16_t>(value(index + 2));
+  }
+
+  auto & comms = message.comms_health;
+  const std::size_t receive_offset = kActuatorOffset + message.actuator_health.size() * kActuatorStride;
+  for (std::size_t i = 0; i < comms.receive_status.size(); ++i) {
+    const std::size_t index = receive_offset + i * kFrameStride;
+    comms.receive_status[i] = static_cast<std::uint8_t>(value(index));
+    comms.receive_interval_ms[i] = static_cast<float>(value(index + 1));
+  }
+  const std::size_t transmit_offset = receive_offset + comms.receive_status.size() * kFrameStride;
+  for (std::size_t i = 0; i < comms.transmit_status.size(); ++i) {
+    const std::size_t index = transmit_offset + i * kFrameStride;
+    comms.transmit_status[i] = static_cast<std::uint8_t>(value(index));
+    comms.transmit_interval_ms[i] = static_cast<float>(value(index + 1));
   }
 
   publisher_->unlockAndPublish();

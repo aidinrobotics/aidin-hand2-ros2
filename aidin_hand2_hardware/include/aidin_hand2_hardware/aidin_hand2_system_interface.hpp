@@ -18,10 +18,12 @@
 #include "hardware_interface/system_interface.hpp"
 #include "hardware_interface/types/hardware_interface_return_values.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_action/rclcpp_action.hpp"
 #include "rclcpp_lifecycle/state.hpp"
 #include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
 #include "rcl_interfaces/msg/set_parameters_result.hpp"
 #include "std_srvs/srv/trigger.hpp"
+#include "aidin_hand2_msgs/action/home.hpp"
 #include "aidin_hand2_msgs/srv/get_tactile_bias.hpp"
 
 #include <aidin_hand2/aidin_hand2.hpp>
@@ -44,8 +46,9 @@ using CallbackReturn =
 //   on_deactivate  stop
 //   on_cleanup     disconnect + destroy
 //
-// run, stop, home and reconnect are also exposed as services on this component's own node
-// Interface names follow a fixed SDK order with the side prefix, the URDF is never parsed
+// run, stop and clear_fault are also services on this component's own node, and home an action
+// Interface names and sizes come from the hand model's description with the side prefix,
+// the URDF is never parsed
 class AidinHand2SystemInterface : public hardware_interface::SystemInterface
 {
 public:
@@ -88,11 +91,14 @@ public:
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
 private:
+  using HomeAction = aidin_hand2_msgs::action::Home;
+  using HomeGoalHandle = rclcpp_action::ServerGoalHandle<HomeAction>;
+
   // =============================== Functions ================================
 
   // ------------------------------ Service node ------------------------------
 
-  // Services and the executor between configure and cleanup, the node itself stays
+  // Services, the home action and the executor between configure and cleanup, the node itself stays
   void start_service_node();
   void stop_service_node();
 
@@ -102,15 +108,17 @@ private:
   // A failure message goes back in the service response
   bool exec_run(std::string & failure_message);
   bool exec_stop(std::string & failure_message);
-  bool exec_home(std::string & failure_message);
-  bool exec_reconnect(std::string & failure_message);
-  bool exec_set_tactile_bias(std::string & failure_message);
-  bool exec_reset_tactile_bias(std::string & failure_message);
+  bool exec_clear_fault(std::string & failure_message);
   bool exec_get_tactile_bias(ah2::TactileState & bias, std::string & failure_message);
+
+  // ----------------------- Home action [home thread] ------------------------
+
+  // One goal at a time, homing is stopped by ~/stop and never by a cancel
+  void execute_home(const std::shared_ptr<HomeGoalHandle> & goal_handle);
 
   // ---------------------------- Tuning parameter ----------------------------
 
-  // Declare max_effort and the SDK ControllerConfig on the service node and stage them
+  // Declare max_effort and the SDK controller configs on the service node and stage them
   // False, with the reason logged, when a value from controllers.yaml is refused
   bool declare_tuning_parameters();
 
@@ -129,14 +137,26 @@ private:
   // Blank the command storage of the current mode, NaN meaning no command
   void clear_mode_command();
 
-  // The 16 active joints of the pose read last, the target that holds the hand where it is
-  std::array<double, ah2::kActiveJointCount> current_active_joint_position() const;
+  // Fill target from the command storage, a NaN axis from the previous target
+  // False when an axis has no value from either
+  static bool fill_command(
+    const std::vector<double> & storage, const std::vector<double> & previous,
+    std::vector<double> & target);
 
   void warn_incomplete_command();
 
   // -------------------------------- Helpers ---------------------------------
 
   rclcpp::Logger logger() const;
+
+  // Every command interface one mode needs, the lock included unless include_lock is false
+  std::vector<std::string> mode_command_interfaces(ah2::CommandMode mode, bool include_lock = true) const;
+
+  // Every command interface this component exports
+  std::vector<std::string> all_command_interfaces() const;
+
+  // The mode whose complete set the claim matches, Idle when empty and nullopt on a partial claim
+  std::optional<ah2::CommandMode> exact_mode_for_interfaces(const std::set<std::string> & claimed) const;
 
   // =============================== Variables ================================
 
@@ -163,12 +183,18 @@ private:
   // Actuator indices left unpowered
   std::vector<int> disabled_actuators_{};
 
-  bool auto_reconnect_{false};
+  ah2::ConnectionMode connection_mode_{ah2::ConnectionMode::TactileIncluded};
+  ah2::SafetyPolicy actuator_safety_policy_{ah2::SafetyPolicy::Safe};
+  ah2::SafetyPolicy tactile_safety_policy_{ah2::SafetyPolicy::Safe};
+  ah2::WorkspaceClamp workspace_clamp_{ah2::WorkspaceClamp::Nearest};
 
-  // 0 for no limit
-  int auto_reconnect_timeout_ms_{0};
+  // The model's names and sizes, which size every vector below
+  const ah2::HandDescription * description_{nullptr};
 
-  bool auto_reconnect_home_{false};
+  // Interface base names, without prefix_
+  std::vector<std::string> actuator_names_;
+  std::vector<std::string> joint_names_;
+  std::vector<std::string> active_joint_names_;
 
   // -------------------- SDK session [CM, service thread] --------------------
 
@@ -178,43 +204,53 @@ private:
   // -------------------- Single thread: plain [CM thread] --------------------
 
   // Backing memory of the exported state interfaces, refilled by read()
+  // Sized in on_init and never resized, the exported pointers stay valid
 
   ah2::HandState state_{};
-  std::array<double, ah2::kJointCount> joint_position_rad_{};
-  std::array<double, ah2::kJointCount> joint_velocity_rad_s_{};
+  ah2::Diagnostics diagnostics_{};
+  std::vector<double> joint_position_rad_;
+  std::vector<double> joint_velocity_rad_s_;
 
-  // Exported for the active joints only, a coupled joint4 has no effort
-  std::array<double, ah2::kJointCount> joint_effort_nm_{};
+  // Exported for the active joints only, a passive joint has no effort
+  std::vector<double> joint_effort_nm_;
 
   // The SDK carries these as integers, while a state interface is always a double
-  std::array<double, ah2::kActuatorCount> actuator_position_cnt_{};
-  std::array<double, ah2::kActuatorCount> actuator_velocity_rpm_{};
-  std::array<double, ah2::kActuatorCount> actuator_current_ma_{};
-  std::array<std::array<double, ah2::kTactileTaxelsPerFinger>, ah2::kFingerCount> tactile_fingers_{};
-  std::array<double, ah2::kPalmTactileCount> tactile_palm_{};
+  std::vector<double> actuator_position_count_;
+  std::vector<double> actuator_velocity_rpm_;
+  std::vector<double> actuator_current_ma_;
 
-  std::array<double, ah2::kActuatorCount> actuator_enabled_{};
-  std::array<double, ah2::kActuatorCount> actuator_fault_{};
-  std::array<double, 8> diagnostics_values_{};
+  // Every taxel in tactile_areas order
+  std::vector<double> tactile_;
 
-  // Command echo, the SDK variant flattened to doubles
-  double controller_input_mode_{};
-  double controller_output_type_{};
-  double selected_source_{};
-  std::array<double, ah2::kActiveJointCount> controller_input_target_rad_{};
-  std::array<double, ah2::kActuatorCount> controller_input_target_position_cnt_{};
-  std::array<double, ah2::kActuatorCount> controller_input_target_effort_pct_{};
-  std::array<double, ah2::kActuatorCount> controller_output_target_position_cnt_{};
-  std::array<double, ah2::kActuatorCount> controller_output_target_effort_pct_{};
+  // alert, lifecycle, homing_state, error_code, rejected_command_count,
+  // cycles, deadline_misses, period_ms, compute_ms
+  std::array<double, 9> hand_diagnostics_{};
+  std::vector<double> actuator_enabled_;
+  std::vector<double> actuator_issue_;
+  std::vector<double> actuator_error_code_;
+  std::vector<double> receive_status_;
+  std::vector<double> receive_interval_ms_;
+  std::vector<double> transmit_status_;
+  std::vector<double> transmit_interval_ms_;
+
+  // Command echo, CommandedState split by unit
+  double commanded_mode_{};
+  double commanded_setpoint_mode_{};
+  double commanded_source_{};
+  std::vector<double> commanded_target_rad_;
+  std::vector<double> commanded_target_position_count_;
+  std::vector<double> commanded_target_effort_pct_;
+  std::vector<double> commanded_setpoint_position_count_;
+  std::vector<double> commanded_setpoint_effort_pct_;
 
   // HandState.timestamp split in two, a double cannot hold the whole ns count
   double observed_stamp_sec_{};
   double observed_stamp_nanosec_{};
 
-  // ControllerConfig and max effort the SDK holds, filter_enabled as 0 or 1
-  std::array<double, ah2::kActuatorCount> config_max_effort_{};
+  // Max effort and controller configs the SDK holds, filter_enabled as 0 or 1
+  std::vector<double> config_max_effort_;
   std::array<double, 3> config_joint_position_{};   // filter_enabled, cutoff_freq, deadband
-  std::array<double, ah2::kActiveJointCount> config_stiffness_{};
+  std::vector<double> config_stiffness_;
   std::array<double, 2> config_joint_impedance_{};  // filter_enabled, cutoff_freq
 
   // Backing memory of the exported command interfaces, written by the controllers
@@ -222,10 +258,16 @@ private:
   // Claim-only, no controller reads or writes the value
   double command_lock_{};
 
-  std::array<double, ah2::kActiveJointCount> joint_position_target_rad_{};
-  std::array<double, ah2::kActiveJointCount> joint_impedance_target_rad_{};
-  std::array<double, ah2::kActuatorCount> actuator_position_target_cnt_{};
-  std::array<double, ah2::kActuatorCount> actuator_effort_target_pct_{};
+  std::vector<double> joint_position_target_rad_;
+  std::vector<double> joint_impedance_target_rad_;
+  std::vector<double> actuator_position_target_count_;
+  std::vector<double> actuator_effort_target_pct_;
+
+  // Commands write() sends, made in on_init so write() does not allocate
+  std::optional<ah2::JointPositionCommand> joint_position_command_;
+  std::optional<ah2::JointImpedanceCommand> joint_impedance_command_;
+  std::optional<ah2::ActuatorPositionCommand> actuator_position_command_;
+  std::optional<ah2::ActuatorEffortCommand> actuator_effort_command_;
 
   // Mode in effect and the one prepare_command_mode_switch validated
   ah2::CommandMode command_mode_{ah2::CommandMode::Idle};
@@ -240,45 +282,55 @@ private:
   // Last incomplete command warning, kept per hand where RCLCPP_WARN_THROTTLE shares one time
   std::optional<std::chrono::steady_clock::time_point> incomplete_command_warned_;
 
-  // The previous cycle's read() and write() failures, so a failure repeated every cycle logs once
+  // The previous cycle's read() failure, so a failure repeated every cycle logs once
   std::string read_failure_;
-  std::string write_failure_;
 
   // -------------- Cross thread: atomic [CM <-> service thread] --------------
-
-  // Homing is not tracked here, diagnostics.homing_state is the single source
 
   // False after stop, which keeps write() from sending commands
   std::atomic<bool> started_{false};
 
-  // Latched by exec_run, write() triggers homing once per run
-  std::atomic<bool> auto_home_triggered_{false};
-
   // ----------- Cross thread: mutex [service thread -> CM thread] ------------
 
   // The parameter callback validates and stages, write() applies a dirty staging
+  // Every staged value is sized in on_configure, so the copy in write() does not allocate
 
   std::mutex tuning_mutex_;
-  std::array<double, ah2::kActuatorCount> staged_max_effort_{};
-  ah2::ControllerConfig staged_controller_config_{};
+  std::vector<double> staged_max_effort_;
+  ah2::JointPositionConfig staged_joint_position_{};
+  std::optional<ah2::JointImpedanceConfig> staged_joint_impedance_;
   bool tuning_dirty_{false};
+
+  // write()'s copies of the staging, applied outside the lock
+  std::vector<double> applied_max_effort_;
+  ah2::JointPositionConfig applied_joint_position_{};
+  std::optional<ah2::JointImpedanceConfig> applied_joint_impedance_;
 
   // --------------------- Service node [service thread] ----------------------
 
-  // This component's own node, exposing ~/run, ~/stop, ~/home, ~/reconnect,
-  // ~/set_tactile_bias, ~/reset_tactile_bias and ~/get_tactile_bias
+  // This component's own node, exposing ~/run, ~/stop, ~/clear_fault, ~/set_tactile_bias,
+  // ~/reset_tactile_bias, ~/get_tactile_bias and the ~/home action
   // Made in on_init and kept, so its logger, which also carries this hand's SDK lines, reaches /rosout
 
   rclcpp::Node::SharedPtr service_node_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr run_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr stop_service_;
-  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr home_service_;
-  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr reconnect_service_;
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr clear_fault_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr set_tactile_bias_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr reset_tactile_bias_service_;
   rclcpp::Service<aidin_hand2_msgs::srv::GetTactileBias>::SharedPtr get_tactile_bias_service_;
+  rclcpp_action::Server<HomeAction>::SharedPtr home_server_;
+
+  // ~/stop has a group of its own, so it is served while homing or another call runs
+  rclcpp::CallbackGroup::SharedPtr stop_group_;
+  rclcpp::CallbackGroup::SharedPtr control_group_;
+
+  // One homing at a time, run on home_thread_ so the executor keeps serving
+  std::atomic<bool> homing_active_{false};
+  std::thread home_thread_;
+
   rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr tuning_callback_;
-  std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> service_executor_;
+  std::unique_ptr<rclcpp::executors::MultiThreadedExecutor> service_executor_;
   std::thread service_spin_thread_;
 };
 

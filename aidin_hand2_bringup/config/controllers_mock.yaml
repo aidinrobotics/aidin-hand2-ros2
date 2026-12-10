@@ -35,15 +35,19 @@ joint_state_broadcaster:
 left_joint_position_controller:
   ros__parameters:
     hand_side: "left"
+    hand_model: "gen2"
 left_joint_impedance_controller:
   ros__parameters:
     hand_side: "left"
+    hand_model: "gen2"
 
 # --------------------------------- Right hand --------------------------------
 
 right_joint_position_controller:
   ros__parameters:
     hand_side: "right"
+    hand_model: "gen2"
 right_joint_impedance_controller:
   ros__parameters:
     hand_side: "right"
+    hand_model: "gen2"

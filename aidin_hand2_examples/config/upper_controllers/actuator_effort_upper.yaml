@@ -1,4 +1,4 @@
-# Skeleton claiming the ActuatorEffortController reference, effort_pct x16
+# Skeleton claiming the ActuatorEffortController reference, effort_pct per actuator
 # Only one of the four in this directory can be active at a time
 controller_manager:
   ros__parameters:
@@ -8,4 +8,5 @@ controller_manager:
 left_actuator_effort_upper:
   ros__parameters:
     hand_side: left
+    hand_model: gen2
     target_controller: left_actuator_effort_controller

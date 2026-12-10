@@ -4,6 +4,7 @@
 #ifndef AIDIN_HAND2_CONTROLLERS__CONTROLLER_CONFIG_BROADCASTER_HPP_
 #define AIDIN_HAND2_CONTROLLERS__CONTROLLER_CONFIG_BROADCASTER_HPP_
 
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
@@ -34,6 +35,12 @@ public:
 private:
   // Filled in on_configure and read only afterwards
   std::string hand_side_;
+  std::vector<std::string> state_interface_names_;
+
+  // Where each group starts in the claimed state interfaces, max effort being at 0
+  std::size_t joint_position_offset_{};
+  std::size_t stiffness_offset_{};
+  std::size_t joint_impedance_offset_{};
 
   // The claimed values last published, NaN after activation so the first update publishes
   std::vector<double> published_values_;
