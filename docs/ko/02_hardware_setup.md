@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/02_hardware_setup.md) | 한국어
 
 # 하드웨어 셋업
 

@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/14_ros2_control_integration.md) | 한국어
 
 # ros2_control 통합
 
@@ -49,7 +49,7 @@ package를 다룹니다. 예제는 로봇의 링크 `my_arm_left_tool0`에 왼�
 - `parent` 인자: 로봇 핸드를 붙일 링크 이름
 - `<origin>`: `parent` 링크 기준의 부착 위치 `xyz` [m]와 회전 `rpy` [rad]
 - `can_interface` 인자: 로봇 핸드가 연결된 CAN interface 이름
-- `hand_model` 인자: `gen2b`는 로봇 핸드를 전달할 때 따로 안내하며, 그 외에는 `gen2`
+- `hand_model` 인자: `gen2b`는 로봇 핸드를 납품할 때 따로 안내하며, 그 외에는 `gen2`
 
 `prefix` 인자는 모델 매크로와 제어 설정 매크로에 같은 값을 줍니다. 다른 인자는 [14.4 매크로 인자](#4-매크로-인자)에
 있습니다.
@@ -145,10 +145,10 @@ ros2 control list_controllers
 
 다음 단계는 다음과 같습니다.
 
-- homing과 첫 명령: [6.4 Homing](06_first_run.md#4-homing)과 [6.5 명령 보내기](06_first_run.md#5-명령-보내기)의
+- homing과 첫 명령: [6.4 Homing](06_first_run.md#4-homing)과 [6.5 명령 발행](06_first_run.md#5-명령-발행)의
   명령어를 사용합니다. 명령은 homing을 마친 뒤 적용됩니다.
 - 정지: [8.2.2 Stop](08_hand_operation.md#22-stop)
-- 로봇의 controller에서 명령 보내기: [15. User controller 작성](15_user_controllers.md)
+- user controller에서 명령 쓰기: [15. User controller 작성](15_user_controllers.md)
 
 ## 4. 매크로 인자
 

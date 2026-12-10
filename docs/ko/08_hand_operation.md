@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/08_hand_operation.md) | 한국어
 
 # 동작 상태 제어
 
@@ -45,14 +45,15 @@ package를 다룹니다. 예제는 왼손과 기본 node 이름을 사용하며 
 | 값 | 상태 | 의미 | 다음 조치 |
 |---|---|---|---|
 | `0` | `Disconnected` | 연결되지 않은 상태 | `ros2 launch` 터미널의 연결 결과를 확인합니다([17.3 실행](17_troubleshooting.md#3-실행)) |
-| `1` | `Connected` | 로봇 핸드의 데이터를 수신만 하고 송신하지 않는 상태. actuator 토크 없음 | `~/run` service를 호출합니다([8.2.1 Run](#21-run)) |
+| `1` | `Connected` | 로봇 핸드의 데이터를 수신만 하고 송신하지 않으며 actuator 토크가 없는 상태 | `~/run` service를 호출합니다([8.2.1 Run](#21-run)) |
 | `2` | `Running` | actuator enable을 확인하고 명령을 송신하는 상태 | homing을 마친 뒤 명령을 발행합니다 |
 | `3` | `Faulted` | SDK가 오류로 통신과 제어를 멈춘 상태 | [8.5 Faulted와 복구](#5-faulted와-복구)대로 복구합니다 |
 
-`aidin_hand2.launch.py`를 실행하면 hardware component가 configure될 때 로봇 핸드에 연결해 `Connected`가 되고,
-activate될 때 제어를 시작해 `Running`이 됩니다. `auto_home` launch 인자가 `true`이면 이어서 homing이
+`aidin_hand2.launch.py`를 실행하면 hardware component가 configure될 때 로봇 핸드에 연결해 `Connected` 상태가 되고,
+activate될 때 제어를 시작해 `Running` 상태가 됩니다. `auto_home` launch 인자가 `true`이면 이어서 homing이
 시작됩니다([8.2.3 Home](#23-home)). `ros2 control` 명령어가 보여 주는 `active` 상태와 `lifecycle` 값은 다른
-것입니다([용어](../../README.ko.md#용어)). 명령을 발행할 수 있는 조건은 [9.3 명령 message](09_commands.md#3-명령-message)에
+것입니다. hardware component는 `active`가 될 때 제어를 시작하고, 그 뒤 `~/stop`이나 fault로 제어가 멈춰도 `active`로
+남으므로 로봇 핸드가 제어 중인지는 `lifecycle` 값으로 확인합니다. 명령을 발행할 수 있는 조건은 [9.3 명령 message](09_commands.md#3-명령-message)에
 있습니다.
 
 ## 2. Service와 action
@@ -94,16 +95,16 @@ ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 ```
 
 `~/run` service, `~/home` action, `~/clear_fault` service가 기다리는 동안 `~/stop` service를 호출하면, 기다리던
-호출은 실패로 끝납니다. service는 `success` 값이 `False`이고 action은 `ABORTED`이며, `message`는
-`[left] cannot home hand: interrupted by a stop request`처럼 시작합니다. error code는 붙지 않습니다. `~/run`·`~/home`이
+호출은 실패로 끝납니다. service는 `success` 값이 `False`이고 action은 `ABORTED`이며, `message` 필드는
+`[left] cannot home hand: interrupted by a stop request`처럼 시작합니다. error code는 붙지 않습니다. `~/run` service와 `~/home` action이
 끊기면 `lifecycle` 값이 `Connected`가 되고, `~/clear_fault`가 끊기면 호출한 상태(`Connected` 또는 `Faulted`)로
-남습니다. 필요하면 `~/stop`이 끝난 뒤 같은 호출을 다시 합니다.
+남습니다. 필요하면 `~/stop` service가 끝난 뒤 같은 호출을 다시 합니다.
 
 다음 동작으로는 로봇 핸드가 정지하지 않습니다. 멈출 때는 `~/stop` service를 호출합니다.
 
 | 동작 | 결과 |
 |---|---|
-| 명령을 보내던 publisher 종료 | 로봇 핸드가 마지막 명령을 유지합니다 |
+| 명령을 발행하던 publisher 종료 | 로봇 핸드가 마지막 명령을 유지합니다 |
 | command controller를 모두 비활성화 | actuator가 enable 상태로 effort `0`을 입력받습니다 |
 | `ros2 launch`를 `Ctrl-C`로 종료 | SDK가 stop을 요청하지만, 실패해도 log에만 남습니다 |
 | `SIGKILL`, 터미널 닫기, 네트워크 단절 | stop이 확인되지 않습니다 |
@@ -115,15 +116,15 @@ ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 
 ### 2.3 Home
 
-homing을 시작하고 끝날 때까지 기다립니다. homing은 각 finger를 hard stop까지 밀어 그 위치를 원점으로 정하는
+homing을 시작하고 끝날 때까지 기다립니다. homing은 각 finger를 hard stop까지 밀어 그 위치를 원점으로 설정하는
 절차입니다. `homing_state` 값이 `Succeeded`가 되기 전에는 명령이 적용되지 않습니다. `Connected` 상태에서 호출하면
-homing이 actuator를 enable하고 `Running` 상태가 되지만, wrapper는 `~/run` service가 성공한 뒤에 명령을 보냅니다.
+homing이 actuator를 enable하고 `Running` 상태가 되지만, wrapper는 `~/run` service가 성공한 뒤에 명령을 송신합니다.
 
 > [!WARNING]
 > finger가 완전히 펴지지 못하게 막혀 있으면 SDK가 막힌 지점을 hard stop으로 인식해, 원점이 어긋난 채
 > `homing_state` 값이 `Succeeded`가 됩니다. homing 전에 주변을 비우고 완료까지 접촉하지 마십시오.
 
-`~/home`은 [`aidin_hand2_msgs/action/Home`](../../aidin_hand2_msgs/action/Home.action) 형식의 action입니다. 다음은
+`~/home` action은 [`aidin_hand2_msgs/action/Home`](../../aidin_hand2_msgs/action/Home.action) 형식입니다. 다음은
 homing을 시작하고 진행 상태를 함께 출력하는 명령어입니다.
 
 ```bash
@@ -138,7 +139,7 @@ homing 중에는 feedback의 `homing_state` 값 `2`(`HOMING_IN_PROGRESS`)가 출
 | `Goal finished with status: SUCCEEDED` | `success: true` | 명령을 발행합니다 |
 | `Goal finished with status: ABORTED` | `success: false`, `message`와 `error_code`에 실패 이유 | [16.6 E5xx Actuator](16_error_messages.md#6-e5xx-actuator)의 E504 조치를 따른 뒤 다시 호출합니다 |
 
-다른 `~/home` goal이 진행 중일 때 보낸 goal은 거부됩니다. action의 cancel 요청도 거부되므로, homing을 멈추려면 `~/stop`
+다른 `~/home` goal이 진행 중일 때 요청한 goal은 거부됩니다. action의 cancel 요청도 거부되므로, homing을 멈추려면 `~/stop`
 service를 호출합니다([8.2.2 Stop](#22-stop)). 멈춘 homing의 goal은 `ABORTED`로 끝납니다.
 
 `auto_home` launch 인자가 `true`(기본값)이면, homing을 마치지 않은 상태에서 실행하거나 `~/run` service를 호출할 때
@@ -158,7 +159,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --field homing_st
 ### 2.4 Clear fault
 
 `Faulted` 상태에서 호출하면 통신을 다시 연결하고 actuator 오류를 해제합니다. 성공하면 `lifecycle` 값이
-`Connected`가 되고 `homing_state` 값이 `NotRun`이 되므로, 다시 제어하려면 `~/run` service를 호출하고 homing을 다시
+`Connected` 상태가 되고 `homing_state` 값이 `NotRun`이 되므로, 다시 제어하려면 `~/run` service를 호출하고 homing을 다시
 합니다([8.5 Faulted와 복구](#5-faulted와-복구)).
 
 ```bash
@@ -188,7 +189,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
 | `actuator_health` | `ActuatorHealth[]` | actuator마다의 상태 | `issue`·`actuator_error_code` 모두 `0` | [8.3.1 Actuator 상태](#31-actuator-상태) |
 | `comms_health` | `CommsHealth` | 프레임마다의 수신·송신 상태 | 모두 `1`(`COMMS_OK`) | [8.3.2 통신 상태](#32-통신-상태) |
 | `loop_health` | `LoopHealth` | 제어·통신 루프의 상태 | `period_ms` 2 ms 근처 | [8.3.3 제어·통신 루프](#33-제어통신-루프) |
-| `rejected_command_count` | `uint64` | target에 NaN·Inf나 범위 밖의 값이 있어 거부된 명령 수 | 늘지 않음 | [16.2 E1xx 인자와 설정](16_error_messages.md#2-e1xx-인자와-설정) |
+| `rejected_command_count` | `uint64` | target에 NaN·Inf나 범위 밖의 값이 있어 거부된 명령 수 | 증가하지 않는 상태 | [16.2 E1xx 인자와 설정](16_error_messages.md#2-e1xx-인자와-설정) |
 
 `alert` 값은 다음 경우에 `0`이 아닙니다.
 
@@ -251,7 +252,7 @@ effort는 `0`을 송신합니다. 언제 `Faulted` 상태가 되는지는 `actua
 |---|---|---|
 | `cycles` | `uint64` | 제어·통신 루프가 실행한 cycle 수 |
 | `deadline_misses` | `uint64` | 계산 시간이 제어 주기(2 ms)를 넘긴 cycle 수 |
-| `period_ms` | `float64` | 최근 1초 동안 cycle 시작 사이의 평균 간격 [ms] |
+| `period_ms` | `float64` | 최근 1 s 동안 cycle 시작 사이의 평균 간격 [ms] |
 | `compute_ms` | `float64` | 마지막 cycle의 계산 시간 [ms] |
 
 `deadline_misses` 값이 계속 늘면 [3. 실시간 설정](03_real_time_kernel_setup.md)과 `rt_cpu_affinity` launch
@@ -264,9 +265,9 @@ effort는 `0`을 송신합니다. 언제 `Faulted` 상태가 되는지는 `actua
 
 | 값 | `actuator_safety_policy` | `tactile_safety_policy` |
 |---|---|---|
-| `safe`(기본값) | actuator 오류가 있으면 `~/run`·`~/home`을 거부. `Running` 중 actuator 오류가 3번째로 발생하거나 100 ms 안에 해제되지 않으면 `Faulted`. `UnderVoltageError`는 세지 않음 | tactile 프레임이 끊겨 있으면 `~/run`·`~/home`을 거부 |
+| `safe`(기본값) | actuator 오류가 있으면 `~/run`·`~/home`을 거부하고, `Running` 중 actuator 오류가 3번째로 발생하거나 100 ms 안에 해제되지 않으면 `Faulted` 상태로 전환. `UnderVoltageError`는 횟수에서 제외 | tactile 프레임이 끊겨 있으면 `~/run`·`~/home`을 거부 |
 | `strict_safe` | `safe`와 같고 `UnderVoltageError`도 셈 | `safe`와 같고, `Running` 중 tactile 프레임이 끊기면 `Faulted` |
-| `loose_safe` | actuator 오류가 있어도 계속 운전 | tactile 프레임을 기다리지 않음 |
+| `loose_safe` | actuator 오류가 있어도 계속 운전 | tactile 프레임을 기다리지 않는 동작 |
 
 > [!WARNING]
 > `actuator_safety_policy`가 `loose_safe`이면 actuator 오류가 반복되어도 로봇 핸드가 멈추지 않습니다. 개발과 하드웨어

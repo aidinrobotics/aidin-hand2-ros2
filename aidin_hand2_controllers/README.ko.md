@@ -8,7 +8,7 @@
 
 ## Command controller
 
-한 손에 하나만 active로 둡니다. 목표는 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message로 보냅니다.
+한 손에 하나만 active로 둡니다. 목표는 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message로 발행합니다.
 
 | Plugin | Controller | 역할 | 문서 |
 |---|---|---|---|

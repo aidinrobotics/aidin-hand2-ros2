@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/16_error_messages.md) | 한국어
 
 # 오류 메시지와 조치
 
@@ -40,7 +40,7 @@ error code가 붙은 메시지는 다음 두 모양입니다.
 |---|---|
 | `~/run`·`~/stop`·`~/clear_fault`·`~/get_tactile_bias` service 응답 | `success` 값이 `False`이고 `message` 값이 첫째 모양 |
 | `~/home` action의 result | `success` 값이 `false`이고 `message` 값이 첫째 모양, `error_code` 값이 error code의 숫자 |
-| `~/set_tactile_bias`·`~/reset_tactile_bias` service 응답 | `success` 값이 `False`. 원인은 log에 둘째 모양으로 남음 |
+| `~/set_tactile_bias`·`~/reset_tactile_bias` service 응답 | `success` 값이 `False`. 원인은 log에 둘째 모양으로 기록 |
 | `ros2 launch` 터미널과 `/rosout` topic | hardware component의 configure(연결)·activate(제어 시작) 실패는 첫째 모양, SDK가 남기는 줄은 둘째 모양 |
 | `hand_diagnostics` topic의 `error_code` 필드 | `Faulted` 상태로 만든 원인의 error code. `Faulted`가 아니면 `0` |
 
@@ -54,7 +54,7 @@ log의 logger 이름은 hardware component의 이름(`left_hand_control`·`right
 
 - 아래 error code별 메시지는 `[<side>]`를 빼고 error code부터 적습니다.
 - error code마다 원인·상태·조치를 적고, 호출마다 다르면 "`~/stop` service가 실패한 경우"처럼 나눠 적습니다.
-- SDK가 같은 거부를 반복하면 같은 error code의 줄은 10초에 한 번만 남고, 그 사이에 남지 않은 횟수가
+- SDK가 같은 거부를 반복하면 같은 error code의 줄은 10 s에 한 번만 남고, 그 사이에 남지 않은 횟수가
   `(<n> more since the last line)`으로 붙습니다.
 
 ### 1.2 Error code 범위
@@ -71,7 +71,7 @@ log의 logger 이름은 hardware component의 이름(`left_hand_control`·`right
 | E6xx | SDK의 제어·통신 루프 |
 | E9xx | 예상하지 못한 오류. SDK 내부 오류 |
 
-error code별 조치로 해결되지 않거나 같은 오류가 반복되면 [17.1 로그](17_troubleshooting.md#1-로그)를 보내
+error code별 조치로 해결되지 않거나 같은 오류가 반복되면 [17.1 로그](17_troubleshooting.md#1-로그)를 첨부해
 문의해 주십시오. SDK 내부 오류라고 적힌 error code와 이 문서에 없는 error code는 바로 문의해 주십시오.
 
 ### 1.3 Faulted에서 거부된 호출
@@ -133,9 +133,9 @@ E1xx로 실패한 호출은 상태를 변경하지 않습니다. launch 인자�
 [E112] cannot set command: target contains NaN/Inf or a value out of range
 ```
 
-- 원인: `{side}_actuator_position_controller`에 `int32` 범위 밖의 명령 값을 보냄
+- 원인: `{side}_actuator_position_controller`에 `int32` 범위 밖의 명령 값을 발행함
 - 상태: 그 명령은 적용되지 않고 직전 명령이 계속 송신됩니다. `hand_diagnostics` topic의 `rejected_command_count` 필드가 1 증가하고, log에는 warn level로 남습니다
-- 조치: 명령 값을 `int32` 범위 안에서 보냅니다([9.3 명령 message](09_commands.md#3-명령-message))
+- 조치: 명령 값을 `int32` 범위 안에서 발행합니다([9.3 명령 message](09_commands.md#3-명령-message))
 
 ## 3. E2xx 호출 순서
 
@@ -191,7 +191,7 @@ E3xx는 hardware component의 configure나 `Faulted` 상태에서 호출한 `~/c
 [E304] cannot connect hand: kernel or interface '<name>' is not configured for CAN-FD (CAN_RAW_FD_FRAMES)
 ```
 
-- 원인: kernel이 CAN socket의 CAN FD 옵션(`CAN_RAW_FD_FRAMES`)을 받아들이지 않음
+- 원인: kernel이 CAN socket의 CAN FD 옵션(`CAN_RAW_FD_FRAMES`)을 허용하지 않음
 - 조치: [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)의 명령어로 interface가 CAN FD(`<FD>`)로 설정되어 있는지 확인합니다
 
 ```text
@@ -233,14 +233,14 @@ E4xx는 PC와 로봇 핸드 사이의 통신이 끊겼다는 뜻입니다. 먼�
 1. 로봇 핸드 전원이 켜져 있는지
 2. CAN cable이 연결되어 있는지
 3. [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)의 명령어로 interface가 CAN FD(`<FD>`)로 설정되어 있는지. 아니면 [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)대로 다시 `up` 상태로 전환
-4. `{side}_hand_interface` launch 인자로 준 interface에 그 쪽 로봇 핸드가 연결되어 있는지. SDK는 hardware component의 `hand_side`로 정한 쪽의 데이터만 받습니다([17.3.2 Hardware component가 active 상태가 되지 않음](17_troubleshooting.md#32-hardware-component가-active-상태가-되지-않음))
+4. `{side}_hand_interface` launch 인자로 지정한 interface에 그 쪽 로봇 핸드가 연결되어 있는지. SDK는 hardware component의 `hand_side` 필드로 지정한 쪽의 데이터만 수신합니다([17.3.2 Hardware component가 active 상태가 되지 않음](17_troubleshooting.md#32-hardware-component가-active-상태가-되지-않음))
 
 통신을 복구한 뒤 error code별로 적힌 호출을 다시 하십시오. 확인하는 절차는
 [17.3.2 Hardware component가 active 상태가 되지 않음](17_troubleshooting.md#32-hardware-component가-active-상태가-되지-않음)에 있습니다.
 
 > [!WARNING]
 > 통신이 끊긴 동안에는 SDK가 stop을 송신할 수 없으므로, 로봇 핸드 전원이 켜져 있으면 actuator가
-> 마지막으로 받은 명령을 그대로 유지합니다.
+> 마지막으로 수신한 명령을 유지합니다.
 
 ---
 
@@ -249,7 +249,7 @@ E4xx는 PC와 로봇 핸드 사이의 통신이 끊겼다는 뜻입니다. 먼�
 [E401] cannot connect hand: no <frames> frames from <name> within 10 s
 ```
 
-- 원인: hardware component의 configure가 10초 안에 필요한 데이터를 받지 못함. 첫 줄은 이 로봇 핸드의 데이터를 하나도 받지 못한 경우, 둘째 줄은 일부만 받은 경우이고 `<frames>`는 오지 않은 데이터의 종류 이름과 CAN ID입니다. 필요한 데이터는 `connection_mode`·`tactile_safety_policy` launch 인자로 정해집니다
+- 원인: hardware component의 configure가 10 s 안에 필요한 데이터를 수신하지 못함. 첫 줄은 이 로봇 핸드의 데이터를 하나도 수신하지 못한 경우, 둘째 줄은 일부만 수신한 경우이고 `<frames>`는 오지 않은 데이터의 종류 이름과 CAN ID입니다. 필요한 데이터는 `connection_mode`·`tactile_safety_policy` launch 인자 값에 따라 다릅니다
 - configure가 실패한 경우: 원인을 해결한 뒤 `ros2 launch`를 다시 실행합니다
 - `~/clear_fault` service가 실패한 경우: 메시지는 `cannot clear fault`로 시작하고, `lifecycle` 값은 이 error code를 원인으로 한 `Faulted`로 남습니다. `~/clear_fault` service를 다시 호출합니다
 - tactile 센서가 없거나 끈 로봇 핸드: `connection_mode:=tactile_excluded`나 `tactile_safety_policy:=loose_safe`로 실행합니다([8.4 안전 정책](08_hand_operation.md#4-안전-정책))
@@ -263,13 +263,13 @@ E4xx는 PC와 로봇 핸드 사이의 통신이 끊겼다는 뜻입니다. 먼�
 - 상태: `Faulted`가 되고 `error_code` 필드 값은 `402`입니다. 확인하지 못한 actuator의 `issue`는 `4`(`ISSUE_STOP_UNCONFIRMED`)입니다
 - `~/stop` service가 실패한 경우: 응답의 `message` 값이 위 메시지입니다. 통신을 복구한 뒤 `~/clear_fault` service를 호출하고, 바로 복구할 수 없으면 로봇 핸드 전원을 내립니다
 - `ros2 launch`를 종료할 때 실패한 경우: log에 `cannot stop hand`나 `cannot disconnect hand`로 시작하는 같은 메시지가 남습니다. 로봇 핸드 전원을 내립니다
-- `~/run`·`~/home`이 실패해 SDK가 송신한 stop을 확인하지 못한 경우: 원래 실패 메시지 뒤에 `, then stop not confirmed (CAN communication failed)`가 붙고 error code는 E402입니다
+- `~/run` service와 `~/home` action이 실패해 SDK가 송신한 stop을 확인하지 못한 경우: 원래 실패 메시지 뒤에 `, then stop not confirmed (CAN communication failed)`가 붙고 error code는 E402입니다
 
 ```text
 [E403] communication lost (no <frames>)
 ```
 
-- 원인: 제어·통신 루프가 actuator 데이터 한 종류를 100 ms 동안 받지 못해 `lifecycle` 값을 `Faulted`로 바꿈. `Connected`와 `Running` 모두에서 일어납니다. `<frames>`는 수신이 끊긴 데이터의 종류 이름과 CAN ID입니다. `tactile_safety_policy` launch 인자가 `strict_safe`이면 `Running`에서 tactile 데이터 수신이 끊겨도 SDK가 같은 줄을 남깁니다
+- 원인: 제어·통신 루프가 actuator 데이터 한 종류를 100 ms 동안 수신하지 못해 `lifecycle` 값을 `Faulted`로 바꿈. `Connected`와 `Running` 모두에서 일어납니다. `<frames>`는 수신이 끊긴 데이터의 종류 이름과 CAN ID입니다. `tactile_safety_policy` launch 인자가 `strict_safe`이면 `Running`에서 tactile 데이터 수신이 끊겨도 SDK가 같은 줄을 남깁니다
 - 상태: `Faulted`이고 `error_code` 필드 값은 `403`입니다
 - 조치: 통신을 복구한 뒤 `~/clear_fault` service를 호출합니다
 
@@ -311,7 +311,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once --field ac
 [E501] cannot <action>: actuators not responding (<list>)
 ```
 
-- 원인: `~/run`·`~/clear_fault` service나 `~/home` action을 호출했는데, 연결 뒤 1초가 지나도 데이터를 한 번도 송신하지 않은 actuator가 있음. `<list>`는 그 actuator 인덱스이고, 그 actuator의 `issue`는 `1`(`ISSUE_NO_RESPONSE`)입니다
+- 원인: `~/run`·`~/clear_fault` service나 `~/home` action을 호출했는데, 연결 뒤 1 s가 지나도 데이터를 한 번도 송신하지 않은 actuator가 있음. `<list>`는 그 actuator 인덱스이고, 그 actuator의 `issue`는 `1`(`ISSUE_NO_RESPONSE`)입니다
 - 상태: 호출은 상태를 변경하지 않습니다. `~/clear_fault` service가 `Faulted`에서 실패하면 이 error code를 원인으로 한 `Faulted`로 남습니다
 - 조치: 로봇 핸드 전원을 켠 직후라면 잠시 뒤 다시 호출합니다. 고장 난 actuator를 빼고 사용하려면 그 actuator 인덱스를 `{side}_hand_disabled_actuators` launch 인자로 주고 `ros2 launch`를 다시 실행합니다
 
@@ -357,7 +357,7 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once --field ac
 - 상태: `Faulted`가 되고 `error_code` 필드 값은 `505`입니다. 확인하지 못한 actuator의 `issue`는 `4`(`ISSUE_STOP_UNCONFIRMED`)입니다
 - `~/stop` service가 실패한 경우: 응답의 `message` 값이 위 메시지입니다. `~/clear_fault` service를 호출하거나 로봇 핸드 전원을 내립니다
 - `ros2 launch`를 종료할 때 실패한 경우: log에 `cannot stop hand`나 `cannot disconnect hand`로 시작하는 같은 메시지가 남습니다. 로봇 핸드 전원을 내립니다
-- `~/run`·`~/home`이 실패해 SDK가 stop을 보냈지만 actuator가 1000 ms 안에 stop 상태가 되지 않은 경우: 원래 실패 메시지 뒤에 `, then actuators did not stop within 1000 ms`가 붙고 error code는 E505입니다
+- `~/run` service와 `~/home` action이 실패해 SDK가 stop을 송신했지만 actuator가 1000 ms 안에 stop 상태가 되지 않은 경우: 원래 실패 메시지 뒤에 `, then actuators did not stop within 1000 ms`가 붙고 error code는 E505입니다
 
 > [!WARNING]
 > stop을 확인하지 못한 채 끝나면 로봇 핸드가 마지막 명령을 그대로 유지할 수 있습니다.
@@ -375,7 +375,7 @@ actuator <index> <error> for <ms> ms
 [E506] cannot clear fault: actuator errors not cleared (<list>)
 ```
 
-- 원인: `~/clear_fault` service가 1초 안에 actuator 오류를 해제하지 못함. `actuator_safety_policy` launch 인자가 허용하는 오류만 남았으면 warn 줄을 남기고 성공합니다
+- 원인: `~/clear_fault` service가 1 s 안에 actuator 오류를 해제하지 못함. `actuator_safety_policy` launch 인자가 허용하는 오류만 남았으면 warn 줄을 남기고 성공합니다
 - 상태: `Connected`에서 호출했으면 `Connected`로, `Faulted`에서 호출했으면 이 error code를 원인으로 한 `Faulted`로 남습니다. 남은 actuator의 `issue`는 `10`(`ISSUE_ERROR_CLEAR_FAILED`)입니다
 - 조치: 오류 원인을 해결한 뒤 `~/clear_fault` service를 다시 호출합니다
 

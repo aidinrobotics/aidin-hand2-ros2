@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/11_tactile_sensors.md) | 한국어
 
 # Tactile 센서
 
@@ -79,7 +79,7 @@ raw 값으로 되돌리려면 `~/reset_tactile_bias` service를 호출합니다.
 ros2 service call /left_hand_control/reset_tactile_bias std_srvs/srv/Trigger
 ```
 
-bias는 `~/reset_tactile_bias` service를 호출할 때까지 유지되며 `~/stop`과 `~/clear_fault` 뒤에도 남습니다.
+bias는 `~/reset_tactile_bias` service를 호출할 때까지 유지되며 `~/stop` service와 `~/clear_fault` service 뒤에도 남습니다.
 `ros2 launch`를 다시 실행하면 bias가 없는 상태로 시작합니다.
 
 ### 2.2 Bias 읽기

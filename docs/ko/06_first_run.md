@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/06_first_run.md) | 한국어
 
 # 첫 실행
 
@@ -17,7 +17,7 @@ package를 다룹니다. 예제는 왼손과 CAN interface `can0`을 사용하�
 &nbsp;&nbsp;[**2. 실행**](#2-실행)<br>
 &nbsp;&nbsp;[**3. 상태 확인**](#3-상태-확인)<br>
 &nbsp;&nbsp;[**4. Homing**](#4-homing)<br>
-&nbsp;&nbsp;[**5. 명령 보내기**](#5-명령-보내기)<br>
+&nbsp;&nbsp;[**5. 명령 발행**](#5-명령-발행)<br>
 &nbsp;&nbsp;[**6. 정지**](#6-정지)
 
 ## 1. 호스트 확인
@@ -46,7 +46,7 @@ candump -n 5 can0                                     # 0x2xx → 왼손, 0x1xx 
 `hand_bringup.yaml`은 양손을 `can0`·`can1`에 `auto_home=true`로 실행하므로, 첫 실행에서는 왼손만
 homing 없이 실행하도록 명령어에 인자를 줍니다.
 
-`gen2b`는 로봇 핸드를 전달할 때 따로 안내하며, 그 외에는 `gen2`를 씁니다. 기본값이 `gen2`이므로 `gen2`는
+`gen2b`는 로봇 핸드를 납품할 때 따로 안내하며, 그 외에는 `gen2`를 씁니다. 기본값이 `gen2`이므로 `gen2`는
 `left_hand_model` 인자 없이 실행합니다. `gen2b`로 안내받았으면 아래 명령어에 `left_hand_model:=gen2b` 인자를
 추가하십시오.
 
@@ -76,7 +76,7 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 
 ## 3. 상태 확인
 
-다른 터미널에서 확인합니다. hardware component와 controller의 뜻은 [용어](../../README.ko.md#용어)에
+다른 터미널에서 확인합니다. hardware component와 controller의 뜻은 [ros2_control 문서](https://control.ros.org/humble/doc/getting_started/getting_started.html)에
 있습니다.
 
 ```bash
@@ -109,8 +109,8 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
 | `homing_state` | `0`(`HOMING_NOT_RUN`) |
 | `actuator_health`의 `issue` | 16개 모두 `0`(`ISSUE_NONE`) |
 
-`lifecycle` 값의 뜻은 [8.1 Lifecycle](08_hand_operation.md#1-lifecycle)에, `active` 상태의 뜻은
-[용어](../../README.ko.md#용어)에 있습니다.
+`lifecycle` 값의 뜻과 `ros2 control`이 보여 주는 `active` 상태와의 차이는
+[8.1 Lifecycle](08_hand_operation.md#1-lifecycle)에 있습니다.
 
 `loop_health.cycles` 필드는 제어·통신 루프가 지금까지 실행한 cycle 수입니다. 다음 명령어로 값이 증가하는지
 확인하고 `Ctrl-C`로 종료합니다.
@@ -143,14 +143,14 @@ homing 중에는 feedback의 `homing_state` 값 `2`(`HOMING_IN_PROGRESS`)가 출
 `Goal finished with status: ABORTED`이면 명령을 발행하지 마십시오. result의 `message`·`error_code` 필드에 실패 이유가
 있고, 실패했을 때의 조치는 [8.2.3 Home](08_hand_operation.md#23-home)에 있습니다.
 
-## 5. 명령 보내기
+## 5. 명령 발행
 
 > [!NOTE]
 > SDK는 joint 목표를 finger별 동작 범위로 투영한 뒤 적용합니다. 범위 모델은 SDK 문서의
 > [Joint 동작 범위](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/12_workspace_limits.md)에 있습니다.
 
-[`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) 하나에 active joint 16개의 이름과 목표 각도[rad]를 모두 담아 전송합니다. 다음은
-grasp 자세를 왼손에 보내는 예입니다.
+[`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) 하나에 active joint 16개의 이름과 목표 각도[rad]를 모두 포함해 발행합니다. 다음은
+왼손에 grasp 자세를 발행하는 예입니다.
 
 ```bash
 ros2 topic pub --once \
@@ -204,7 +204,7 @@ ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 
 | Error code | 의미 | 조치 |
 |---|---|---|
-| `E402`·`E505` | stop 실패. `lifecycle` 값이 `Faulted`가 되고, actuator가 마지막 명령을 유지하고 있을 수 있음 | 로봇 핸드의 전원을 차단합니다([16.5 E4xx 통신](16_error_messages.md#5-e4xx-통신)) |
+| `E402`·`E505` | stop 실패. `lifecycle` 값이 `Faulted`가 되고, actuator가 마지막 명령을 유지하고 있을 수 있는 상태 | 로봇 핸드의 전원을 차단합니다([16.5 E4xx 통신](16_error_messages.md#5-e4xx-통신)) |
 | 그 밖의 번호 | `Faulted` 상태에서 호출 | [8.5 Faulted와 복구](08_hand_operation.md#5-faulted와-복구)를 따릅니다 |
 
 `ros2 launch`는 실행한 터미널에서 `Ctrl-C`로 종료합니다.
@@ -213,7 +213,7 @@ ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 
 - [7. Launch 파일과 설정](07_launch_and_configuration.md): launch 인자, 설정 파일, 양손 실행
 - [8. 동작 상태 제어](08_hand_operation.md): run·stop, homing, 종료, fault와 복구
-- [9. 제어 모드와 명령](09_commands.md): controller 고르기와 전환, controller별 명령과 설정
+- [9. 제어 모드와 명령](09_commands.md): controller 선택과 전환, controller별 명령과 설정
 - [10. 상태 정보](10_state.md): topic, message 필드, tactile
 
 기존 로봇에 로봇 핸드를 추가할 때는 [14. ros2_control 통합](14_ros2_control_integration.md)로 진행하십시오.

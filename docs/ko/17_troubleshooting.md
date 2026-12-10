@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/17_troubleshooting.md) | 한국어
 
 # 문제 해결
 
@@ -30,7 +30,7 @@ ROS 2와 워크스페이스 환경을 적용한 뒤 실행합니다([5.4 설치 
 `launch.log` 파일에 남깁니다. SDK도 `~/.aidin_hand/log` 폴더에 실행마다 log 파일을 남기며, 파일 이름은
 `ros2_control_node_`로 시작합니다. `Faulted` 상태가 된 순간의 Diagnostics 표도 이 파일에 기록됩니다.
 
-문의할 때는 문제가 난 시각의 `launch.log` 파일과 SDK log 파일을 그대로 보내 주십시오. 더 자세한 log가 필요하면 `log_level`
+문의할 때는 문제가 난 시각의 `launch.log` 파일과 SDK log 파일을 그대로 첨부해 주십시오. 더 자세한 log가 필요하면 `log_level`
 launch 인자를 `debug`로 주고 다시 실행합니다([7.2.1 인자 목록](07_launch_and_configuration.md#21-인자-목록)).
 
 ## 2. 빌드와 설치
@@ -56,7 +56,7 @@ grep '^set(PACKAGE_VERSION ' /usr/local/lib/cmake/aidin_hand2/aidin_hand2ConfigV
 | 결과 | 조치 |
 |---|---|
 | `No such file or directory` | [5.2 SDK 설치](05_installation.md#2-sdk-설치)대로 `sudo ./sdk/install.sh`를 실행합니다 |
-| `1.`로 시작하지 않는 버전 | wrapper 저장소 root에서 `sudo ./sdk/install.sh --force`로 저장소에 담긴 SDK를 설치합니다 |
+| `1.`로 시작하지 않는 버전 | wrapper 저장소 root에서 `sudo ./sdk/install.sh --force`로 저장소에 포함된 SDK를 설치합니다 |
 
 설치한 뒤 `colcon build`를 다시 실행합니다.
 
@@ -69,7 +69,7 @@ grep '^set(PACKAGE_VERSION ' /usr/local/lib/cmake/aidin_hand2/aidin_hand2ConfigV
 | `Run with sudo: sudo ./sdk/install.sh` | `sudo`를 붙여 다시 실행합니다 |
 | `SDK <installed> in /usr/local is newer than <bundled>. Run with --force to replace it.` | 설치된 SDK가 1.x이면 그대로 사용합니다. 2.0 이상이면 `--force`를 붙여 다시 실행합니다 |
 | `No SDK for <arch> in <dir>, only for x86_64 and aarch64` | 저장소에는 x86_64·aarch64용 SDK만 있습니다. [5.5 직접 빌드한 SDK 사용](05_installation.md#5-직접-빌드한-sdk-사용)대로 SDK를 빌드해 설치합니다 |
-| `Usage: sudo ./sdk/install.sh [--force]` | `sdk/install.sh`는 `--force` 인자 하나만 받습니다 |
+| `Usage: sudo ./sdk/install.sh [--force]` | `sdk/install.sh`는 `--force` 인자 하나만 입력받습니다 |
 
 ## 3. 실행
 
@@ -114,12 +114,12 @@ error code의 백의 자리로 점검 대상을 나눕니다.
 
 | error code | 의미 | 조치 |
 |---|---|---|
-| E3xx | CAN interface를 열지 못함 | 아래 CAN 연결 확인의 `can0` 상태를 점검합니다 |
-| E4xx | 로봇 핸드와 통신하지 못함 | 로봇 핸드 전원을 확인하고 아래 CAN 연결 확인의 데이터 수신을 점검합니다 |
+| E3xx | CAN interface를 열지 못한 경우 | 아래 CAN 연결 확인의 `can0` 상태를 점검합니다 |
+| E4xx | 로봇 핸드와 통신하지 못한 경우 | 로봇 핸드 전원을 확인하고 아래 CAN 연결 확인의 데이터 수신을 점검합니다 |
 | 그 밖의 error code | error code마다 다름 | [16. 오류 메시지와 조치](16_error_messages.md)에서 찾습니다 |
 
 CAN 연결은 [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)의 절차로 확인합니다. `candump`는 프레임
-5개를 받으면 끝나고, 프레임이 오지 않으면 `Ctrl-C`로 종료합니다.
+5개를 수신하면 끝나고, 프레임이 오지 않으면 `Ctrl-C`로 종료합니다.
 
 ```bash
 ip -details -statistics link show can0
@@ -131,14 +131,14 @@ candump -n 5 can0
 
 | 증상 | 원인 | 조치 |
 |---|---|---|
-| `can0`가 없거나, `DOWN` 상태이고 `<FD>`가 없음 | USB to CAN FD adapter를 뺐다가 다시 꽂아 bitrate와 CAN FD 설정이 사라짐 | [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)의 명령어를 다시 실행하고, [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)으로 interface 이름과 왼손·오른손 대응을 다시 확인합니다 |
+| `can0`가 없거나, `DOWN` 상태이고 `<FD>`가 없는 상태 | USB to CAN FD adapter를 뺐다가 다시 꽂아 bitrate와 CAN FD 설정이 사라진 경우 | [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)의 명령어를 다시 실행하고, [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)으로 interface 이름과 왼손·오른손 대응을 다시 확인합니다 |
 | `state`가 `BUS-OFF` | bus 오류가 쌓여 CAN controller가 송수신을 멈춤 | CAN cable 연결과 termination을 점검한 뒤 [4.1.3 Interface 활성화](04_can_fd_setup.md#13-interface-활성화)의 명령어를 다시 실행합니다 |
 | `state`가 `ERROR-PASSIVE`이거나 `berr-counter`가 계속 오름 | CAN cable 연결·termination·bitrate 문제 | CAN cable 연결, termination, bitrate를 점검합니다 |
-| 프레임이 들어오지 않음 | 로봇 핸드 전원이 꺼졌거나 CAN cable이 빠짐 | 전원과 CAN cable 연결을 점검합니다 |
+| 프레임이 들어오지 않는 경우 | 로봇 핸드 전원이 꺼졌거나 CAN cable이 빠진 경우 | 전원과 CAN cable 연결을 점검합니다 |
 | 다른 쪽의 ID가 들어옴(`can0`의 왼손 설정에 `0x1xx`) | interface와 로봇 핸드의 대응이 바뀜 | 아래 예시대로 확인한 대응을 launch 인자로 줍니다 |
 
 `left_hand_interface` launch 인자로 준 interface에는 왼손이, `right_hand_interface` launch 인자로 준 interface에는 오른손이
-연결되어 있어야 합니다. 기본값은 `left_hand_interface`가 `can0`, `right_hand_interface`가 `can1`입니다. 두 로봇 핸드가
+연결되어 있어야 합니다. 기본값은 `left_hand_interface` 인자가 `can0`, `right_hand_interface` 인자가 `can1`입니다. 두 로봇 핸드가
 반대로 연결되어 있거나, adapter를 다시 꽂거나 재부팅해 interface 이름이 바뀌면 configure가 다음 문구로 실패합니다.
 
 ```text

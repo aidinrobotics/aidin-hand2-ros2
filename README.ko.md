@@ -1,6 +1,11 @@
 <div align="center">
 
-<a href="https://www.aidinrobotics.co.kr/"><img height="240" src="docs/assets/readme/aidin_hand2_logo.webp" alt="AIDIN Hand Gen2, AIDIN Robotics"></a>
+<a href="https://www.aidinrobotics.co.kr/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/aidin_robotics_logo_dark.png">
+    <img width="640" src="docs/assets/readme/aidin_robotics_logo_light.png" alt="AIDIN ROBOTICS">
+  </picture>
+</a>
 
 <h1>AIDIN Hand Gen2 ROS 2</h1>
 
@@ -43,58 +48,15 @@
   <img src="docs/assets/readme/architecture.svg" alt="아키텍처">
 </picture>
 
-사용자 node가 명령을 보내는 경로는 2가지입니다.
+사용자 node가 명령을 발행하는 경로는 2가지입니다. command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html)를 발행하는 방법([명령 message](docs/ko/09_commands.md#3-명령-message))과, user controller를 만들어 직접 정의한 topic으로 발행하는 방법([User controller 작성](docs/ko/15_user_controllers.md))입니다. 어느 경로든 한 손에 active인 command controller는 하나입니다.
 
-- command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 직접 보냅니다. 이름 대조 규칙과
-  읽는 필드·단위는 [명령 message](docs/ko/09_commands.md#3-명령-message)에 있습니다.
-- user controller를 만들어 직접 정의한 topic과 message로 보냅니다. reference 이름과 mode 전환 순서는
-  [명령 경로](docs/ko/15_user_controllers.md#1-명령-경로)에 있습니다.
+상태는 `/joint_states`, `~/hand_state`, `~/hand_diagnostics`, `~/controller_config` topic으로 읽습니다([상태 정보](docs/ko/10_state.md)). `~`는 topic이나 service를 제공하는 node의 이름이고, `~/cmd` topic은 `/left_joint_position_controller/cmd`가 됩니다.
 
-어느 경로든 한 손에 active인 command controller는 하나입니다.
+이 문서는 ros2_control의 controller_manager, hardware component, controller 개념을 씁니다. 개념은 [Getting Started](https://control.ros.org/humble/doc/getting_started/getting_started.html)에, chained mode와 reference interface는 [Controller Chaining](https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/controller_chaining.html)에, spawner는 [controller_manager](https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/userdoc.html)에 있습니다.
 
-user controller는 controller_manager 안에서 작동하기 때문에 actuator 위치·joint 각도·tactile 같은 상태를
-topic이 아니라 state interface로 같은 cycle 안에서 읽을 수 있습니다. `aidin_hand2_examples` package는
-user controller skeleton을 제공합니다. 읽을 수 있는 state interface 목록과 실행 절차는
-[User controller 작성](docs/ko/15_user_controllers.md)에 있습니다.
+## 핸드 뷰어
 
-user node는 상태를 `/joint_states`, `~/hand_state`, `~/hand_diagnostics`, `~/controller_config` topic으로 읽습니다. `~`는
-topic이나 service를 제공하는 node의 이름입니다. 예를 들어 `~/cmd` topic은 `/left_joint_position_controller/cmd`가 됩니다.
-effort 상한, filter·stiffness, workspace clamp 방식은 hardware node의 ROS parameter로 설정합니다.
-
-## 용어
-
-문서 전체가 쓰는 ros2_control 용어입니다. 처음 보신다면 여기서 뜻을 확인하고 읽으십시오. 자세한
-정의는 [ros2_control 문서](https://control.ros.org/humble/index.html)에 있습니다.
-
-| 용어 | 의미 |
-|---|---|
-| controller_manager | controller를 load·unload하고 매 cycle 실행하는 node입니다. 이 wrapper에서는 `aidin_hand2.launch.py`가 띄웁니다 |
-| hardware component | 하드웨어와 통신하며 상태를 읽고 목표값을 쓰는 plugin입니다. 로봇 핸드마다 하나씩 있고 이름은 `{side}_hand_control`입니다 |
-| hardware node | hardware component가 띄우는 node입니다. `~/run`·`~/stop`·`~/clear_fault`·`~/set_tactile_bias`·`~/reset_tactile_bias`·`~/get_tactile_bias` service, `~/home` action, effort·filter·stiffness·workspace clamp parameter를 제공합니다 |
-| controller | hardware component 위에서 매 cycle 실행되어 목표값을 만들거나 관측값을 발행합니다 |
-| broadcaster | 목표값을 만들지 않고 관측값만 topic으로 발행하는 controller입니다 |
-| `unconfigured` · `inactive` · `active` | ROS 2 managed node의 상태 이름이고 controller와 hardware component가 각각 가집니다. controller가 `active`면 매 cycle 실행됩니다. hardware component는 `active`가 될 때 로봇 핸드의 제어를 시작하고, 그 뒤 `~/stop`이나 fault로 제어가 멈춰도 `active`로 남으므로, 로봇 핸드가 실제로 제어 중인지는 `lifecycle` 필드로 확인합니다. `inactive`는 configure되었지만 실행되지 않는 상태이며 `unconfigured`는 configure 전 상태입니다 |
-| command interface | controller가 목표값을 쓰는 자리입니다. 한 번에 하나의 controller만 점유할 수 있습니다 |
-| state interface | 관측값을 읽는 자리입니다. 여럿이 함께 읽을 수 있습니다 |
-| reference interface | command controller가 user controller에게 열어 주는 입력입니다. command controller는 user controller가 reference interface에 쓴 목표값을 `~/cmd` topic 대신 읽습니다 |
-| chained mode | command controller가 reference interface의 값을 목표값으로 읽는 상태입니다 |
-| spawner | controller를 controller_manager에 load하는 실행 파일입니다 |
-
-`lifecycle` 필드가 나타내는 상태는 [Lifecycle](docs/ko/08_hand_operation.md#1-lifecycle)에 있습니다.
-
-## 시작하기
-
-목적에 맞는 경로로 시작하십시오. 로봇 핸드 없이 확인하는 경로에는 RT kernel과 CAN adapter가 필요하지 않습니다.
-
-| 목적 | 읽는 순서 |
-|---|---|
-| 로봇 핸드 구동 | [실시간 설정](docs/ko/03_real_time_kernel_setup.md)·[CAN FD 설정](docs/ko/04_can_fd_setup.md) → [빌드와 설치](docs/ko/05_installation.md) → [첫 실행](docs/ko/06_first_run.md) |
-| 실행 중인 로봇 핸드 제어 | [동작 상태 제어](docs/ko/08_hand_operation.md) → [제어 모드와 명령](docs/ko/09_commands.md) → [상태 정보](docs/ko/10_state.md) |
-| 기존 로봇에 통합 | [첫 실행](docs/ko/06_first_run.md)으로 단독 동작 확인 → [ros2_control 통합](docs/ko/14_ros2_control_integration.md) |
-| user controller 작성 | [User controller 작성](docs/ko/15_user_controllers.md) |
-| 로봇 핸드 없이 확인 | [빌드와 설치](docs/ko/05_installation.md) → [Mock 하드웨어](docs/ko/12_run_without_the_robot_hand.md) |
-
-문서에서 쓰는 joint 이름과 회전 방향은 아래 뷰어에서 직접 움직여 확인할 수 있습니다.
+문서에서 쓰는 joint 이름과 회전 방향은 아래 뷰어에서 직접 움직여 확인할 수 있습니다. Kapandji 동작을 테스트해 볼 수 있습니다.
 
 <div align="center">
 
@@ -120,7 +82,7 @@ effort 상한, filter·stiffness, workspace clamp 방식은 hardware node의 ROS
 
 - [Launch 파일과 설정](docs/ko/07_launch_and_configuration.md): launch 인자와 controller 설정
 - [동작 상태 제어](docs/ko/08_hand_operation.md): 제어 시작과 정지, homing, fault 복구
-- [제어 모드와 명령](docs/ko/09_commands.md): controller 전환과 명령 보내기
+- [제어 모드와 명령](docs/ko/09_commands.md): controller 전환과 명령 발행
 - [상태 정보](docs/ko/10_state.md): topic, message 필드, 적용된 설정
 - [Tactile 센서](docs/ko/11_tactile_sensors.md): tactile 값 읽기와 bias 설정
 - [Mock 하드웨어](docs/ko/12_run_without_the_robot_hand.md): mock hardware component 실행과 로봇 핸드와의 차이
@@ -132,6 +94,10 @@ effort 상한, filter·stiffness, workspace clamp 방식은 hardware node의 ROS
 
 - [오류 메시지와 조치](docs/ko/16_error_messages.md): `E401` 같은 error code별 원인과 조치
 - [문제 해결](docs/ko/17_troubleshooting.md): 빌드·실행·controller·service 문제 해결
+
+### 참조
+
+- [명령어 모음](docs/ko/19_command_reference.md): 왼손·오른손 실행·상태 확인·명령 발행·설정 명령어
 
 ### Package
 

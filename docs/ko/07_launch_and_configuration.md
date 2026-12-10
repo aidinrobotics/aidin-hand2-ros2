@@ -1,8 +1,8 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/07_launch_and_configuration.md) | 한국어
 
 # Launch 파일과 설정
 
-로봇 핸드를 실행하는 launch 파일의 인자와 controller 설정을 정합니다. 어느 손을 어느 CAN interface로 실행할지, model,
+로봇 핸드를 실행하는 launch 파일의 인자와 controller 설정을 다룹니다. 어느 손을 어느 CAN interface로 실행할지, model,
 사용하지 않을 actuator, CPU affinity, 자동 homing, 통신 방식, 안전 정책, log level을 지정하고 자주 쓰는 값을 파일에 저장합니다.
 controller 설정 파일도 이 문서에서 다룹니다. 먼저 [6. 첫 실행](06_first_run.md)을 마치십시오.
 
@@ -61,14 +61,14 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 | `tactile_safety_policy` | `safe` | tactile 프레임 끊김에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
 | `log_level` | `info` | `ros2_control_node`와 SDK의 log level. `debug`·`info`·`warn`·`error`·`fatal` 중 하나. 한 손만 바꾸려면 `left_hand_control:=debug`처럼 hardware component 이름을 앞에 붙입니다 |
 | `controllers_file` | `""` | controller 설정 파일의 경로. 비우면 설치된 `controllers.yaml`을 읽습니다. [7.3.2.1 Controller 파일](#321-controller-파일) |
-| `config` | `hand_bringup.yaml` | 인자 값을 담은 파일의 경로. [7.2.2.2 인자 파일](#222-인자-파일) |
+| `config` | `hand_bringup.yaml` | 인자 값을 저장한 파일의 경로. [7.2.2.2 인자 파일](#222-인자-파일) |
 
 `ros2 launch --show-args`는 `config` 인자만 표시하므로 전체 인자는 위 표를 보십시오.
 
 ### 2.2 인자 지정 방법
 
-인자는 명령어 뒤에 `key:=value`로 붙입니다. 값을 하나씩 적거나, 값을 모은 파일을 `config` 인자로 넘깁니다.
-controller 설정 파일은 `controllers_file` 인자로 넘깁니다([7.3.2.1 Controller 파일](#321-controller-파일)). 인자는 `aidin_hand2.launch.py`를 실행할 때 한 번 적용되므로, 값을
+인자는 명령어 뒤에 `key:=value`로 붙입니다. 값을 하나씩 적거나, 값을 모은 파일을 `config` 인자로 지정합니다.
+controller 설정 파일은 `controllers_file` 인자로 지정합니다([7.3.2.1 Controller 파일](#321-controller-파일)). 인자는 `aidin_hand2.launch.py`를 실행할 때 한 번 적용되므로, 값을
 바꾸려면 종료하고 다시 실행합니다.
 
 같은 인자를 여러 곳에서 주면 다음 순서에서 왼쪽에 있는 곳의 값이 우선합니다.
@@ -104,7 +104,7 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 - `use_left_hand`·`use_right_hand`: 연결하지 않은 손은 `false`로 둡니다.
 - `left_hand_interface`·`right_hand_interface`: interface 이름과 어느 손이 연결되어 있는지는 컴퓨터마다
   다릅니다. [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)에서 `candump`로 확인한 대로 줍니다.
-- `left_hand_model`·`right_hand_model`: `gen2b`는 로봇 핸드를 전달할 때 따로 안내하며, 그 외에는 `gen2`를 줍니다.
+- `left_hand_model`·`right_hand_model`: `gen2b`는 로봇 핸드를 납품할 때 따로 안내하며, 그 외에는 `gen2`를 지정합니다.
 - `auto_home`: `true`이면 실행 직후 로봇 핸드가 움직입니다. 직접 homing하려면 `false`로 두고 `~/home` action을
   호출합니다([8.2.3 Home](08_hand_operation.md#23-home)).
 
@@ -118,7 +118,7 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 
 #### 2.2.2 인자 파일
 
-자주 쓰는 인자 값은 파일에 적어 두고 `config` 인자로 넘깁니다.
+자주 쓰는 인자 값은 파일에 적어 두고 `config` 인자로 지정합니다.
 
 - `config` 인자를 주지 않으면 `aidin_hand2_bringup` package의 `config/hand_bringup.yaml`을 읽습니다. `hand_bringup.yaml` 파일의
   값은 [7.2.1 인자 목록](#21-인자-목록) 표의 기본값과 같습니다.
@@ -159,7 +159,8 @@ ros2 control list_hardware_components
 ## 3. Controller 설정
 
 controller 설정은 controller 파일에 있고, controller_manager가 시작할 때 읽습니다. 그중 hardware node의 parameter는 실행 중에도
-바꿀 수 있습니다.
+바꿀 수 있습니다. hardware node는 hardware component가 띄우는 node `/{side}_hand_control`이고, `~/run`·`~/stop`·
+`~/clear_fault` service와 `~/home` action, tactile bias service, 이 parameter를 제공합니다.
 
 ### 3.1 설정 목록
 
@@ -171,8 +172,8 @@ controller 파일의 블록과 키입니다. 기본 파일은
 | 블록 | 키 | 타입 | 기본값 | 설명 |
 |---|---|---|---|---|
 | `controller_manager` | `update_rate` | `int` | `500` | controller_manager의 주기 [Hz]. 로봇 핸드의 제어 주기(500 Hz)보다 낮으면 명령이 계단 입력으로 전달됩니다 |
-| `controller_manager` | `lock_memory` | `bool` | 주석 처리됨 | memory lock. 사용하려면 주석을 풉니다 |
-| `controller_manager` | `cpu_affinity` | `int` | 주석 처리됨 | CPU affinity. 사용하려면 주석을 풀고 `{side}_hand_cpu_affinity` 인자와 다른 CPU를 지정합니다 |
+| `controller_manager` | `lock_memory` | `bool` | 주석 처리한 상태 | memory lock. 사용하려면 주석을 풉니다 |
+| `controller_manager` | `cpu_affinity` | `int` | 주석 처리한 상태 | CPU affinity. 사용하려면 주석을 풀고 `{side}_hand_cpu_affinity` 인자와 다른 CPU를 지정합니다 |
 | `joint_state_broadcaster` | `update_rate` | `int` | `100` | `/joint_states` topic의 발행 주기 [Hz] |
 | `{side}_hand_state_broadcaster` | `update_rate` | `int` | `100` | `hand_state` topic의 발행 주기 [Hz] |
 | `{side}_diagnostics_broadcaster` | `update_rate` | `int` | `20` | `hand_diagnostics` topic의 발행 주기 [Hz] |
@@ -194,7 +195,7 @@ controller 파일의 블록과 키입니다. 기본 파일은
 
 - 배열 parameter는 값이 1개면 16개 항목에 같은 값을, 16개면 항목마다 다른 값을 적용합니다. `max_effort` parameter는
   actuator 순서, `stiffness` parameter는 active joint 순서입니다([1.2 관절과 액추에이터](01_specification.md#2-관절과-액추에이터)).
-- `double` 값에는 소수점을 붙이고(`1000` 대신 `1000.0`), 유한한 값만 받습니다.
+- `double` 값에는 소수점을 붙이고(`1000` 대신 `1000.0`), 유한한 값만 허용합니다.
 
 ### 3.2 설정 방법
 
@@ -202,13 +203,13 @@ controller 파일의 블록과 키입니다. 기본 파일은
 
 #### 3.2.1 Controller 파일
 
-기본 파일을 복사해 고친 뒤 `aidin_hand2.launch.py`에 넘깁니다. 다음은 홈 디렉터리에 `my_controllers.yaml`로 복사하는 예입니다.
+기본 파일을 복사해 고친 뒤 `controllers_file` 인자로 지정합니다. 다음은 홈 디렉터리에 `my_controllers.yaml`로 복사하는 예입니다.
 
 ```bash
 cp $(ros2 pkg prefix --share aidin_hand2_bringup)/config/controllers.yaml $HOME/my_controllers.yaml
 ```
 
-고친 파일의 경로는 `controllers_file` 인자로 넘기며, 절대 경로로 적습니다.
+고친 파일의 경로는 `controllers_file` 인자로 지정하며, 절대 경로로 적습니다.
 
 ```bash
 ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \

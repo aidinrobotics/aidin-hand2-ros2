@@ -1,8 +1,8 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/12_run_without_the_robot_hand.md) | 한국어
 
 # Mock 하드웨어
 
-로봇 핸드 없이 mock hardware component로 wrapper를 실행하고, controller를 확인한 뒤 명령을 보내 봅니다.
+로봇 핸드 없이 mock hardware component로 wrapper를 실행하고, controller를 확인한 뒤 명령을 발행해 봅니다.
 로봇 핸드가 도착하기 전에 wrapper를 살펴볼 때와 user controller를 개발할 때 사용합니다. 먼저 [5. 빌드와 설치](05_installation.md)를 마치십시오. RT kernel·CAN 설정과 homing은
 필요하지 않습니다.
 
@@ -14,16 +14,16 @@ package를 다룹니다. 예제는 왼손을 사용하며 `{side}`는 `left` 또
 &nbsp;&nbsp;[**1. 제공하는 것**](#1-제공하는-것)<br>
 &nbsp;&nbsp;[**2. 실행**](#2-실행)<br>
 &nbsp;&nbsp;[**3. Controller 확인**](#3-controller-확인)<br>
-&nbsp;&nbsp;[**4. 명령 보내기**](#4-명령-보내기)
+&nbsp;&nbsp;[**4. 명령 발행**](#4-명령-발행)
 
 ## 1. 제공하는 것
 
 mock hardware component는 로봇 핸드 없이 다음을 제공합니다.
 
-- [joint position](09_commands.md#4-joint-position) 명령: `{side}_joint_position_controller`의 `~/cmd` topic으로 받습니다.
+- [joint position](09_commands.md#4-joint-position) 명령: `{side}_joint_position_controller`의 `~/cmd` topic으로 입력받습니다.
   homing 없이, 동작 범위 안으로 투영한 자세로 바로 이동합니다.
 - [joint impedance](09_commands.md#5-joint-impedance) 명령: `{side}_joint_impedance_controller`의 `~/cmd` topic으로
-  받습니다. joint position 명령과 같이 동작 범위 안으로 투영한 자세로 바로 이동합니다.
+  입력받습니다. joint position 명령과 같이 동작 범위 안으로 투영한 자세로 바로 이동합니다.
 - [`/joint_states`](10_state.md#2-joint-state): joint 각도
 - [state interface](15_user_controllers.md#3-interface): joint 각도, actuator 위치(`position_count`), tactile 값(모두 0).
   user controller에서 읽습니다.
@@ -90,15 +90,15 @@ ros2 control list_controllers
 - `joint_state_broadcaster`, `left_joint_position_controller`, `right_joint_position_controller`가
   `active` 상태입니다.
 
-hardware component와 controller의 `active` 상태가 뜻하는 것은 [용어](../../README.ko.md#용어)에 있습니다.
+hardware component와 controller의 `active` 상태가 뜻하는 것은 [ros2_control 문서](https://control.ros.org/humble/doc/getting_started/getting_started.html)에 있습니다.
 
-## 4. 명령 보내기
+## 4. 명령 발행
 
-`left_joint_position_controller`의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 보냅니다.
-첫 명령에는 active joint 16개의 이름을 모두 담습니다. 이름과 필드 규칙은
+`left_joint_position_controller`의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 발행합니다.
+첫 명령에는 active joint 16개의 이름을 모두 포함합니다. 이름과 필드 규칙은
 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 
-다음은 grasp 자세를 왼손에 보내는 예입니다. 값의 단위는 rad입니다.
+다음은 왼손에 grasp 자세를 발행하는 예입니다. 값의 단위는 rad입니다.
 
 ```bash
 ros2 topic pub --once \
@@ -122,10 +122,10 @@ RViz에서 왼손이 grasp 자세로 굽습니다. `/joint_states` topic에서 �
 ros2 topic echo /joint_states --once
 ```
 
-첫 명령 뒤에는 명령을 바꿀 joint의 이름과 값만 담아 보내도 됩니다. `joint_state_publisher_gui`의 슬라이더 창으로
-명령을 보내는 방법은 [9.8 슬라이더 명령](09_commands.md#8-슬라이더-명령)에 있습니다.
+첫 명령 뒤에는 명령을 바꿀 joint의 이름과 값만 포함해 발행해도 됩니다. `joint_state_publisher_gui`의 슬라이더 창으로
+명령을 발행하는 방법은 [9.8 슬라이더 명령](09_commands.md#8-슬라이더-명령)에 있습니다.
 
-joint impedance 명령을 보내려면 command controller를 전환합니다. `aidin_hand2_mock.launch.py`는 joint position
+joint impedance 명령을 발행하려면 command controller를 전환합니다. `aidin_hand2_mock.launch.py`는 joint position
 controller만 실행하므로, joint impedance controller를 `inactive` 상태로 load한 뒤 전환합니다.
 
 ```bash
@@ -135,5 +135,5 @@ ros2 control switch_controllers --strict \
   --activate left_joint_impedance_controller
 ```
 
-전환한 뒤에는 grasp 자세 message를 `/left_joint_impedance_controller/cmd`로 보냅니다. 첫 명령에는 다시 16개 이름을
-모두 담습니다.
+전환한 뒤에는 grasp 자세 message를 `/left_joint_impedance_controller/cmd`로 발행합니다. 첫 명령에는 다시 16개 이름을
+모두 포함합니다.

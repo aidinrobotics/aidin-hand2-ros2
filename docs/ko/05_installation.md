@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/05_installation.md) | 한국어
 
 # 빌드와 설치
 
@@ -35,14 +35,14 @@ printenv ROS_DISTRO
 
 ### 1.2 소스 받기
 
-저장소를 받고 빌드하는 데 필요한 도구를 설치합니다.
+저장소를 clone하고 빌드하는 데 필요한 도구를 설치합니다.
 
 ```bash
 sudo apt update
 sudo apt install -y git ros-dev-tools ros-humble-ros2controlcli
 ```
 
-새 워크스페이스에 wrapper를 받습니다. 이미 clone했다면 기존 저장소를 사용하고 이 명령어는 건너뜁니다.
+새 워크스페이스에 wrapper를 clone합니다. 이미 clone했다면 기존 저장소를 사용하고 이 명령어는 건너뜁니다.
 저장소의 `sdk` 폴더에 미리 빌드한 SDK가 함께 들어 있습니다.
 
 ```bash
@@ -160,7 +160,7 @@ sudo ldconfig
 ```
 
 SDK를 바꾼 뒤에는 [5.3 Wrapper 빌드](#3-wrapper-빌드)의 명령어로 wrapper를 다시 빌드합니다.
-시험을 마치면 wrapper 저장소 root에서 저장소에 담긴 SDK로 되돌립니다. 고친 SDK의 버전이 담긴 SDK보다
+시험을 마치면 wrapper 저장소 root에서 저장소에 포함된 SDK로 되돌립니다. 고친 SDK의 버전이 저장소에 포함된 SDK보다
 높으면 `--force`를 붙입니다.
 
 ```bash

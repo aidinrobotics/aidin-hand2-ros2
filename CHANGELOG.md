@@ -69,6 +69,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **The documentation is available in English in `docs/en`.** Each chapter of `docs/ko` has an
+  English chapter of the same name, and the English READMEs link to them.
+
+- **The documentation has a command reference.** `docs/*/19_command_reference.md` collects the
+  commands for running, checking the state, publishing commands and changing the settings, for the
+  left and the right hand, with a link to the section that explains each one.
+
+- **`scripts/setup_realtime.sh` sets up the real-time permission.** Run `sudo scripts/setup_realtime.sh`
+  once, log in again, and check with `scripts/setup_realtime.sh --check`. Without the permission the
+  control and communication loop runs at normal priority.
+
 - **The `sdk` folder carries the prebuilt SDK 1.0 for x86_64 and aarch64, and `sdk/install.sh`
   installs it in `/usr/local`.** Run `sudo ./sdk/install.sh` from the repository once in place of
   building the SDK. It runs `ldconfig` and keeps a newer SDK unless given `--force`. If an SDK is

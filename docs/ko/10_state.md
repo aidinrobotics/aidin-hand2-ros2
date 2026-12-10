@@ -1,11 +1,11 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/10_state.md) | 한국어
 
 # 상태 정보
 
 로봇 핸드의 상태를 읽는 node를 작성할 때 필요한 내용을 설명합니다. 어느 topic의 어느 필드를 읽는지와 단위,
 SDK에 적용된 설정을 다룹니다. tactile 값과 bias는 [11. Tactile 센서](11_tactile_sensors.md)에, `lifecycle` 필드와 fault는
 [8. 동작 상태 제어](08_hand_operation.md)에 있습니다.
-먼저 [6. 첫 실행](06_first_run.md)을 마치십시오. controller·broadcaster 같은 용어는 [용어](../../README.ko.md#용어)에 있습니다.
+먼저 [6. 첫 실행](06_first_run.md)을 마치십시오. controller·broadcaster 같은 용어는 [ros2_control 문서](https://control.ros.org/humble/doc/getting_started/getting_started.html)에 있습니다.
 
 이 문서는 [`aidin_hand2_controllers`](../../aidin_hand2_controllers/README.ko.md)·[`aidin_hand2_msgs`](../../aidin_hand2_msgs/README.ko.md)·[`aidin_hand2_hardware`](../../aidin_hand2_hardware/README.ko.md)
 package를 다룹니다. 예제는 왼손과 기본 node 이름을 사용하며 `{side}`는 `left` 또는 `right`입니다.
