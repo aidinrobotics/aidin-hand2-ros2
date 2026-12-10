@@ -2,7 +2,7 @@
 
 # aidin_hand2_bringup
 
-Launch files and configuration files that start the robot hand, the mock hardware component, the controllers and the GUI bridge.
+Launch files and configuration files that start the robot hand, the mock hardware component, and the controllers.
 The guides are in Korean.
 
 ## Launch files
@@ -12,7 +12,6 @@ The guides are in Korean.
 | `aidin_hand2.launch.py` | Runs the robot hand on its own | [Arguments](../docs/ko/07_launch_and_configuration.md#2-인자) |
 | `aidin_hand2_mock.launch.py` | Runs the mock hardware component without the robot hand | [Launch](../docs/ko/12_run_without_the_robot_hand.md#2-실행) |
 | `aidin_hand2_controllers.launch.py` | Spawns only the controllers into a running controller_manager | [Include the controller launch](../docs/ko/14_ros2_control_integration.md#2-launch-파일에-include-추가) |
-| `gui_bridge.launch.py` | Runs the rosbridge the GUI connects to | [GUI bridge](../docs/ko/07_launch_and_configuration.md#4-gui-bridge) |
 
 ## Config files
 
@@ -25,6 +24,6 @@ The guides are in Korean.
 ## Guides
 
 - [First run](../docs/ko/06_first_run.md): the first run of the robot hand
-- [Launch and configuration](../docs/ko/07_launch_and_configuration.md): launch arguments and defaults, config files, GUI bridge
+- [Launch and configuration](../docs/ko/07_launch_and_configuration.md): launch arguments and defaults, config files
 - [Mock hardware](../docs/ko/12_run_without_the_robot_hand.md): `aidin_hand2_mock.launch.py`
 - [ros2_control integration](../docs/ko/14_ros2_control_integration.md): the controllers in your robot's launch

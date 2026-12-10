@@ -110,12 +110,14 @@ controller_manager:
 left_joint_position_upper:
   ros__parameters:
     hand_side: left
+    hand_model: gen2
     target_controller: left_joint_position_controller
 ```
 
 | Parameter | 타입 | 기본값 | 설명 |
 |---|---|---|---|
 | `hand_side` | `string` | 필수 | `left` 또는 `right` |
+| `hand_model` | `string` | `gen2` | 로봇 핸드의 model. `{side}_hand_model` launch 인자와 같은 값을 지정합니다 |
 | `target_controller` | `string` | 필수 | 연결할 command controller 이름 |
 
 오른손은 `hand_side: right`와 오른손 command controller 이름을 사용합니다.
@@ -165,20 +167,20 @@ command controller는 reference에 쓴 값을 `~/cmd` topic으로 받은 값과 
 ### 3.2 State interface
 
 user controller는 로봇 핸드의 상태를 state interface로 읽습니다. skeleton은 state interface 값을 다음
-멤버로 읽습니다. 멤버는 각 파일 끝의 주석 블록 하나에 SDK 인덱스 순서로 있습니다.
+멤버로 읽습니다. 멤버는 각 파일 끝의 주석 블록 하나에 있고, 순서는 `hand_model` parameter의 model 순서입니다.
 
 | 멤버 | 크기 | 단위 | State interface |
 |---|---|---|---|
 | `joint_position_rad_` | 21 | rad | `{side}_{joint}/position`, passive `joint4` 포함 |
-| `actuator_position_cnt_` | 16 | encoder count | `{side}_{actuator}/position_cnt` |
+| `actuator_position_cnt_` | 16 | encoder count | `{side}_{actuator}/position_count` |
 | `actuator_velocity_rpm_` | 16 | rpm | `{side}_{actuator}/velocity_rpm` |
 | `actuator_current_ma_` | 16 | mA | `{side}_{actuator}/current_ma` |
-| `tactile_finger_` | 5 × 17 | raw 값 | `{side}_{finger}_sensor/tactile_1..17` |
-| `tactile_palm1_upper_` · `tactile_palm1_lower_` | 20 · 20 | raw 값 | `{side}_palm_sensor/palm1_upper_1..20` · `palm1_lower_1..20` |
-| `tactile_palm2_` | 18 | raw 값 | `{side}_palm_sensor/palm2_1..18` |
+| `tactile_` | 영역 6개. finger 영역마다 17, palm 58 | raw 값 | `{side}_{area}_sensor/tactile_0` ~ `tactile_{n-1}` |
 
-`{finger}`는 `thumb`·`index`·`middle`·`ring`·`baby`입니다. tactile bias를 설정하면 tactile 값은
-bias와의 차이가 됩니다. bias는 [11.2 Bias](11_tactile_sensors.md#2-bias)에 있습니다.
+`{area}`는 `thumb`·`index`·`middle`·`ring`·`baby`·`palm`이고, `tactile_[0]`이 thumb, `tactile_[5]`가 palm입니다.
+`{n}`은 영역의 taxel 수입니다. tactile 인덱스는 [1.3 Tactile 센서](01_specification.md#3-tactile-센서) 그림의 번호와
+같습니다. tactile bias를 설정하면 tactile 값은 bias와의 차이가 됩니다. bias는 [11.2 Bias](11_tactile_sensors.md#2-bias)에
+있습니다.
 
 skeleton이 claim하지 않는 joint state interface도 같은 방법으로 읽을 수 있습니다.
 `{side}_{joint}/velocity`는 passive `joint4`를 포함한 joint 21개의 속도[rad/s]이고,
@@ -294,7 +296,7 @@ skeleton을 비활성화하고 command controller의 topic 입력으로 돌아�
 알고리즘은 `WRITE` 블록에 씁니다. 입력은 `reference_interfaces_[0..15]`에 있고 단위는
 [15.3.1 Reference interface](#31-reference-interface) 표의 단위와 같습니다. 계산한 목표를 `target` 배열에 넣으면
 FORWARD 블록이 command controller로 보냅니다. 상태는 [15.3.2 State interface](#32-state-interface)의 멤버에서
-읽습니다. 복사한 소스는 skeleton과 같은 `hand_side`·`target_controller` parameter를 선언하므로 설정 파일도
+읽습니다. 복사한 소스는 skeleton과 같은 `hand_side`·`hand_model`·`target_controller` parameter를 선언하므로 설정 파일도
 [15.2.2 설정](#22-설정)의 형식을 따릅니다.
 
 ### 5.2 구현 점검 목록
@@ -310,8 +312,8 @@ FORWARD 블록이 command controller로 보냅니다. 상태는 [15.3.2 State in
 
 ### 5.3 SDK와 함께 빌드
 
-skeleton은 SDK의 상수(`kActuatorCount`·`kActiveJointCount` 등, `<aidin_hand2/types/description.hpp>`)를
-사용합니다. 사용자 package에서 SDK를 쓰려면 `CMakeLists.txt`에서 SDK를 찾고 target에 연결합니다. SDK는
+skeleton은 SDK의 `get_description()` 함수(`<aidin_hand2/types/description.hpp>`)로 `hand_model` parameter의
+model에서 joint·actuator·tactile 이름과 개수를 읽습니다. 사용자 package에서 SDK를 쓰려면 `CMakeLists.txt`에서 SDK를 찾고 target에 연결합니다. SDK는
 [5.2 SDK 설치](05_installation.md#2-sdk-설치)에서 `sdk/install.sh`가 `/usr/local`에 설치한 것을
 사용합니다. package 이름 `my_hand_controllers`는 예시입니다.
 
@@ -325,7 +327,7 @@ find_package(controller_interface REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(realtime_tools REQUIRED)
-find_package(aidin_hand2 0.9 REQUIRED)
+find_package(aidin_hand2 1.0 REQUIRED)
 
 add_library(my_hand_controllers SHARED
   src/my_hand_controller.cpp
@@ -351,7 +353,7 @@ pluginlib_export_plugin_description_file(
 ament_package()
 ```
 
-`find_package(aidin_hand2 0.9 REQUIRED)`는 SDK 0.9.x만 찾습니다. `package.xml`에는 `rclcpp`·`controller_interface`·
+`find_package(aidin_hand2 1.0 REQUIRED)`는 SDK 1.x만 찾습니다. `package.xml`에는 `rclcpp`·`controller_interface`·
 `sensor_msgs`·`pluginlib`·`realtime_tools`를 `<depend>`로 넣습니다. `aidin_hand2`는 `<depend>`에 넣지
 않습니다.
 

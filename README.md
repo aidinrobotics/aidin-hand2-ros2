@@ -6,7 +6,7 @@
 
 The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile sensors. It provides the ros2_control hardware component, controllers and URDF for the robot hand.
 
-[![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-0.9.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#system-requirements)
+[![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#system-requirements)
 
 [Build and installation](docs/ko/05_installation.md) | [Documentation](#documentation) | [Changelog](CHANGELOG.md) | [Official Site](https://www.aidinrobotics.co.kr/) | English | [한국어](README.ko.md)
 
@@ -31,7 +31,7 @@ The table below lists the tested configuration for building and running the wrap
 | Operating System | Ubuntu 22.04 |
 | ROS 2 | Humble |
 | Control framework | `ros2_control` |
-| SDK | `aidin_hand2` 0.9.x (installed by `sdk/install.sh`) |
+| SDK | `aidin_hand2` 1.x (installed by `sdk/install.sh`) |
 | CAN interface | USB to CAN FD adapter (SocketCAN), 1 Mbit/s nominal, 5 Mbit/s data phase |
 
 ## Architecture
@@ -62,8 +62,8 @@ and the steps to run one are in [Writing a user controller](docs/ko/15_user_cont
 A user node reads state through the `/joint_states`, `~/hand_state`, `~/hand_diagnostics` and
 `~/controller_config` topics.
 The `~` denotes the name of the node providing a topic or service; for example, `~/cmd` becomes
-`/left_joint_position_controller/cmd`. Effort limits, filters and stiffness are ROS parameters of the
-hardware node.
+`/left_joint_position_controller/cmd`. Effort limits, filters, stiffness and the workspace clamp mode are
+ROS parameters of the hardware node.
 
 ## Terms
 
@@ -74,7 +74,7 @@ first. The full definitions are in the [ros2_control documentation](https://cont
 |---|---|
 | controller_manager | The node that loads, unloads and runs controllers every cycle. The launch files start it |
 | hardware component | The plugin that talks to the hardware, reads state and writes targets. There is one per robot hand, named `{side}_hand_control` |
-| hardware node | The node the hardware component starts. It offers the `~/run`, `~/stop`, `~/home`, `~/reconnect`, `~/set_tactile_bias`, `~/reset_tactile_bias` and `~/get_tactile_bias` services and the effort, filter and stiffness parameters |
+| hardware node | The node the hardware component starts. It offers the `~/run`, `~/stop`, `~/clear_fault`, `~/set_tactile_bias`, `~/reset_tactile_bias` and `~/get_tactile_bias` services, the `~/home` action and the effort, filter, stiffness and workspace clamp parameters |
 | controller | Runs every cycle on top of the hardware component to produce targets or publish observations |
 | broadcaster | A controller that produces no target and only publishes observations |
 | `unconfigured` · `inactive` · `active` | The ROS 2 managed node states, held separately by controllers and by hardware components. An `active` controller runs every cycle. A hardware component starts controlling the robot hand when it becomes `active`, and stays `active` after `~/stop` or a fault, so the `lifecycle` field tells whether the robot hand is actually under control. `inactive` means configured but not running, and `unconfigured` means not yet configured |
@@ -139,7 +139,8 @@ The guides are in Korean.
 
 ### Troubleshooting
 
-- [Troubleshooting](docs/ko/16_troubleshooting.md): Build, launch, control and communication problems
+- [Error messages](docs/ko/16_error_messages.md): Cause and action for each error code such as `E401`
+- [Troubleshooting](docs/ko/17_troubleshooting.md): Build, launch, controller and service problems
 
 ### Packages
 
@@ -149,7 +150,7 @@ The guides are in Korean.
 | [aidin_hand2_description](aidin_hand2_description/README.md) | xacro, URDF and meshes, and the `ros2_control` macro |
 | [aidin_hand2_controllers](aidin_hand2_controllers/README.md) | Four command controllers and three broadcasters |
 | [aidin_hand2_hardware](aidin_hand2_hardware/README.md) | The hardware component that calls the SDK, and the mock hardware component |
-| [aidin_hand2_msgs](aidin_hand2_msgs/README.md) | State message and service definitions |
+| [aidin_hand2_msgs](aidin_hand2_msgs/README.md) | State message, service and action definitions |
 | [aidin_hand2_examples](aidin_hand2_examples/README.md) | Four user controller skeletons |
 
 ## Related repositories
@@ -157,8 +158,8 @@ The guides are in Korean.
 - [aidin-hand2-sdk](https://github.com/aidinrobotics/aidin-hand2-sdk): C++ SDK
 - [aidin-hand2-gui](https://github.com/aidinrobotics/aidin-hand2-gui): GUI
 
-Two of the SDK documents matter to a reader of this wrapper. The action for each error message is in
-[Error index](docs/ko/16_troubleshooting.md#31-오류-번호-목록).
+Two of the SDK documents matter to a reader of this wrapper. The action for each error code is in
+[Error messages](docs/ko/16_error_messages.md).
 
 - [C++ guide](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/en/06_cpp_usage_guide.md): the SDK lifecycle states, homing and command semantics that this wrapper exposes
 - [Workspace limits](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/en/12_workspace_limits.md): the reachable range that the SDK projects a joint target into

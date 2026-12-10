@@ -6,7 +6,7 @@
 
 촉각 센서가 통합된 로봇 핸드 AIDIN Hand Gen2용 ROS 2 wrapper입니다. ros2_control hardware component와 controller, URDF를 제공합니다.
 
-[![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-0.9.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#시스템-요구-사항)
+[![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#시스템-요구-사항)
 
 [빌드와 설치](docs/ko/05_installation.md) | [문서](#문서) | [변경 이력](CHANGELOG.md) | [공식 사이트](https://www.aidinrobotics.co.kr/) | [English](README.md) | 한국어
 
@@ -31,7 +31,7 @@
 | Operating System | Ubuntu 22.04 |
 | ROS 2 | Humble |
 | Control framework | `ros2_control` |
-| SDK | `aidin_hand2` 0.9.x (`sdk/install.sh`로 설치) |
+| SDK | `aidin_hand2` 1.x (`sdk/install.sh`로 설치) |
 | CAN interface | USB to CAN FD adapter (SocketCAN), nominal 1 Mbit/s, data phase 5 Mbit/s |
 
 ## 아키텍처
@@ -59,7 +59,7 @@ user controller skeleton을 제공합니다. 읽을 수 있는 state interface �
 
 user node는 상태를 `/joint_states`, `~/hand_state`, `~/hand_diagnostics`, `~/controller_config` topic으로 읽습니다. `~`는
 topic이나 service를 제공하는 node의 이름입니다. 예를 들어 `~/cmd` topic은 `/left_joint_position_controller/cmd`가 됩니다.
-effort 상한과 filter·stiffness는 hardware node의 ROS parameter로 설정합니다.
+effort 상한, filter·stiffness, workspace clamp 방식은 hardware node의 ROS parameter로 설정합니다.
 
 ## 용어
 
@@ -70,7 +70,7 @@ effort 상한과 filter·stiffness는 hardware node의 ROS parameter로 설정�
 |---|---|
 | controller_manager | controller를 load·unload하고 매 cycle 실행하는 node입니다. 이 wrapper에서는 `aidin_hand2.launch.py`가 띄웁니다 |
 | hardware component | 하드웨어와 통신하며 상태를 읽고 목표값을 쓰는 plugin입니다. 로봇 핸드마다 하나씩 있고 이름은 `{side}_hand_control`입니다 |
-| hardware node | hardware component가 띄우는 node입니다. `~/run`·`~/stop`·`~/home`·`~/reconnect`·`~/set_tactile_bias`·`~/reset_tactile_bias`·`~/get_tactile_bias` service와 effort·filter·stiffness parameter를 제공합니다 |
+| hardware node | hardware component가 띄우는 node입니다. `~/run`·`~/stop`·`~/clear_fault`·`~/set_tactile_bias`·`~/reset_tactile_bias`·`~/get_tactile_bias` service, `~/home` action, effort·filter·stiffness·workspace clamp parameter를 제공합니다 |
 | controller | hardware component 위에서 매 cycle 실행되어 목표값을 만들거나 관측값을 발행합니다 |
 | broadcaster | 목표값을 만들지 않고 관측값만 topic으로 발행하는 controller입니다 |
 | `unconfigured` · `inactive` · `active` | ROS 2 managed node의 상태 이름이고 controller와 hardware component가 각각 가집니다. controller가 `active`면 매 cycle 실행됩니다. hardware component는 `active`가 될 때 로봇 핸드의 제어를 시작하고, 그 뒤 `~/stop`이나 fault로 제어가 멈춰도 `active`로 남으므로, 로봇 핸드가 실제로 제어 중인지는 `lifecycle` 필드로 확인합니다. `inactive`는 configure되었지만 실행되지 않는 상태이며 `unconfigured`는 configure 전 상태입니다 |
@@ -130,7 +130,8 @@ effort 상한과 filter·stiffness는 hardware node의 ROS parameter로 설정�
 
 ### 문제 해결
 
-- [문제 해결](docs/ko/16_troubleshooting.md): 빌드·실행·제어·통신 문제 해결
+- [오류 메시지와 조치](docs/ko/16_error_messages.md): `E401` 같은 error code별 원인과 조치
+- [문제 해결](docs/ko/17_troubleshooting.md): 빌드·실행·controller·service 문제 해결
 
 ### Package
 
@@ -140,7 +141,7 @@ effort 상한과 filter·stiffness는 hardware node의 ROS parameter로 설정�
 | [aidin_hand2_description](aidin_hand2_description/README.ko.md) | xacro·URDF·mesh와 `ros2_control` 매크로 |
 | [aidin_hand2_controllers](aidin_hand2_controllers/README.ko.md) | command controller 4개와 broadcaster 3개 |
 | [aidin_hand2_hardware](aidin_hand2_hardware/README.ko.md) | SDK를 호출하는 hardware component와 mock hardware component |
-| [aidin_hand2_msgs](aidin_hand2_msgs/README.ko.md) | 상태 message와 service 정의 |
+| [aidin_hand2_msgs](aidin_hand2_msgs/README.ko.md) | 상태 message와 service·action 정의 |
 | [aidin_hand2_examples](aidin_hand2_examples/README.ko.md) | user controller skeleton 4개 |
 
 ## 관련 저장소
@@ -148,7 +149,7 @@ effort 상한과 filter·stiffness는 hardware node의 ROS parameter로 설정�
 - [aidin-hand2-sdk](https://github.com/aidinrobotics/aidin-hand2-sdk): C++ SDK
 - [aidin-hand2-gui](https://github.com/aidinrobotics/aidin-hand2-gui): GUI
 
-SDK 문서 중 wrapper 사용자가 함께 보는 것은 2개입니다. 오류 문구별 조치는 [오류 번호 목록](docs/ko/16_troubleshooting.md#31-오류-번호-목록)에 있습니다.
+SDK 문서 중 wrapper 사용자가 함께 보는 것은 2개입니다. error code별 조치는 [오류 메시지와 조치](docs/ko/16_error_messages.md)에 있습니다.
 
 - [C++ 가이드](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/06_cpp_usage_guide.md): wrapper가 드러내는 SDK lifecycle 상태·homing·명령의 뜻
 - [Joint 동작 범위](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/12_workspace_limits.md): joint 목표가 투영되는 동작 범위

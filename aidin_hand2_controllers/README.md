@@ -22,7 +22,7 @@ One is active per robot hand. Targets go to its `~/cmd` topic as [`sensor_msgs/J
 | Plugin | Controller | Role | Guide |
 |---|---|---|---|
 | `aidin_hand2_controllers/HandStateBroadcaster` | `{side}_hand_state_broadcaster` | Publishes [`aidin_hand2_msgs/HandState`](../aidin_hand2_msgs/msg/HandState.msg) on `~/hand_state` | [Hand state](../docs/ko/10_state.md#3-hand-state) |
-| `aidin_hand2_controllers/DiagnosticsBroadcaster` | `{side}_diagnostics_broadcaster` | Publishes [`aidin_hand2_msgs/HandDiagnostics`](../aidin_hand2_msgs/msg/HandDiagnostics.msg) on `~/hand_diagnostics` | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
+| `aidin_hand2_controllers/DiagnosticsBroadcaster` | `{side}_diagnostics_broadcaster` | Publishes [`aidin_hand2_msgs/Diagnostics`](../aidin_hand2_msgs/msg/Diagnostics.msg) on `~/hand_diagnostics` | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
 | `aidin_hand2_controllers/ControllerConfigBroadcaster` | `{side}_controller_config_broadcaster` | Publishes the settings in effect on `~/controller_config` | [Settings in effect](../docs/ko/10_state.md#4-적용된-설정) |
 
 ## Guides

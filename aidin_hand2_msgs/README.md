@@ -13,10 +13,10 @@ The guides are in Korean.
 |---|---|---|
 | [`aidin_hand2_msgs/HandState`](msg/HandState.msg) | Actuator, joint and tactile observations, plus `CommandedState` | [Hand state](../docs/ko/10_state.md#3-hand-state) |
 | [`aidin_hand2_msgs/ActuatorState`](msg/ActuatorState.msg), [`aidin_hand2_msgs/JointState`](msg/JointState.msg) | Actuator and joint values inside `HandState` | [Hand state](../docs/ko/10_state.md#3-hand-state) |
-| [`aidin_hand2_msgs/CommandedState`](msg/CommandedState.msg) | The command the SDK received and what it sent to the actuators | [Command state](../docs/ko/10_state.md#31-command-state) |
+| [`aidin_hand2_msgs/CommandedState`](msg/CommandedState.msg) | The command the SDK received and what it sent to the actuators | [Commanded state](../docs/ko/10_state.md#32-commanded-state) |
 | [`aidin_hand2_msgs/Diagnostics`](msg/Diagnostics.msg) | Alert, SDK lifecycle state, homing, fault cause, and actuator, comms and control loop health | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
 | [`aidin_hand2_msgs/ActuatorHealth`](msg/ActuatorHealth.msg), [`aidin_hand2_msgs/CommsHealth`](msg/CommsHealth.msg), [`aidin_hand2_msgs/LoopHealth`](msg/LoopHealth.msg) | Actuator, comms and control loop health inside `Diagnostics` | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
-| [`aidin_hand2_msgs/ControllerConfig`](msg/ControllerConfig.msg) | The `max_effort` and per-controller settings in effect | [Settings in effect](../docs/ko/10_state.md#4-적용된-설정) |
+| [`aidin_hand2_msgs/ControllerConfig`](msg/ControllerConfig.msg) | The `max_effort`, per-controller settings and workspace clamp mode in effect | [Settings in effect](../docs/ko/10_state.md#4-적용된-설정) |
 | [`aidin_hand2_msgs/JointPositionConfig`](msg/JointPositionConfig.msg), [`aidin_hand2_msgs/JointImpedanceConfig`](msg/JointImpedanceConfig.msg) | Per-controller settings inside `ControllerConfig` | [Settings in effect](../docs/ko/10_state.md#4-적용된-설정) |
 
 ## Services
@@ -29,4 +29,4 @@ The guides are in Korean.
 
 | Action | Role | Guide |
 |---|---|---|
-| [`aidin_hand2_msgs/action/Home`](action/Home.action) | Result and progress of the `~/home` action | [Hand operation](../docs/ko/08_hand_operation.md) |
+| [`aidin_hand2_msgs/action/Home`](action/Home.action) | Result and progress of the `~/home` action | [Home](../docs/ko/08_hand_operation.md#23-home) |

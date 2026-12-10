@@ -46,8 +46,9 @@ candump -n 5 can0                                     # 0x2xx → 왼손, 0x1xx 
 `hand_bringup.yaml`은 양손을 `can0`·`can1`에 `auto_home=true`로 실행하므로, 첫 실행에서는 왼손만
 homing 없이 실행하도록 명령어에 인자를 줍니다.
 
-로봇 핸드의 model은 로봇 핸드를 전달할 때 함께 알려 줍니다. 기본값은 `gen2`이므로 Gen2는 `left_hand_model` 인자
-없이 실행합니다. Gen2B이면 아래 명령어에 `left_hand_model:=gen2b` 인자를 추가하십시오.
+`gen2b`는 로봇 핸드를 전달할 때 따로 안내하며, 그 외에는 `gen2`를 씁니다. 기본값이 `gen2`이므로 `gen2`는
+`left_hand_model` 인자 없이 실행합니다. `gen2b`로 안내받았으면 아래 명령어에 `left_hand_model:=gen2b` 인자를
+추가하십시오.
 
 > [!WARNING]
 > `aidin_hand2.launch.py`를 실행하면 actuator가 enable되어 토크가 걸립니다.
@@ -97,58 +98,49 @@ ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once
   - `left_actuator_effort_controller`
   - `left_joint_impedance_controller`
 
-`hand_diagnostics` topic에서는 다음 값을 확인합니다.
+`hand_diagnostics` topic에서는 다음 값을 확인합니다. 숫자 값의 이름은
+[`aidin_hand2_msgs/Diagnostics`](../../aidin_hand2_msgs/msg/Diagnostics.msg) message의 상수에 있습니다.
 
 | 필드 | 값 |
 |---|---|
-| `lifecycle` | `Running` |
-| `homing_state` | `NotRun` |
-| `actuator_fault_name` | 16개 모두 빈 문자열 |
+| `alert` | `0`(`ALERT_NONE`) |
+| `lifecycle` | `2`(`LIFECYCLE_RUNNING`) |
+| `homing_state` | `0`(`HOMING_NOT_RUN`) |
+| `actuator_health`의 `issue` | 16개 모두 `0`(`ISSUE_NONE`) |
 
 `lifecycle` 값의 뜻은 [8.1 Lifecycle](08_hand_operation.md#1-lifecycle)에, `active` 상태의 뜻은
 [용어](../../README.ko.md#용어)에 있습니다.
 
-`control_cycles` 필드는 제어·통신 루프가 지금까지 실행한 cycle 수입니다. 다음 명령어로 값이 증가하는지
+`loop_health.cycles` 필드는 제어·통신 루프가 지금까지 실행한 cycle 수입니다. 다음 명령어로 값이 증가하는지
 확인하고 `Ctrl-C`로 종료합니다.
 
 ```bash
-ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --field control_cycles
+ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --field loop_health.cycles
 ```
 
-상태가 위 목록·표와 다르거나 `control_cycles` 값이 증가하지 않으면 `ros2 launch` 터미널의 오류 메시지로 [16. 문제 해결](16_troubleshooting.md)에서 원인을 찾으십시오.
+상태가 위 목록·표와 다르거나 `loop_health.cycles` 값이 증가하지 않으면 `ros2 launch` 터미널의 오류 메시지를
+확인하십시오. `[E401]`처럼 error code가 붙은 메시지는 [16. 오류 메시지와 조치](16_error_messages.md)에서,
+error code가 없는 메시지는 [17. 문제 해결](17_troubleshooting.md)에서 원인을 찾습니다.
 
 ## 4. Homing
 
-homing은 각 finger를 hard stop까지 밀어, hard stop 위치를 원점(encoder count `0`)으로 설정하는 절차입니다.
-`homing_state` 값이 `Succeeded`가 되기 전에는 wrapper가 명령을 전송하지 않습니다.
+homing은 각 finger를 hard stop까지 밀어, hard stop 위치를 원점으로 설정하는 절차입니다.
+`homing_state` 값이 `Succeeded`가 되기 전에는 wrapper가 명령을 송신하지 않습니다.
 
 > [!WARNING]
 > finger가 완전히 펴지지 못하게 막혀 있으면 SDK가 막힌 지점을 hard stop으로 인식해, 원점이 어긋난 채
 > `homing_state` 값이 `Succeeded`가 됩니다. homing 전에 주변을 비우고 완료까지 접촉하지 마십시오.
 
-`~/home` service를 호출합니다.
+`~/home` action을 호출합니다. 명령어는 homing이 끝날 때까지 진행 상태를 출력하고 결과를 출력한 뒤 끝납니다.
 
 ```bash
-ros2 service call /left_hand_control/home std_srvs/srv/Trigger
+ros2 action send_goal --feedback /left_hand_control/home aidin_hand2_msgs/action/Home "{}"
 ```
 
-응답은 다음과 같습니다.
-
-```text
-response:
-std_srvs.srv.Trigger_Response(success=True, message='homing started, watch homing_state in diagnostics')
-```
-
-`~/home` service 응답의 `success` 값이 `True`이면 homing 시작 요청이 성공한 것이고, homing이 끝난 것은
-아닙니다. `homing_state` 값을 계속 읽습니다.
-
-```bash
-ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --field homing_state
-```
-
-homing 중에는 `InProgress`가 출력되고, `Succeeded`가 출력되면 완료입니다. `ros2 topic echo` 명령어는
-`Ctrl-C`로 종료합니다. `Failed`가 출력되면 명령을 보내지 마십시오. 제한 시간과
-실패했을 때의 조치는 [8.2.3 Home](08_hand_operation.md#23-home)에 있습니다.
+homing 중에는 feedback의 `homing_state` 값 `2`(`HOMING_IN_PROGRESS`)가 출력됩니다. 마지막 줄이
+`Goal finished with status: SUCCEEDED`이면 homing이 끝난 것입니다. 마지막 줄이
+`Goal finished with status: ABORTED`이면 명령을 발행하지 마십시오. result의 `message`·`error_code` 필드에 실패 이유가
+있고, 실패했을 때의 조치는 [8.2.3 Home](08_hand_operation.md#23-home)에 있습니다.
 
 ## 5. 명령 보내기
 
@@ -175,45 +167,44 @@ ros2 topic pub --once \
                -0.08, 0.75, 0.60]}"
 ```
 
-왼손이 grasp 자세로 굽습니다. 적용된 명령은 `hand_state` topic의 `command_state` 필드로 확인합니다.
+왼손이 grasp 자세로 굽습니다. 로봇 핸드를 제어한 명령은 `hand_state` topic의 `commanded` 필드로 확인합니다.
 
 ```bash
-ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field command_state --flow-style
+ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field commanded --flow-style
 ```
 
-Gen2에서는 다음과 같이 출력됩니다.
+Gen2에서 손이 grasp 자세에 도달하면 다음과 같이 출력됩니다.
 
 ```text
-controller_input_mode: 1
-controller_input: [0.2, 0.35, 0.1, 0.25, 0.08, 0.45, 0.3, 0.04, 0.55, 0.4, -0.04, 0.65, 0.5, -0.08, 0.75, 0.6]
-controller_output_type: 1
-controller_output: [26807.0, 85281.0, 104262.0, 26122.0, 53624.0, 46021.0, 17926.0, 64675.0, 60874.0, 26471.0, 74746.0, 78547.0, 36058.0, 87557.0, 95153.0, 46702.0]
-selected_source: 1
+command_mode: 1
+target: [0.2, 0.35, 0.1, 0.25, 0.08, 0.45, 0.3, 0.04, 0.55, 0.4, -0.04, 0.65, 0.5, -0.08, 0.75, 0.6]
+setpoint_mode: 1
+setpoint: [26807.0, 85281.0, 104262.0, 26122.0, 53624.0, 46021.0, 17926.0, 64675.0, 60874.0, 26471.0, 74746.0, 78547.0, 36058.0, 87557.0, 95153.0, 46702.0]
+source: 1
 ---
 ```
 
-`controller_input_mode` 값 `1`은 joint position, `selected_source` 값 `1`은 command입니다.
-`controller_input` 필드는 동작 범위 안으로 투영한 목표값이며, grasp 자세의 목표는 모두 동작 범위 안이라 보낸 값과 같습니다.
-실제 joint 각도는 `joint_position` 필드에서 확인합니다. 필드의 뜻은 [10.3 Hand state](10_state.md#3-hand-state)에,
-배열 순서는 [1.2.2 전체 joint](01_specification.md#22-전체-joint)에, 전송값에 적용되는
-effort 상한은 [9.1 Controller](09_commands.md#1-controller)에 있습니다.
+`command_mode` 값 `1`은 joint position, `setpoint_mode` 값 `1`은 actuator 위치[encoder count], `source` 값 `1`은
+수신한 명령입니다. `target` 필드는 동작 범위 안으로 투영한 목표값이며, grasp 자세의 목표는 모두 동작 범위 안이라
+발행한 값과 같습니다. 실제 joint 각도는 `joints.position_rad` 필드에서 확인합니다. 필드의 뜻은
+[10.3 Hand state](10_state.md#3-hand-state)에, 배열 순서는 [1.2.2 전체 joint](01_specification.md#22-전체-joint)에,
+송신값에 적용되는 effort 상한은 [9.1 Controller](09_commands.md#1-controller)에 있습니다.
 
 ## 6. 정지
 
-`~/stop` service로 actuator를 stop합니다. 응답이 `stopped`이면 `lifecycle` 값이 `Stopped`이고
-actuator는 무토크입니다.
+`~/stop` service로 actuator를 stop합니다. 응답의 `message` 값이 `stopped`이면 `lifecycle` 값이 `Connected`이고
+actuator 토크가 꺼진 상태입니다.
 
 ```bash
 ros2 service call /left_hand_control/stop std_srvs/srv/Trigger
 ```
 
-응답의 `success` 필드가 `False`이면 `message` 필드의 오류 번호에 따라 다음 표대로 조치합니다.
+응답의 `success` 필드가 `False`이면 `message` 필드의 error code에 따라 다음 표대로 조치합니다.
 
-| 오류 | 의미 | 조치 |
+| Error code | 의미 | 조치 |
 |---|---|---|
-| `E204` | 제어를 시작하지 않은 상태(`Connected`) | - |
-| `E403`·`E503` | stop 실패. actuator가 마지막 명령을 유지하고 있을 수 있음 | `~/stop` service를 다시 호출합니다. 다시 호출해도 실패하면 로봇 핸드의 전원을 차단합니다([16.3.3.3 stop 실패](16_troubleshooting.md#333-stop-실패)) |
-| `E601` | fault 상태 | [8.4 Fault와 복구](08_hand_operation.md#4-fault와-복구)를 따릅니다 |
+| `E402`·`E505` | stop 실패. `lifecycle` 값이 `Faulted`가 되고, actuator가 마지막 명령을 유지하고 있을 수 있음 | 로봇 핸드의 전원을 차단합니다([16.5 E4xx 통신](16_error_messages.md#5-e4xx-통신)) |
+| 그 밖의 번호 | `Faulted` 상태에서 호출 | [8.5 Faulted와 복구](08_hand_operation.md#5-faulted와-복구)를 따릅니다 |
 
 `ros2 launch`는 실행한 터미널에서 `Ctrl-C`로 종료합니다.
 

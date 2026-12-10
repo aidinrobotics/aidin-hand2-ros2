@@ -11,10 +11,10 @@
 |---|---|---|
 | [`aidin_hand2_msgs/HandState`](msg/HandState.msg) | actuator·joint·tactile 관측값과 `CommandedState` | [Hand state](../docs/ko/10_state.md#3-hand-state) |
 | [`aidin_hand2_msgs/ActuatorState`](msg/ActuatorState.msg)·[`aidin_hand2_msgs/JointState`](msg/JointState.msg) | `HandState` message 안의 actuator 값과 joint 값 | [Hand state](../docs/ko/10_state.md#3-hand-state) |
-| [`aidin_hand2_msgs/CommandedState`](msg/CommandedState.msg) | SDK가 받은 명령과 actuator로 보낸 값 | [Command state](../docs/ko/10_state.md#31-command-state) |
-| [`aidin_hand2_msgs/Diagnostics`](msg/Diagnostics.msg) | alert, SDK lifecycle 상태, homing, 오류 원인, 구동기·통신·제어 루프 상태 | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
-| [`aidin_hand2_msgs/ActuatorHealth`](msg/ActuatorHealth.msg)·[`aidin_hand2_msgs/CommsHealth`](msg/CommsHealth.msg)·[`aidin_hand2_msgs/LoopHealth`](msg/LoopHealth.msg) | `Diagnostics` message 안의 구동기·통신·제어 루프 상태 | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
-| [`aidin_hand2_msgs/ControllerConfig`](msg/ControllerConfig.msg) | 적용 중인 `max_effort`와 controller별 설정 | [적용된 설정](../docs/ko/10_state.md#4-적용된-설정) |
+| [`aidin_hand2_msgs/CommandedState`](msg/CommandedState.msg) | SDK가 받은 명령과 actuator로 보낸 값 | [Commanded state](../docs/ko/10_state.md#32-commanded-state) |
+| [`aidin_hand2_msgs/Diagnostics`](msg/Diagnostics.msg) | alert, SDK lifecycle 상태, homing, fault 원인, actuator·통신·제어 루프 상태 | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
+| [`aidin_hand2_msgs/ActuatorHealth`](msg/ActuatorHealth.msg)·[`aidin_hand2_msgs/CommsHealth`](msg/CommsHealth.msg)·[`aidin_hand2_msgs/LoopHealth`](msg/LoopHealth.msg) | `Diagnostics` message 안의 actuator·통신·제어 루프 상태 | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
+| [`aidin_hand2_msgs/ControllerConfig`](msg/ControllerConfig.msg) | 적용 중인 `max_effort`, controller별 설정, workspace clamp 방식 | [적용된 설정](../docs/ko/10_state.md#4-적용된-설정) |
 | [`aidin_hand2_msgs/JointPositionConfig`](msg/JointPositionConfig.msg)·[`aidin_hand2_msgs/JointImpedanceConfig`](msg/JointImpedanceConfig.msg) | `ControllerConfig` message 안의 controller별 설정 | [적용된 설정](../docs/ko/10_state.md#4-적용된-설정) |
 
 ## Service
@@ -27,4 +27,4 @@
 
 | Action | 역할 | 문서 |
 |---|---|---|
-| [`aidin_hand2_msgs/action/Home`](action/Home.action) | `~/home` action의 결과와 진행 상태 | [로봇 핸드 조작](../docs/ko/08_hand_operation.md) |
+| [`aidin_hand2_msgs/action/Home`](action/Home.action) | `~/home` action의 결과와 진행 상태 | [Home](../docs/ko/08_hand_operation.md#23-home) |

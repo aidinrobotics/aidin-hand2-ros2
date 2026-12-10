@@ -39,11 +39,10 @@ package를 다룹니다. 예제는 왼손과 기본 node 이름을 사용하며 
 > ```
 >
 > homing은 실행할 때마다 다시 해야 합니다. homing은 finger를 hard stop까지 움직이므로 주변을 비운 뒤
-> `~/home` service를 호출하고, `homing_state` 값이 `Succeeded`가 될 때까지 기다립니다([8.2.3 Home](08_hand_operation.md#23-home)).
+> `~/home` action을 호출하고, 마지막 줄이 `Goal finished with status: SUCCEEDED`인지 확인합니다([8.2.3 Home](08_hand_operation.md#23-home)).
 >
 > ```bash
-> ros2 service call /left_hand_control/home std_srvs/srv/Trigger
-> ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --field homing_state
+> ros2 action send_goal --feedback /left_hand_control/home aidin_hand2_msgs/action/Home "{}"
 > ```
 
 ## 1. Controller
@@ -120,8 +119,8 @@ mock hardware component로 실행하면 첫 message에 16개 이름을 모두 �
 | 상태 | 필요한 값 | 확인 위치 |
 |---|---|---|
 | 명령을 받는 command controller | `active` | `ros2 control list_controllers` |
-| `lifecycle` 필드 | `Running` | `hand_diagnostics` topic |
-| `homing_state` 필드 | `Succeeded` | `hand_diagnostics` topic |
+| `lifecycle` 필드 | `2`(`Running`) | `hand_diagnostics` topic |
+| `homing_state` 필드 | `1`(`Succeeded`) | `hand_diagnostics` topic |
 
 다음 명령어로 세 상태를 확인합니다. 첫 명령어의 출력에서 command controller의 상태를, 둘째 명령어의 출력에서
 `lifecycle`·`homing_state` 값을 확인합니다.
@@ -187,22 +186,22 @@ ros2 topic pub --once \
   "{name: [left_index_joint2], position: [0.90]}"
 ```
 
-현재 각도는 `hand_state` topic의 `joint_position` 필드로 확인합니다. `joint_position` 필드는 passive
+현재 각도는 `hand_state` topic의 `joints.position_rad` 필드로 확인합니다. `joints.position_rad` 필드는 passive
 `joint4`를 포함한 21개라 명령과 순서가 다릅니다([1.2.2 전체 joint](01_specification.md#22-전체-joint)).
 
 ```bash
-ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field joint_position
+ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field joints.position_rad
 ```
 
 ### 4.3 설정
 
-명령의 filter와 deadband는 `joint_position_controller` parameter로 바꿉니다. 형식과 기본값은
+명령의 filter와 deadband는 `joint_position.*` parameter로 바꿉니다. 형식과 기본값은
 [7.3.1 설정 목록](07_launch_and_configuration.md#31-설정-목록)에 있습니다.
 
 ```bash
-ros2 param set /left_hand_control joint_position_controller.filter_enabled false
-ros2 param set /left_hand_control joint_position_controller.cutoff_freq 5.0
-ros2 param set /left_hand_control joint_position_controller.deadband 0.001
+ros2 param set /left_hand_control joint_position.filter_enabled false
+ros2 param set /left_hand_control joint_position.cutoff_freq 5.0
+ros2 param set /left_hand_control joint_position.deadband 0.001
 ```
 
 ## 5. Joint impedance
@@ -242,10 +241,10 @@ ros2 topic pub --once \
                -0.08, 0.75, 0.60]}"
 ```
 
-현재 각도는 `hand_state` topic의 `joint_position` 필드로 확인합니다.
+현재 각도는 `hand_state` topic의 `joints.position_rad` 필드로 확인합니다.
 
 ```bash
-ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field joint_position
+ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field joints.position_rad
 ```
 
 ### 5.3 설정
@@ -254,15 +253,15 @@ stiffness와 명령의 filter는 `joint_impedance_controller` parameter로 바�
 [7.3.1 설정 목록](07_launch_and_configuration.md#31-설정-목록)에 있습니다.
 
 ```bash
-ros2 param set /left_hand_control joint_impedance_controller.stiffness "[0.5]"
-ros2 param set /left_hand_control joint_impedance_controller.filter_enabled false
-ros2 param set /left_hand_control joint_impedance_controller.cutoff_freq 5.0
+ros2 param set /left_hand_control joint_impedance.stiffness "[0.5]"
+ros2 param set /left_hand_control joint_impedance.filter_enabled false
+ros2 param set /left_hand_control joint_impedance.cutoff_freq 5.0
 ```
 
 다음은 모든 finger의 joint3만 `0.5`로 낮추는 예입니다. 배열은 [active joint 순서](01_specification.md#21-active-joint)입니다.
 
 ```bash
-ros2 param set /left_hand_control joint_impedance_controller.stiffness \
+ros2 param set /left_hand_control joint_impedance.stiffness \
   "[0.8, 0.8, 0.8, 0.5,
     0.8, 0.8, 0.5,
     0.8, 0.8, 0.5,
@@ -273,12 +272,12 @@ ros2 param set /left_hand_control joint_impedance_controller.stiffness \
 ## 6. Actuator position
 
 actuator 위치를 encoder count로 직접 지정합니다. `0`이 hard stop 위치이고 homing을 마친 직후 값은 `1000`
-근처입니다. 목표가 `int32` 범위를 벗어나면 SDK가 명령을 거부하고 `hand_diagnostics` topic의 `nan_command_count`
+근처입니다. 목표가 `int32` 범위를 벗어나면 SDK가 명령을 거부하고 `hand_diagnostics` topic의 `rejected_command_count`
 필드가 증가합니다.
 
 > [!IMPORTANT]
 > actuator position 명령은 동작 범위 안으로 투영되지 않습니다. 목표는 `hand_state` topic의
-> `actuator_position` 필드에서 읽은 현재 값 근처에서 시작하십시오.
+> `actuators.position_count` 필드에서 읽은 현재 값 근처에서 시작하십시오.
 
 ### 6.1 전환
 
@@ -297,7 +296,7 @@ ros2 control switch_controllers --strict \
 현재 값을 읽습니다. 배열은 명령과 같은 [actuator 순서](01_specification.md#23-actuator)입니다.
 
 ```bash
-ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field actuator_position
+ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field actuators.position_count
 ```
 
 목표는 읽은 현재 값을 조금씩 바꿔 보내며, 바꿀 actuator만 보내도 됩니다. 다음은 index finger의 actuator2를
@@ -310,7 +309,7 @@ ros2 topic pub --once \
   "{name: [left_index_actuator2], position: [9192.0]}"
 ```
 
-현재 위치는 같은 `actuator_position` 필드로 확인합니다.
+현재 위치는 같은 `actuators.position_count` 필드로 확인합니다.
 
 ## 7. Actuator effort
 
@@ -352,11 +351,11 @@ ros2 topic pub --once \
              300.0, 300.0, 300.0]}"
 ```
 
-SDK가 `max_effort` 값으로 제한해 전송한 effort는 `hand_state` topic의 `command_state.controller_output` 필드에, 측정 전류는
-`actuator_current` 필드[mA]에 있습니다.
+SDK가 `max_effort` 값으로 제한해 송신한 effort는 `hand_state` topic의 `commanded.setpoint` 필드에, 측정 전류는
+`actuators.current_ma` 필드[mA]에 있습니다.
 
 ```bash
-ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field actuator_current
+ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field actuators.current_ma
 ```
 
 > [!IMPORTANT]

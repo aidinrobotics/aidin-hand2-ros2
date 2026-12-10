@@ -15,9 +15,10 @@ package를 다룹니다. 예제는 왼손과 기본 node 이름을 사용하며 
 &nbsp;&nbsp;[**1. Topic**](#1-topic)<br>
 &nbsp;&nbsp;[**2. Joint state**](#2-joint-state)<br>
 &nbsp;&nbsp;[**3. Hand state**](#3-hand-state)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.1 Command state](#31-command-state)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.1.1 제어 주체](#311-제어-주체selected_source)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.1.2 명령 입력과 controller 출력](#312-명령-입력과-controller-출력controller_inputcontroller_output)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.1 Actuator와 joint](#31-actuator와-joint)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2 Commanded state](#32-commanded-state)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2.1 제어 주체](#321-제어-주체source)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2.2 명령과 setpoint](#322-명령과-setpointtargetsetpoint)<br>
 &nbsp;&nbsp;[**4. 적용된 설정**](#4-적용된-설정)
 
 > [!IMPORTANT]
@@ -37,9 +38,9 @@ topic 이름은 발행하는 broadcaster의 이름 아래에 있습니다. 표�
 | Topic | 타입 | Publisher | 내용 | 주기 |
 |---|---|---|---|---|
 | `/joint_states` | [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) | `joint_state_broadcaster` | 로봇 전체 joint의 각도·속도·effort. [10.2 Joint state](#2-joint-state) | 100 Hz |
-| `/{side}_hand_state_broadcaster/hand_state` | [`aidin_hand2_msgs/HandState`](../../aidin_hand2_msgs/msg/HandState.msg) | `aidin_hand2_controllers/HandStateBroadcaster` | joint·actuator·tactile 관측값과 SDK가 받은 명령. [10.3 Hand state](#3-hand-state) | 100 Hz |
-| `/{side}_diagnostics_broadcaster/hand_diagnostics` | [`aidin_hand2_msgs/HandDiagnostics`](../../aidin_hand2_msgs/msg/HandDiagnostics.msg) | `aidin_hand2_controllers/DiagnosticsBroadcaster` | 로봇 핸드의 `lifecycle`·homing·fault. 필드와 읽는 법은 [8.3 Diagnostics](08_hand_operation.md#3-diagnostics) | 20 Hz |
-| `/{side}_controller_config_broadcaster/controller_config` | [`aidin_hand2_msgs/ControllerConfig`](../../aidin_hand2_msgs/msg/ControllerConfig.msg) | `aidin_hand2_controllers/ControllerConfigBroadcaster` | SDK에 적용된 effort 상한과 controller 설정. [10.4 적용된 설정](#4-적용된-설정) | 1 Hz, 값이 바뀌면 바로 |
+| `/{side}_hand_state_broadcaster/hand_state` | [`aidin_hand2_msgs/HandState`](../../aidin_hand2_msgs/msg/HandState.msg) | `aidin_hand2_controllers/HandStateBroadcaster` | joint·actuator·tactile 관측값과 로봇 핸드를 제어한 명령. [10.3 Hand state](#3-hand-state) | 100 Hz |
+| `/{side}_diagnostics_broadcaster/hand_diagnostics` | [`aidin_hand2_msgs/Diagnostics`](../../aidin_hand2_msgs/msg/Diagnostics.msg) | `aidin_hand2_controllers/DiagnosticsBroadcaster` | 로봇 핸드의 `lifecycle`·homing·fault와 actuator·통신·제어 루프의 상태. 필드와 읽는 법은 [8.3 Diagnostics](08_hand_operation.md#3-diagnostics) | 20 Hz |
+| `/{side}_controller_config_broadcaster/controller_config` | [`aidin_hand2_msgs/ControllerConfig`](../../aidin_hand2_msgs/msg/ControllerConfig.msg) | `aidin_hand2_controllers/ControllerConfigBroadcaster` | SDK에 적용된 effort 상한, controller 설정, workspace clamp. [10.4 적용된 설정](#4-적용된-설정) | 1 Hz, 값이 바뀌면 바로 |
 
 - `controller_config` 외 topic의 발행 주기는 controller 설정 파일의 `update_rate` 값입니다([7.3.1 설정 목록](07_launch_and_configuration.md#31-설정-목록)).
 
@@ -75,79 +76,85 @@ joint·actuator·tactile 관측을 한 번 읽습니다.
 ros2 topic echo /left_hand_state_broadcaster/hand_state --once
 ```
 
-| 필드 | 타입 | 단위 | 설명 |
-|---|---|---|---|
-| `header.stamp` | [`builtin_interfaces/Time`](https://docs.ros.org/en/humble/p/builtin_interfaces/msg/Time.html) | s, ns | SDK가 state를 관측한 시각 |
-| `hand_side` | `string` | 없음 | `left` 또는 `right` |
-| `joint_position` | `float64[21]` | rad | joint 각도 |
-| `joint_velocity` | `float64[21]` | rad/s | joint 각속도 |
-| `joint_effort` | `float64[21]` | N·m | joint 토크 |
-| `actuator_position` | `int32[16]` | encoder count | actuator 위치 |
-| `actuator_velocity` | `int32[16]` | rpm | actuator 속도 |
-| `actuator_current` | `int16[16]` | mA | actuator 전류 |
-| `tactile_thumb` · `tactile_index` · `tactile_middle` · `tactile_ring` · `tactile_baby` | `int32[17]` | raw 값 | finger별 taxel |
-| `tactile_palm1_upper` · `tactile_palm1_lower` | `int32[20]` | raw 값 | palm1 taxel |
-| `tactile_palm2` | `int32[18]` | raw 값 | palm2 taxel |
-| `command_state` | [`aidin_hand2_msgs/CommandState`](../../aidin_hand2_msgs/msg/CommandState.msg) | 없음 | SDK가 받은 명령과 그 적용 여부([10.3.1 Command state](#31-command-state)) |
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `header.stamp` | [`builtin_interfaces/Time`](https://docs.ros.org/en/humble/p/builtin_interfaces/msg/Time.html) | SDK가 로봇 핸드를 관측한 시각 |
+| `actuators` | [`aidin_hand2_msgs/ActuatorState`](../../aidin_hand2_msgs/msg/ActuatorState.msg) | actuator마다 위치·속도·전류([10.3.1 Actuator와 joint](#31-actuator와-joint)) |
+| `joints` | [`aidin_hand2_msgs/JointState`](../../aidin_hand2_msgs/msg/JointState.msg) | joint마다 각도·각속도·추정 토크([10.3.1 Actuator와 joint](#31-actuator와-joint)) |
+| `tactile_thumb` · `tactile_index` · `tactile_middle` · `tactile_ring` · `tactile_baby` | `int32[]` | finger별 taxel의 raw 값. 길이 17([11. Tactile 센서](11_tactile_sensors.md)) |
+| `tactile_palm` | `int32[]` | palm taxel의 raw 값. 길이 58 |
+| `commanded` | [`aidin_hand2_msgs/CommandedState`](../../aidin_hand2_msgs/msg/CommandedState.msg) | 이번 cycle에 로봇 핸드를 제어한 명령과 actuator에 송신한 값([10.3.2 Commanded state](#32-commanded-state)) |
 
-- joint 필드 21개는 passive `joint4`를 포함하고, actuator 필드는 16개입니다. 순서는
-  [1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)에 있습니다.
 - `lifecycle` 값이 `Faulted`이면 새 관측이 없으므로 `header.stamp` 필드와 관측 필드의 값이 마지막 관측에 머뭅니다. 로봇 핸드의
   상태는 [8.3 Diagnostics](08_hand_operation.md#3-diagnostics)의 `lifecycle` 필드로 확인합니다.
 
+### 3.1 Actuator와 joint
+
+`actuators` 필드는 actuator별 측정값이고, `joints` 필드는 actuator 값을 kinematics로 joint 공간에 옮긴 값입니다.
+actuator 배열은 16개, joint 배열은 passive `joint4`를 포함한 21개이며, 순서는
+[1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)에 있습니다.
+
+| 필드 | 타입 | 단위 |
+|---|---|---|
+| `actuators.position_count` | `int32[]` | encoder count |
+| `actuators.velocity_rpm` | `int32[]` | rpm |
+| `actuators.current_ma` | `int16[]` | mA |
+| `joints.position_rad` | `float64[]` | rad |
+| `joints.velocity_rad_s` | `float64[]` | rad/s |
+| `joints.effort_nm` | `float64[]` | N·m |
+
 > [!IMPORTANT]
-> `joint_effort` 필드는 [10.2 Joint state](#2-joint-state)의 `effort` 필드와 같은 추정값입니다. 구동부의 손실과
+> `joints.effort_nm` 필드는 [10.2 Joint state](#2-joint-state)의 `effort` 필드와 같은 추정값입니다. 손실과
 > 마찰은 반영하지 않으며, `joint4`는 NaN입니다.
 
-### 3.1 Command state
+### 3.2 Commanded state
 
-`command_state` 필드는 SDK가 받은 명령과 그 cycle의 제어 주체를 담습니다.
+`commanded` 필드는 이번 cycle에 로봇 핸드를 제어한 명령과, 그 명령을 변환해 actuator에 송신한 값을 포함합니다.
+상수 이름은 [`aidin_hand2_msgs/CommandedState`](../../aidin_hand2_msgs/msg/CommandedState.msg) message에 있습니다.
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `selected_source` | `uint8` | 제어 주체 |
-| `controller_input_mode` | `uint8` | 명령을 보낸 command controller([9.1 Controller](09_commands.md#1-controller)) |
-| `controller_input` | `float64[16]` | 마지막으로 받은 명령 |
-| `controller_output_type` | `uint8` | `controller_output` 값의 종류 |
-| `controller_output` | `float64[16]` | 명령을 변환해 로봇 핸드로 보내는 최종 값(actuator 위치나 effort) |
+| `command_mode` | `uint8` | 이번 cycle에 로봇 핸드를 제어한 명령의 종류([9.1 Controller](09_commands.md#1-controller)) |
+| `target` | `float64[]` | 그 명령의 목표값 |
+| `setpoint_mode` | `uint8` | `setpoint` 값의 종류 |
+| `setpoint` | `float64[]` | 명령을 변환해 actuator에 송신한 값. actuator 순서 |
+| `source` | `uint8` | 이번 cycle의 제어 주체 |
 
-#### 3.1.1 제어 주체(`selected_source`)
+#### 3.2.1 제어 주체(`source`)
 
-`selected_source` 필드는 그 cycle에 로봇 핸드를 무엇이 제어했는지 나타냅니다.
+`source` 필드는 그 cycle에 로봇 핸드를 무엇이 제어했는지 나타냅니다.
 
-| `selected_source` | 제어 주체 | 상황 |
+| `source` | 제어 주체 | 상황 |
 |---|---|---|
-| `1` command | 명령 | `lifecycle` 값이 `Running`이고 homing을 마친 뒤 명령을 받음 |
-| `2` internal | SDK | `lifecycle` 값이 `Stopped`, homing 진행 중, homing 전, homing이나 `~/run` 뒤 명령을 받기 전 |
-| `0` none | 없음 | `lifecycle` 값이 `Connected`·`Faulted` |
+| `0`(`SOURCE_NONE`) | 없음 | `lifecycle` 값이 `Connected`·`Faulted` |
+| `1`(`SOURCE_COMMAND`) | 수신한 명령 | `lifecycle` 값이 `Running`이고 homing을 마친 뒤 명령을 수신한 상태 |
+| `2`(`SOURCE_INTERNAL`) | SDK | stop 진행 중, homing 진행 중, homing 전 자세 유지 |
 
-`selected_source` 값이 `1`이 아닌 cycle에는 `controller_input_mode`·`controller_output_type` 값이 `0`이고,
-`controller_input`·`controller_output` 필드는 모두 NaN입니다.
+`source` 값이 `1`이 아닌 cycle에는 `target`·`setpoint` 필드가 NaN입니다.
 
-#### 3.1.2 명령 입력과 controller 출력(`controller_input`·`controller_output`)
+#### 3.2.2 명령과 setpoint(`target`·`setpoint`)
 
-`selected_source` 값이 `1`인 cycle에는 명령을 보낸 command controller에 따라 다음 값이 담깁니다.
+`source` 값이 `1`인 cycle에는 명령을 발행한 command controller에 따라 다음 값이 저장됩니다.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/command/command_flow_dark.svg">
-  <img src="../assets/command/command_flow.svg" alt="command controller별 controller_input과 controller_output의 종류" width="900">
+  <img src="../assets/command/command_flow.svg" alt="command controller별 target과 setpoint의 종류" width="900">
 </picture>
 
-| Command controller | `controller_input_mode` | `controller_input` | `controller_output_type` | `controller_output` |
+| Command controller | `command_mode` | `target` | `setpoint_mode` | `setpoint` |
 |---|---|---|---|---|
 | joint position | `1` | [동작 범위](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/12_workspace_limits.md) 안으로 투영한 active joint 각도[rad] | `1` actuator position | actuator 위치[encoder count] |
 | joint impedance | `2` | 동작 범위 안으로 투영한 active joint 각도[rad] | `2` actuator effort | actuator effort[정격 전류의 0.1%] |
 | actuator position | `3` | actuator 위치[encoder count] | `1` actuator position | actuator 위치[encoder count] |
 | actuator effort | `4` | actuator effort[정격 전류의 0.1%] | `2` actuator effort | actuator effort[정격 전류의 0.1%] |
-| idle | `0` | 모두 NaN | `2` actuator effort | 모두 `0` |
+| idle | `0` | 빈 배열 | `2` actuator effort | 모두 `0` |
 
-- `controller_input` 배열은 joint 명령이면 active joint 순서, 그 밖에는 actuator 순서입니다. `controller_output`
-  배열은 actuator 순서입니다.
+- `target` 배열은 joint 명령이면 active joint 순서, 그 밖에는 actuator 순서입니다.
 - 정격 전류는 400 mA이고, effort `1000`이 100%입니다.
 
 ## 4. 적용된 설정
 
-SDK에 적용된 effort 상한과 controller 설정은 `ControllerConfigBroadcaster`가 발행하는
+SDK에 적용된 effort 상한, controller 설정, workspace clamp는 `ControllerConfigBroadcaster`가 발행하는
 [`aidin_hand2_msgs/ControllerConfig`](../../aidin_hand2_msgs/msg/ControllerConfig.msg) message로 확인합니다.
 
 ```bash
@@ -161,7 +168,7 @@ ros2 topic echo /left_controller_config_broadcaster/controller_config --once
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `hand_side` | `string` | `left` 또는 `right` |
-| `max_effort` | `float64[16]` | actuator별 effort 상한. 정격 전류(400 mA)의 0.1% 단위이고 actuator 순서 |
-| `joint_position_controller` | [`aidin_hand2_msgs/JointPositionControllerConfig`](../../aidin_hand2_msgs/msg/JointPositionControllerConfig.msg) | `filter_enabled`·`cutoff_freq`[Hz]·`deadband`[rad] 필드 |
-| `joint_impedance_controller` | [`aidin_hand2_msgs/JointImpedanceControllerConfig`](../../aidin_hand2_msgs/msg/JointImpedanceControllerConfig.msg) | active joint 순서의 `stiffness`(0~1)와 `filter_enabled`·`cutoff_freq`[Hz] 필드 |
+| `max_effort` | `float64[]` | actuator별 effort 상한. 정격 전류(400 mA)의 0.1% 단위이고 actuator 순서 |
+| `joint_position` | [`aidin_hand2_msgs/JointPositionConfig`](../../aidin_hand2_msgs/msg/JointPositionConfig.msg) | `filter_enabled`·`cutoff_freq`[Hz]·`deadband`[rad] 필드 |
+| `joint_impedance` | [`aidin_hand2_msgs/JointImpedanceConfig`](../../aidin_hand2_msgs/msg/JointImpedanceConfig.msg) | active joint 순서의 `stiffness`(0~1)와 `filter_enabled`·`cutoff_freq`[Hz] 필드 |
+| `workspace_clamp` | `uint8` | 동작 범위 밖의 joint 목표를 투영하는 방식. `0`(`WORKSPACE_CLAMP_PRESERVE_FLEXION`)·`1`(`WORKSPACE_CLAMP_NEAREST`) |

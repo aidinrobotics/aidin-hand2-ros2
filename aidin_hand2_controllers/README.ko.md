@@ -22,7 +22,7 @@
 | Plugin | Controller | 역할 | 문서 |
 |---|---|---|---|
 | `aidin_hand2_controllers/HandStateBroadcaster` | `{side}_hand_state_broadcaster` | `~/hand_state` topic에 [`aidin_hand2_msgs/HandState`](../aidin_hand2_msgs/msg/HandState.msg) message 발행 | [Hand state](../docs/ko/10_state.md#3-hand-state) |
-| `aidin_hand2_controllers/DiagnosticsBroadcaster` | `{side}_diagnostics_broadcaster` | `~/hand_diagnostics` topic에 [`aidin_hand2_msgs/HandDiagnostics`](../aidin_hand2_msgs/msg/HandDiagnostics.msg) message 발행 | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
+| `aidin_hand2_controllers/DiagnosticsBroadcaster` | `{side}_diagnostics_broadcaster` | `~/hand_diagnostics` topic에 [`aidin_hand2_msgs/Diagnostics`](../aidin_hand2_msgs/msg/Diagnostics.msg) message 발행 | [Diagnostics](../docs/ko/08_hand_operation.md#3-diagnostics) |
 | `aidin_hand2_controllers/ControllerConfigBroadcaster` | `{side}_controller_config_broadcaster` | `~/controller_config` topic에 적용 중인 설정 발행 | [적용된 설정](../docs/ko/10_state.md#4-적용된-설정) |
 
 ## 관련 문서

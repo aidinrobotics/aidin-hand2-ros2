@@ -25,7 +25,7 @@ mock hardware component는 로봇 핸드 없이 다음을 제공합니다.
 - [joint impedance](09_commands.md#5-joint-impedance) 명령: `{side}_joint_impedance_controller`의 `~/cmd` topic으로
   받습니다. joint position 명령과 같이 동작 범위 안으로 투영한 자세로 바로 이동합니다.
 - [`/joint_states`](10_state.md#2-joint-state): joint 각도
-- [state interface](15_user_controllers.md#3-interface): joint 각도, actuator 위치(`position_cnt`), tactile 값(모두 0).
+- [state interface](15_user_controllers.md#3-interface): joint 각도, actuator 위치(`position_count`), tactile 값(모두 0).
   user controller에서 읽습니다.
 
 ## 2. 실행

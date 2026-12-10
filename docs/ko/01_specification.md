@@ -94,20 +94,23 @@ actuator 배열의 길이는 16이고, finger 순서는 active joint와 같습�
 
 ## 3. Tactile 센서
 
-그림의 번호 하나가 taxel(감지 점) 하나입니다. 다음 그림은 양손을 손바닥 쪽에서 본 모습입니다. thumb은 패드가 보이도록 손에서 떼어 옆에 세웠습니다.
+그림의 번호 하나가 taxel(감지 점) 하나입니다. 다음 그림은 양손을 손바닥 쪽에서 본 모습입니다. thumb은 센서가 보이도록 손에서 떼어 옆에 세웠습니다.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/specification/tactile_dark.svg">
-  <img src="../assets/specification/tactile.svg" alt="AIDIN Hand Gen2 tactile sensor 번호">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/specification/tactile_area_dark.svg">
+  <img src="../assets/specification/tactile_area.svg" alt="AIDIN Hand Gen2 tactile 영역별 taxel 번호">
 </picture>
 
-`hand_state` 필드와 그림 번호는 다음과 같이 대응합니다.
+그림 번호는 영역마다 0부터 셉니다. palm은 taxel 58개가 한 영역이며, 그림의 괄호선이 palm 번호 0~57의 범위입니다.
+`hand_state` 필드의 인덱스는 그림 번호와 같습니다.
 
-| 영역 | 그림 번호 | `hand_state` 필드 | 필드 인덱스 |
-|---|---|---|---|
-| finger | 0~16 | `tactile_thumb`~`tactile_baby` | 그림 번호 |
-| palm1 upper | 0~19 | `tactile_palm1_upper` | 그림 번호 |
-| palm1 lower | 20~39 | `tactile_palm1_lower` | 그림 번호 − 20 |
-| palm2 | 40~57 | `tactile_palm2` | 그림 번호 − 40 |
+| 영역 | 그림 번호 | `hand_state` 필드 |
+|---|---|---|
+| thumb | 0~16 | `tactile_thumb` |
+| index | 0~16 | `tactile_index` |
+| middle | 0~16 | `tactile_middle` |
+| ring | 0~16 | `tactile_ring` |
+| baby | 0~16 | `tactile_baby` |
+| palm | 0~57 | `tactile_palm` |
 
 tactile 값을 읽고 bias를 설정하는 방법은 [11. Tactile 센서](11_tactile_sensors.md)에 있습니다.
