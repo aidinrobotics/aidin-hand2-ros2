@@ -8,7 +8,7 @@
 ## 목차
 
 &nbsp;&nbsp;[**1. 구성품**](#1-구성품)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 준비할 것](#11-준비할-것)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 별도 준비 품목](#11-별도-준비-품목)<br>
 &nbsp;&nbsp;[**2. 마운트**](#2-마운트)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.1 마운팅 어댑터](#21-마운팅-어댑터)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.2 장착 순서](#22-장착-순서)<br>
@@ -32,7 +32,7 @@
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/hardware_setup/kit/kit_m6_screw_dark.png"><img src="../assets/hardware_setup/kit/kit_m6_screw.png" alt="M6 접시머리 볼트" width="240"></picture> | 접시머리 볼트 | M6 × 12 | 4 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/hardware_setup/kit/kit_m3_screw_dark.png"><img src="../assets/hardware_setup/kit/kit_m3_screw.png" alt="M3 접시머리 볼트" width="240"></picture> | 접시머리 볼트 | M3 × 6 | 8 |
 
-### 1.1 준비할 것
+### 1.1 별도 준비 품목
 
 | 항목 | 규격 | 쓰는 곳 |
 |---|---|---|

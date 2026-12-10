@@ -8,7 +8,7 @@ Mount the robot hand and connect the power and CAN FD cables. After this documen
 ## Contents
 
 &nbsp;&nbsp;[**1. Package contents**](#1-package-contents)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 What you provide](#11-what-you-provide)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 Additional required items](#11-additional-required-items)<br>
 &nbsp;&nbsp;[**2. Mounting**](#2-mounting)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.1 Mounting adapter](#21-mounting-adapter)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2.2 Mounting procedure](#22-mounting-procedure)<br>
@@ -32,7 +32,7 @@ Each robot hand comes with the following parts.
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/hardware_setup/kit/kit_m6_screw_dark.png"><img src="../assets/hardware_setup/kit/kit_m6_screw.png" alt="M6 flat head screw" width="240"></picture> | Flat head socket cap screw | M6 × 12 | 4 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/hardware_setup/kit/kit_m3_screw_dark.png"><img src="../assets/hardware_setup/kit/kit_m3_screw.png" alt="M3 flat head screw" width="240"></picture> | Flat head socket cap screw | M3 × 6 | 8 |
 
-### 1.1 What you provide
+### 1.1 Additional required items
 
 | Item | Specification | Used in |
 |---|---|---|
