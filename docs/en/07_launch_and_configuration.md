@@ -37,6 +37,8 @@ The `aidin_hand2_bringup` package provides the following launch files.
 `aidin_hand2.launch.py` and `aidin_hand2_mock.launch.py` use the same node and controller names, so do not run them
 together. Quit one before you run the other.
 
+How to run the dashboard and which address it listens on are in [18.1 Run](18_dashboard.md#1-run).
+
 ## 2. Arguments
 
 ### 2.1 Argument list

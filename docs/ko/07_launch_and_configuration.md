@@ -37,6 +37,8 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 `aidin_hand2.launch.py`와 `aidin_hand2_mock.launch.py`는 같은 node·controller 이름을 쓰므로 함께 실행하지
 않습니다. 하나를 종료한 뒤 다른 하나를 실행하십시오.
 
+대시보드 실행 여부와 접속 주소는 [18.1 실행](18_dashboard.md#1-실행)에서 설명합니다.
+
 ## 2. 인자
 
 ### 2.1 인자 목록

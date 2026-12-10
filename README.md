@@ -100,6 +100,10 @@ checked by moving them in the viewer below. You can test the Kapandji motion.
 
 - [Command reference](docs/en/19_command_reference.md): Run, state check, command, setting and tactile bias commands for the left and right hands
 
+### Tools
+
+- [Web dashboard](docs/en/18_dashboard.md): Status, operations and settings in a browser
+
 ### Packages
 
 | Package | Role |
@@ -109,6 +113,7 @@ checked by moving them in the viewer below. You can test the Kapandji motion.
 | [aidin_hand2_controllers](aidin_hand2_controllers/README.md) | Four command controllers and three broadcasters |
 | [aidin_hand2_hardware](aidin_hand2_hardware/README.md) | The hardware component that calls the SDK, and the mock hardware component |
 | [aidin_hand2_msgs](aidin_hand2_msgs/README.md) | State message, service and action definitions |
+| [aidin_hand2_dashboard](aidin_hand2_dashboard/README.md) | Browser dashboard for diagnostics, operations, controllers and parameters |
 | [aidin_hand2_examples](aidin_hand2_examples/README.md) | Four user controller skeletons |
 
 ## Related repositories

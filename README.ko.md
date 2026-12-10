@@ -99,6 +99,10 @@
 
 - [명령어 모음](docs/ko/19_command_reference.md): 왼손·오른손 실행·상태 확인·명령 발행·설정 명령어
 
+### 도구
+
+- [웹 대시보드](docs/ko/18_dashboard.md): 브라우저에서 상태 확인·동작 제어·설정 변경
+
 ### Package
 
 | Package | 역할 |
@@ -108,6 +112,7 @@
 | [aidin_hand2_controllers](aidin_hand2_controllers/README.ko.md) | command controller 4개와 broadcaster 3개 |
 | [aidin_hand2_hardware](aidin_hand2_hardware/README.ko.md) | SDK를 호출하는 hardware component와 mock hardware component |
 | [aidin_hand2_msgs](aidin_hand2_msgs/README.ko.md) | 상태 message와 service·action 정의 |
+| [aidin_hand2_dashboard](aidin_hand2_dashboard/README.ko.md) | 진단·동작·controller·parameter를 다루는 웹 대시보드 |
 | [aidin_hand2_examples](aidin_hand2_examples/README.ko.md) | user controller skeleton 4개 |
 
 ## 관련 저장소

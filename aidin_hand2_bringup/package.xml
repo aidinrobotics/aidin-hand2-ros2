@@ -16,6 +16,7 @@
   <exec_depend>aidin_hand2_description</exec_depend>
   <exec_depend>aidin_hand2_hardware</exec_depend>
   <exec_depend>aidin_hand2_controllers</exec_depend>
+  <exec_depend>aidin_hand2_dashboard</exec_depend>
   <!-- WebSocket bridge for the GUI, used by gui_bridge.launch.py -->
   <exec_depend>rosbridge_server</exec_depend>
 

@@ -44,6 +44,9 @@ _ARG_DEFAULTS = {
     "tactile_safety_policy": ("safe", "Tactile fault response, both hands: loose_safe, safe or strict_safe."),
     "log_level": ("info", "Log level of ros2_control_node: debug, info, warn, error or fatal. "
                           "<logger>:=<level> sets one logger, such as left_hand_control:=debug."),
+    "dashboard": ("true", "Start the browser dashboard."),
+    "dashboard_address": ("127.0.0.1", "Dashboard bind address."),
+    "dashboard_port": ("48762", "Dashboard HTTP and WebSocket port."),
     "controllers_file": ("", "Path to the controller parameter YAML, empty uses config/controllers.yaml of this package."),
 }
 
@@ -142,6 +145,9 @@ def _setup(context, *_):
             "use_right_hand": use_right_hand,
             "controller_manager": "/controller_manager",
             "controllers_file": controllers_yaml,
+            "dashboard": LaunchConfiguration("dashboard"),
+            "dashboard_address": LaunchConfiguration("dashboard_address"),
+            "dashboard_port": LaunchConfiguration("dashboard_port"),
         }.items(),
     )
 

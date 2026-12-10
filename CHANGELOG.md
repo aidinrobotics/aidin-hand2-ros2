@@ -10,12 +10,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 ### Notable changes
 
 - Build
-  - SDK 1.0 is required. Install it with `sudo ./sdk/install.sh` or build SDK 1.0 from source, then
-    rebuild every package.
-  - The `sdk` folder carries the prebuilt SDK 1.0, and `sdk/install.sh` installs it in `/usr/local`
-    in place of building the SDK.
+  - SDK 1.0 is required. `sudo ./sdk/install.sh` installs the prebuilt SDK 1.0 in `/usr/local`, or
+    build SDK 1.0 from source. Rebuild every package.
   - `aidin_hand2.repos` is removed. Install the SDK with `sdk/install.sh` instead of `vcs import`.
-  - The released GUI cannot drive this version, since it calls `~/home` as a service.
 - Hand model
   - The `hand_model` parameter is added to the hardware, the controllers and the broadcasters, with
     the `left_hand_model` and `right_hand_model` launch arguments. It defaults to `gen2`.
@@ -24,11 +21,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
     default, so set `tactile_excluded` for a hand without tactile sensors.
   - The `actuator_safety_policy` and `tactile_safety_policy` launch arguments are added. Under the
     default `safe`, an actuator error that does not clear stops a running hand.
+  - A second program commanding the same hand faults it with E307. Run one program per hand.
   - The `auto_reconnect`, `auto_reconnect_timeout_ms` and `auto_reconnect_home` launch arguments
     and hardware parameters are removed.
 - Services
   - `~/home` is an action of type `aidin_hand2_msgs/action/Home`. Send it with
-    `ros2 action send_goal` instead of `ros2 service call`.
+    `ros2 action send_goal` instead of `ros2 service call`. The released GUI calls it as a service
+    and cannot drive this version.
   - `~/reconnect` is replaced by `~/clear_fault`. Home again after it.
   - The `Stopped` lifecycle is removed. `~/stop` returns the hand to `Connected`.
   - The `~/get_tactile_bias` service is added.
@@ -44,11 +43,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
   - Encoder count 0 is the hard stop. Add 1000 to stored actuator position targets.
   - The `controllers_file` launch argument is added. It loads a copy of `controllers.yaml` in place
     of the installed one.
+  - `aidin_hand2_controllers.launch.py` no longer spawns `joint_state_broadcaster`. Spawn it in your
+    own launch.
+  - `controllers_mock.yaml` declares the joint position and joint impedance command controllers
+    only.
+  - The `read_tactile` parameter of the user controller skeletons is removed.
 - State
   - `HandState` groups its fields into `actuators`, `joints` and `commanded`, and holds one tactile
     array per area with the palm as one area.
   - `CommandState` is renamed `CommandedState`, with the fields `command_mode`, `target`,
-    `setpoint_mode`, `setpoint` and `source`.
+    `setpoint_mode`, `setpoint` and `source`. `max_effort_pct` is removed; read the max effort from
+    `~/controller_config`.
   - `HandDiagnostics` is replaced by `Diagnostics` on the same topic, with numeric `lifecycle` and
     `homing_state` and the health of each actuator, frame and the control loop.
   - The state interfaces of the actuators, tactile, diagnostics and command echo follow the
@@ -66,8 +71,18 @@ project adheres to [Semantic Versioning](https://semver.org/).
   - The `log_level` launch argument is added.
   - A tuning value in `controllers.yaml` that `ros2 param set` would refuse fails the configure of
     the hardware.
+- Dashboard
+  - The `aidin_hand2_dashboard` package is added. The bringup launch starts it at
+    `http://127.0.0.1:48762` by default, and `dashboard:=false` turns it off.
 
 ### Added
+
+- **The `aidin_hand2_dashboard` package provides a browser dashboard.** The bringup launch starts
+  it at `http://127.0.0.1:48762`, `dashboard:=false` turns it off, and `dashboard_address` and
+  `dashboard_port` change where it listens. It shows the diagnostics of both hands, runs, stops
+  and homes them, clears a fault, switches the controllers, changes the parameters and moves the
+  hand to the Zero and V check poses. With your own launch file, run
+  `ros2 launch aidin_hand2_dashboard dashboard.launch.py` in another terminal.
 
 - **The documentation is available in English in `docs/en`.** Each chapter of `docs/ko` has an
   English chapter of the same name, and the English READMEs link to them.
@@ -112,6 +127,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   soon as they change and again every second. The bringup launch spawns one per hand, and a user
   controller reads the same values from the `<side>_controller_config` state interfaces.
 
+- **The mock exports the tactile state interfaces, all 0.** A user controller that reads tactile
+  activates with the mock as it does with the robot hand.
+
 - **The hardware node offers `~/get_tactile_bias`.** It returns the values `~/set_tactile_bias`
   took as zero, in the tactile layout of `HandState`, through the new
   `aidin_hand2_msgs/srv/GetTactileBias`.
@@ -132,8 +150,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **Breaking: requires SDK 1.0.x.** `find_package(aidin_hand2 1.0 REQUIRED)` fails at configure time
-  against 0.8. Install SDK 1.0 with `sudo ./sdk/install.sh`, or build SDK 1.0 from source and install
-  it in `/usr/local`, then rebuild every package.
+  against 0.8. Install SDK 1.0, then rebuild every package.
 
 - **Breaking: `~/home` is an action of type `aidin_hand2_msgs/action/Home`.** Send a goal with
   `ros2 action send_goal /left_hand_control/home aidin_hand2_msgs/action/Home "{}"`. The result
@@ -153,9 +170,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Breaking: an actuator error stops a running hand under the default `safe` policy.** The hand
   faults when an actuator error does not clear in time or repeats too often, and `~/run` and
-  `~/home` refuse to start on a silent actuator or an actuator error. Set `actuator_safety_policy:=loose_safe` to keep the
-  earlier behavior. Homing needs every actuator outside `disabled_actuators` to enable, so list a
-  dead actuator there.
+  `~/home` refuse to start on a silent actuator or an actuator error. Set
+  `actuator_safety_policy:=loose_safe` to keep the earlier behavior. Homing needs every actuator
+  outside `disabled_actuators` to enable, so list a dead actuator there.
 
 - **Breaking: a second program commanding the same hand faults it with E307.** `~/run` and `~/home`
   refuse to start while another master sends commands on the same CAN interface. Run one program
@@ -218,32 +235,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   `cannot <action>: interrupted by a stop request`, which carries no error code. Compare `success`,
   not the text.
 
-- **The SDK lines of each hand reach `/rosout`.** They go to that hand's logger, such as
-  `left_hand_control`, instead of `aidin_hand2`, which Humble does not publish on `/rosout`.
-
-- **`JointPositionController`, `JointImpedanceController` and `ActuatorPositionController` hold the
-  current pose until their first target.** They used to keep the previous command, so one activated
-  after `Idle` left the hand torque free.
-
-- **A repeated command warning shows once a second for each hand.** It showed once every 5 s for
-  both hands together, so a warning on one hand could hide the same warning on the other. The
-  example upper controllers do the same.
-
-- **joint_state_broadcaster no longer publishes `/dynamic_joint_states`.** It repeated every state
-  interface by name, about 9 KB per hand at 100 Hz, and `/joint_states`, `hand_state` and
-  `hand_diagnostics` carry all of its values. Set `publish_dynamic_joint_states: true` in the
-  `joint_state_broadcaster` block of `controllers.yaml` to bring it back. Newer ros2_control
-  releases turn it off by default as well.
+- **joint_state_broadcaster no longer publishes `/dynamic_joint_states`.** `/joint_states`,
+  `hand_state` and `hand_diagnostics` carry all of its values. Set
+  `publish_dynamic_joint_states: true` in the `joint_state_broadcaster` block of `controllers.yaml`
+  to bring it back.
 
 - **After a communication fault the hand receives nothing, not even a stop.** A control loop
   failure still sends the stop.
-
-- **`controllers_mock.yaml` declares the joint position and joint impedance command controllers
-  only.** The actuator position and actuator effort command controllers cannot be loaded with
-  `aidin_hand2_mock.launch.py`. Try those modes on the robot hand.
-
-- **The mock exports the tactile state interfaces, all 0.** A user controller that reads tactile
-  activates with the mock as it does with the robot hand.
 
 - **`aidin_hand2_controllers.launch.py` brings its own controller types and parameters, and no
   longer spawns `joint_state_broadcaster`.** Including it in your robot launch is enough to run the
@@ -281,6 +279,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 - **The `read_tactile` parameter of the user controller skeletons.** The skeletons always read
   tactile. Remove `read_tactile` from your skeleton parameter files.
+
+- **The actuator position and actuator effort command controllers in `controllers_mock.yaml`.**
+  `aidin_hand2_mock.launch.py` cannot load them any more, so try those modes on the robot hand.
+
+### Fixed
+
+- **A position or impedance controller activated after `Idle` left the hand torque free.**
+  `JointPositionController`, `JointImpedanceController` and `ActuatorPositionController` now hold
+  the current pose until their first target arrives.
+
+- **The SDK lines of each hand did not reach `/rosout`.** They went to the `aidin_hand2` logger,
+  which Humble does not publish on `/rosout`. They now go to that hand's logger, such as
+  `left_hand_control`.
 
 ## [0.8.1] - 2026-11-12
 
