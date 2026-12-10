@@ -7,14 +7,20 @@ import {
   THUMB_ABDUCTION_MAX_DEG, LONG_ABDUCTION_MAX_DEG,
   THUMB_FLEXION_MAX_DEG, LONG_FLEXION_MAX_DEG,
 } from './handTables.js';
+import { KAPANDJI_TEST } from './kapandjiPresets.js';
+import { SPECIFICATION, JOINT_SPEED_DEG_PER_S, JOINT3_SPEED_DEG_PER_S } from './specs.js';
 
 const RAD2DEG = 180 / Math.PI;
-const HAND_SEPARATION_M = 0.15;
 const AXES_LENGTH_M = 0.03;
 
-const ISO_VIEW = new THREE.Vector3(0.55, 0.38, 0.35).normalize();
+// Where the home view looks from, in the scene frame: palm side, a little above. The sideways part
+// flips for the right hand, so each hand is seen as the mirror image of the other.
+const HOME_VIEW = {
+  left: new THREE.Vector3(0.55, 0.32, 0.35).normalize(),
+  right: new THREE.Vector3(0.55, 0.32, -0.35).normalize(),
+};
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
-const FIT_MARGIN = 1.08;
+const FIT_MARGIN = 1.16;
 
 const LINK_LIFT = 0.15;
 
@@ -210,6 +216,7 @@ class Hand {
     this.valueLabels = new Map();
 
     this.reachLimit = new Map();
+    this.targets = new Map();
     this.stepDeg = DEFAULT_STEP_DEG;
     this.buildPanel(panel);
     this.apply();
@@ -253,6 +260,30 @@ class Hand {
       section.append(this.buildPassiveRow(`${group.prefix}_joint4`));
       panel.append(section);
     }
+  }
+
+  /** Move every joint toward its target by at most its speed limit, then let joint4 follow joint3. */
+  step(seconds) {
+    for (const [suffix, target] of this.targets) {
+      const joint = this.jointOf(suffix);
+      const speed = suffix.endsWith('_joint3') ? JOINT3_SPEED_DEG_PER_S : JOINT_SPEED_DEG_PER_S;
+      const reach = (speed / RAD2DEG) * seconds;
+      const gap = target - joint.angle;
+      joint.setJointValue(Math.abs(gap) <= reach ? target : joint.angle + Math.sign(gap) * reach);
+    }
+    for (const group of GROUPS) {
+      const distal = this.jointOf(`${group.prefix}_joint4`);
+      if (!distal) continue;
+      const q3 = this.jointOf(`${group.prefix}_joint3`).angle;
+      distal.setJointValue(passiveDistalRad(group.prefix === 'thumb', q3));
+    }
+  }
+
+  applyPreset(joints) {
+    for (const [suffix, slider] of this.sliders) {
+      slider.value = String(joints[suffix] ?? 0);
+    }
+    this.apply();
   }
 
   buildJogPicker() {
@@ -427,7 +458,6 @@ class Hand {
       const distal = this.jointOf(distalSuffix);
       if (distal) {
         const value = passiveDistalRad(isThumb, q3);
-        distal.setJointValue(value);
         this.showValue(distalSuffix, value);
       }
     }
@@ -446,7 +476,7 @@ class Hand {
   setJoint(suffix, radians, requested = radians, open = undefined) {
     const joint = this.jointOf(suffix);
     if (!joint) return;
-    joint.setJointValue(radians);
+    this.targets.set(suffix, radians);
     this.showValue(suffix, radians);
 
     const slider = this.sliders.get(suffix);
@@ -477,6 +507,60 @@ class Hand {
   }
 }
 
+/** The Kapandji Test window: one button per pose, applied to both hands at once. */
+function buildKapandjiTest(hands) {
+  const root = document.getElementById('kapandji-test');
+  const row = document.getElementById('kapandji-buttons');
+  const toggle = document.getElementById('kapandji-toggle');
+
+  const buttons = KAPANDJI_TEST.map((preset) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = preset.name;
+    button.title = `${preset.name}번 자세, 두 손에 같이 적용`;
+    button.addEventListener('click', () => {
+      for (const hand of hands) hand.applyPreset(preset.joints);
+      mark(preset.name);
+    });
+    row.append(button);
+    return { name: preset.name, button };
+  });
+
+  function mark(active) {
+    for (const { name, button } of buttons) button.setAttribute('aria-checked', String(name === active));
+  }
+  mark(null);
+
+  // Moving a slider leaves the pose, so the highlighted level no longer describes it.
+  for (const id of ['left-panel', 'right-panel']) {
+    const panel = document.getElementById(id);
+    panel.addEventListener('input', () => mark(null));
+    panel.addEventListener('click', () => mark(null));
+  }
+
+  toggle.addEventListener('click', () => {
+    const collapsed = root.classList.toggle('collapsed');
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.textContent = collapsed ? '+' : '−';
+  });
+}
+
+/** Fill the Specification panel and let the tactile figure open at full size. */
+function buildSpecification() {
+  const list = document.getElementById('spec-list');
+  for (const [label, value] of SPECIFICATION) {
+    const term = document.createElement('dt');
+    term.textContent = label;
+    const detail = document.createElement('dd');
+    detail.textContent = value;
+    list.append(term, detail);
+  }
+
+  const zoom = document.getElementById('tactile-zoom');
+  document.getElementById('tactile-open').addEventListener('click', () => zoom.showModal());
+  zoom.addEventListener('click', () => zoom.close());
+}
+
 async function main() {
   const canvas = document.getElementById('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -490,6 +574,7 @@ async function main() {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
 
+  const homeView = HOME_VIEW.right.clone();
   const homePosition = new THREE.Vector3();
   const homeTarget = new THREE.Vector3();
   const goHome = () => {
@@ -525,30 +610,24 @@ async function main() {
   axes.setColors(new THREE.Color(0xff0000), new THREE.Color(0x00c800), new THREE.Color(0x0040ff));
   frame.add(axes);
 
+  // Both hands sit at the origin and only the selected one is shown.
   const [left, right] = hands;
-  left.position.y = -HAND_SEPARATION_M / 2;
-  right.position.y = HAND_SEPARATION_M / 2;
   frame.add(left, right);
 
-  new Hand('left', left, document.getElementById('left-panel'));
-  new Hand('right', right, document.getElementById('right-panel'));
+  const controllers = [new Hand('left', left, document.getElementById('left-panel')),
+                       new Hand('right', right, document.getElementById('right-panel'))];
+  buildKapandjiTest(controllers);
+  buildSpecification();
 
-  frame.updateMatrixWorld(true);
-  const reach = new THREE.Box3().setFromObject(frame);
-  reach.getCenter(homeTarget);
-
+  // The box of the shown hand, refilled whenever the selection changes.
+  const reach = new THREE.Box3();
   const corners = [];
-  for (const x of [reach.min.x, reach.max.x]) {
-    for (const y of [reach.min.y, reach.max.y]) {
-      for (const z of [reach.min.z, reach.max.z]) corners.push(new THREE.Vector3(x, y, z));
-    }
-  }
 
   const placeHome = () => {
     const tanUp = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const tanAcross = tanUp * camera.aspect;
-    const across = new THREE.Vector3().crossVectors(ISO_VIEW, WORLD_UP).normalize();
-    const up = new THREE.Vector3().crossVectors(across, ISO_VIEW).normalize();
+    const across = new THREE.Vector3().crossVectors(homeView, WORLD_UP).normalize();
+    const up = new THREE.Vector3().crossVectors(across, homeView).normalize();
 
     reach.getCenter(homeTarget);
     const rel = new THREE.Vector3();
@@ -559,7 +638,7 @@ async function main() {
       distance = 0;
       for (const point of corners) {
         rel.copy(point).sub(homeTarget);
-        const depth = rel.dot(ISO_VIEW);
+        const depth = rel.dot(homeView);
         distance = Math.max(distance,
                             depth + Math.abs(rel.dot(across)) / tanAcross,
                             depth + Math.abs(rel.dot(up)) / tanUp);
@@ -570,7 +649,7 @@ async function main() {
       let lowUp = Infinity, highUp = -Infinity;
       for (const point of corners) {
         rel.copy(point).sub(homeTarget);
-        const depth = distance - rel.dot(ISO_VIEW);
+        const depth = distance - rel.dot(homeView);
         const sideways = rel.dot(across) / depth;
         const upright = rel.dot(up) / depth;
         lowAcross = Math.min(lowAcross, sideways);
@@ -581,7 +660,7 @@ async function main() {
       homeTarget.addScaledVector(across, (lowAcross + highAcross) / 2 * distance)
                 .addScaledVector(up, (lowUp + highUp) / 2 * distance);
     }
-    homePosition.copy(ISO_VIEW).multiplyScalar(distance).add(homeTarget);
+    homePosition.copy(homeView).multiplyScalar(distance).add(homeTarget);
   };
 
   const resize = (recentre = false) => {
@@ -595,9 +674,40 @@ async function main() {
     if (settled) goHome();
   };
   window.addEventListener('resize', () => resize());
-  resize(true);
 
-  renderer.setAnimationLoop(() => {
+  const handButtons = [...document.querySelectorAll('#hand-select button')];
+  const showHand = (side) => {
+    const shown = side === 'left' ? left : right;
+    left.visible = side === 'left';
+    right.visible = side === 'right';
+    document.getElementById('left-panel').hidden = side !== 'left';
+    document.getElementById('right-panel').hidden = side !== 'right';
+    document.body.dataset.hand = side;
+    homeView.copy(HOME_VIEW[side]);
+    for (const button of handButtons) {
+      button.setAttribute('aria-checked', String(button.dataset.side === side));
+    }
+
+    frame.updateMatrixWorld(true);
+    reach.setFromObject(shown);
+    corners.length = 0;
+    for (const x of [reach.min.x, reach.max.x]) {
+      for (const y of [reach.min.y, reach.max.y]) {
+        for (const z of [reach.min.z, reach.max.z]) corners.push(new THREE.Vector3(x, y, z));
+      }
+    }
+    resize(true);
+  };
+  for (const button of handButtons) {
+    button.addEventListener('click', () => showHand(button.dataset.side));
+  }
+  showHand('right');
+
+  let lastFrame = performance.now();
+  renderer.setAnimationLoop((now) => {
+    const seconds = Math.max(0, (now - lastFrame) / 1000);
+    lastFrame = now;
+    for (const hand of controllers) hand.step(seconds);
     controls.update();
     renderer.render(scene, camera);
   });

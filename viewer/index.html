@@ -19,6 +19,7 @@
 
     --font-size-base: clamp(8.5px, 1.62vh, 15px);
     --rail: min(22.4em, 24vw);
+    --spec-rail: min(30em, 30vw);
 
     --r-lg: 14px;
     --r-md: 10px;
@@ -31,8 +32,9 @@
   html, body { height: 100%; margin: 0; }
   body {
     display: grid;
-    grid-template-columns: var(--rail) 1fr var(--rail);
-    grid-template-rows: auto 1fr;
+    grid-template-columns: var(--spec-rail) minmax(0, 1fr) var(--rail);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
     background: var(--bg-0);
     color: var(--fg);
     font-family: var(--sans);
@@ -149,6 +151,108 @@
     box-shadow: var(--shadow-1);
     color: var(--fg);
   }
+
+  #kapandji-test {
+    position: absolute;
+    left: 50%;
+    bottom: 1em;
+    transform: translateX(-50%);
+    max-width: calc(100% - 2em);
+    padding: 0.5em 0.7em 0.6em;
+    border-radius: var(--r-lg);
+    background: color-mix(in srgb, var(--bg-1) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(12px);
+    box-shadow: var(--shadow-1);
+  }
+  #kapandji-test header {
+    height: auto;
+    padding: 0;
+    gap: 1.4em;
+    justify-content: space-between;
+    background: none;
+    border: none;
+  }
+  #kapandji-test h2 {
+    margin: 0;
+    font-size: 0.82em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--fg);
+  }
+  #kapandji-toggle {
+    border: none;
+    background: none;
+    color: var(--fg-mut);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0.2em 0.4em;
+  }
+  #kapandji-toggle:hover { color: var(--accent); }
+  #kapandji-buttons { margin-top: 0.45em; }
+  #kapandji-buttons button { min-width: 2.2em; padding: 0.5em 0.6em; }
+  #kapandji-test.collapsed #kapandji-buttons { display: none; }
+  #kapandji-buttons { flex-wrap: wrap; }
+
+  .hand-select { width: 100%; margin-bottom: 0.7em; }
+  .hand-select button { flex: 1; font-size: 0.95em; padding: 0.6em 0; }
+
+  .spec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    margin: 0;
+  }
+  .spec dt, .spec dd {
+    margin: 0;
+    padding: 0.38em 0.13em;
+    border-top: .5px solid var(--border);
+    font-size: 0.82em;
+    line-height: 1.35;
+  }
+  .spec dt:first-of-type, .spec dt:first-of-type + dd { border-top: none; }
+  .spec dt { color: var(--fg-dim); font-weight: 600; padding-right: 0.6em; }
+  .spec dd { color: var(--fg); font-weight: 600; }
+
+  /* The panel never scrolls: the Specification table keeps its height and the tactile figure takes
+     what is left of the column, whatever the window height is. */
+  #spec-panel { display: flex; flex-direction: column; overflow: hidden; }
+  #spec-panel > .group { flex: none; }
+  #spec-panel > .group.tactile {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+  .tactile-open {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    padding: 0.4em;
+    border: none;
+    border-radius: var(--r-md);
+    background: var(--bg-2);
+    cursor: zoom-in;
+  }
+
+  /* One figure per hand, the one of the shown hand. */
+  .tactile-img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+  body[data-hand="left"] .tactile-img[data-side="right"],
+  body:not([data-hand="left"]) .tactile-img[data-side="left"] { display: none; }
+
+  #tactile-zoom {
+    padding: 0.8em;
+    border: none;
+    border-radius: var(--r-lg);
+    background: #fff;
+    box-shadow: var(--shadow-2);
+    cursor: zoom-out;
+  }
+  #tactile-zoom::backdrop { background: rgba(0, 0, 0, .45); }
+  #tactile-zoom .tactile-img { height: min(84vh, 900px); }
 
   .group {
     margin-bottom: 0.7em;
@@ -295,7 +399,7 @@
   }
   .jogrow.passive .jr-value { background: transparent; box-shadow: none; color: var(--fg-dim); }
 
-  .stage { position: relative; background: var(--viewer-bg); }
+  .stage { position: relative; min-height: 0; overflow: hidden; background: var(--viewer-bg); }
   #view { display: block; width: 100%; height: 100%; }
 
   #reset-view {
@@ -363,7 +467,25 @@
   </a>
 </header>
 
-<aside class="panel" id="left-panel"></aside>
+<aside class="panel" id="spec-panel" aria-label="Specification">
+  <div class="seg hand-select" id="hand-select" role="radiogroup" aria-label="Hand">
+    <button type="button" role="radio" data-side="left" aria-checked="false">Left</button>
+    <button type="button" role="radio" data-side="right" aria-checked="true">Right</button>
+  </div>
+
+  <section class="group">
+    <h3>Specification</h3>
+    <dl class="spec" id="spec-list"></dl>
+  </section>
+
+  <section class="group tactile">
+    <h3>Tactile sensor</h3>
+    <button type="button" class="tactile-open" id="tactile-open" title="누르면 크게 보입니다">
+      <img class="tactile-img" data-side="left" src="tactile-left.svg" alt="Left hand tactile sensor positions">
+      <img class="tactile-img" data-side="right" src="tactile-right.svg" alt="Right hand tactile sensor positions">
+    </button>
+  </section>
+</aside>
 
 <div class="stage">
   <canvas id="view"></canvas>
@@ -380,10 +502,25 @@
     <li><i class="y"></i>Y</li>
     <li><i class="z"></i>Z</li>
   </ul>
+  <section id="kapandji-test" aria-label="Kapandji Test">
+    <header>
+      <h2>Kapandji Test</h2>
+      <button type="button" id="kapandji-toggle" aria-expanded="true" title="접기 / 펴기">&minus;</button>
+    </header>
+    <div class="seg" id="kapandji-buttons" role="group" aria-label="Kapandji levels"></div>
+  </section>
   <p id="status">모델을 불러오는 중입니다…</p>
 </div>
 
-<aside class="panel" id="right-panel"></aside>
+<aside class="panel" id="hands-panel">
+  <div id="left-panel" hidden></div>
+  <div id="right-panel"></div>
+</aside>
+
+<dialog id="tactile-zoom" aria-label="Tactile sensor positions">
+  <img class="tactile-img" data-side="left" src="tactile-left.svg" alt="Left hand tactile sensor positions">
+  <img class="tactile-img" data-side="right" src="tactile-right.svg" alt="Right hand tactile sensor positions">
+</dialog>
 
 <script type="module" src="viewer.js"></script>
 </body>
