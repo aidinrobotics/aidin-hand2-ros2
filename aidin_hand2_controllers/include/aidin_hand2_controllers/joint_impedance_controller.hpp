@@ -50,15 +50,14 @@ private:
   std::string hand_side_;
   std::vector<std::string> active_joint_names_;
 
-  // command_lock, then the 16 equilibrium positions
+  // command_lock, then one equilibrium position per active joint
   std::vector<std::string> command_interface_names_;
 
   // Sequence of the last message moved to the references, 0 for none consumed yet
   std::uint64_t command_sequence_{0};
   std::uint64_t consumed_sequence_{0};
 
-  realtime_tools::RealtimeBuffer<
-    JointStateCommand<aidin_hand2::kActiveJointCount>> command_buffer_;
+  realtime_tools::RealtimeBuffer<JointStateCommand> command_buffer_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr command_subscriber_;
 
   // A malformed command and an Inf reference, each warned at most once a second

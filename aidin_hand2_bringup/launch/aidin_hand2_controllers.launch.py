@@ -17,6 +17,7 @@ from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 # Seconds the spawner waits for the controller_manager
@@ -73,12 +74,24 @@ def generate_launch_description():
         DeclareLaunchArgument("use_left_hand", default_value="true"),
         DeclareLaunchArgument("use_right_hand", default_value="true"),
         DeclareLaunchArgument("controller_manager", default_value="/controller_manager"),
+        DeclareLaunchArgument("dashboard", default_value="true"),
+        DeclareLaunchArgument("dashboard_address", default_value="127.0.0.1"),
+        DeclareLaunchArgument("dashboard_port", default_value="48762"),
         DeclareLaunchArgument(
             "controllers_file",
             default_value=PathJoinSubstitution(
                 [FindPackageShare("aidin_hand2_bringup"), "config", "controllers.yaml"]),
             description="Controller parameter YAML holding hand_side and update_rate per controller."),
 
+        Node(
+            package="aidin_hand2_dashboard", executable="aidin_hand2_dashboard",
+            output="screen", condition=IfCondition(LaunchConfiguration("dashboard")),
+            parameters=[{
+                "address": LaunchConfiguration("dashboard_address"),
+                "port": ParameterValue(LaunchConfiguration("dashboard_port"), value_type=int),
+                "controller_manager": LaunchConfiguration("controller_manager"),
+            }],
+        ),
         *_hand_actions("left", use_left),
         *_hand_actions("right", use_right),
     ])

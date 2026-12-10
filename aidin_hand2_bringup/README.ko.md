@@ -2,7 +2,7 @@
 
 # aidin_hand2_bringup
 
-`aidin_hand2_bringup` package는 로봇 핸드, mock hardware component, controller, GUI bridge를 실행하는 launch 파일과 설정 파일을
+`aidin_hand2_bringup` package는 로봇 핸드, mock hardware component, controller를 실행하는 launch 파일과 설정 파일을
 제공합니다.
 
 ## Launch 파일
@@ -12,7 +12,6 @@
 | `aidin_hand2.launch.py` | 로봇 핸드를 단독으로 실행 | [인자](../docs/ko/07_launch_and_configuration.md#2-인자) |
 | `aidin_hand2_mock.launch.py` | 로봇 핸드 없이 mock hardware component로 실행 | [실행](../docs/ko/12_run_without_the_robot_hand.md#2-실행) |
 | `aidin_hand2_controllers.launch.py` | 실행 중인 controller_manager에 controller만 spawn | [Launch 파일에 include 추가](../docs/ko/14_ros2_control_integration.md#2-launch-파일에-include-추가) |
-| `gui_bridge.launch.py` | GUI가 접속하는 rosbridge 실행 | [GUI bridge](../docs/ko/07_launch_and_configuration.md#4-gui-bridge) |
 
 ## 설정 파일
 
@@ -25,6 +24,6 @@
 ## 관련 문서
 
 - [첫 실행](../docs/ko/06_first_run.md): 로봇 핸드의 첫 실행
-- [Launch 파일과 설정](../docs/ko/07_launch_and_configuration.md): launch 인자와 기본값, 설정 파일, GUI bridge
+- [Launch 파일과 설정](../docs/ko/07_launch_and_configuration.md): launch 인자와 기본값, 설정 파일
 - [Mock 하드웨어](../docs/ko/12_run_without_the_robot_hand.md): `aidin_hand2_mock.launch.py` 파일
 - [ros2_control 통합](../docs/ko/14_ros2_control_integration.md): 로봇의 launch 파일에서 로봇 핸드 controller 실행

@@ -9,18 +9,18 @@ Korean.
 
 | Macro | File | Role | Guide |
 |---|---|---|---|
-| `aidin_hand2_left`, `aidin_hand2_right` | `xacro/aidin_hand2_left.urdf.xacro`, `xacro/aidin_hand2_right.urdf.xacro` | Links, joints and meshes of the left and right hand | [Add the macros to the URDF](../docs/ko/14_ros2_control_integration.md#1-urdf에-매크로-추가) |
-| `aidin_hand2_ros2_control` | `ros2_control/aidin_hand2.ros2_control.xacro` | Declares the hardware component and its interfaces | [Macro arguments](../docs/ko/14_ros2_control_integration.md#4-매크로-인자) |
+| `aidin_hand2_left`, `aidin_hand2_right` | `xacro/aidin_hand2_left.urdf.xacro`, `xacro/aidin_hand2_right.urdf.xacro` | Links, joints and meshes of the left and right hand | [Add the macros to the URDF](../docs/en/14_ros2_control_integration.md#1-add-a-macro-to-the-urdf) |
+| `aidin_hand2_ros2_control` | `ros2_control/aidin_hand2.ros2_control.xacro` | Declares the hardware component and its interfaces | [Macro arguments](../docs/en/14_ros2_control_integration.md#4-macro-arguments) |
 
 ## Files
 
 | File | Role | Guide |
 |---|---|---|
-| `xacro/aidin_hand2.urdf.xacro` | Top-level xacro of the standalone launch files (`aidin_hand2.launch.py`, `aidin_hand2_mock.launch.py`, `description.launch.py`) | [Launch files](../docs/ko/07_launch_and_configuration.md#1-launch-파일) |
-| `urdf/aidin_hand2_left.urdf`, `urdf/aidin_hand2_right.urdf` | URDF for tools that do not resolve `package://` | [URDF for other tools](../docs/ko/13_description.md#2-다른-도구용-urdf) |
-| `launch/description.launch.py` | Shows the model in RViz | [View the model](../docs/ko/13_description.md#1-모델-보기) |
+| `xacro/aidin_hand2.urdf.xacro` | Top-level xacro of the standalone launch files (`aidin_hand2.launch.py`, `aidin_hand2_mock.launch.py`, `description.launch.py`) | [Launch files](../docs/en/07_launch_and_configuration.md#1-launch-files) |
+| `urdf/aidin_hand2_left.urdf`, `urdf/aidin_hand2_right.urdf` | URDF for tools that do not resolve `package://` | [URDF for other tools](../docs/en/13_description.md#2-urdf-for-other-tools) |
+| `launch/description.launch.py` | Shows the model in RViz | [View the model](../docs/en/13_description.md#1-view-the-model) |
 
 ## Guides
 
-- [Robot model](../docs/ko/13_description.md): viewing the model in RViz, a URDF for other tools
-- [ros2_control integration](../docs/ko/14_ros2_control_integration.md): adding the robot hand to your robot's URDF
+- [Robot model](../docs/en/13_description.md): viewing the model in RViz, a URDF for other tools
+- [ros2_control integration](../docs/en/14_ros2_control_integration.md): adding the robot hand to your robot's URDF

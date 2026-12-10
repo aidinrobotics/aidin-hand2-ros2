@@ -1,10 +1,10 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/07_launch_and_configuration.md) | 한국어
 
 # Launch 파일과 설정
 
-로봇 핸드를 실행하는 launch 파일의 인자와 controller 설정을 정합니다. 어느 손을 어느 CAN interface로 실행할지, model,
-사용하지 않을 actuator, CPU affinity, 자동 homing, log level을 지정하고 자주 쓰는 값을 파일에 저장합니다.
-controller 설정 파일과 GUI 연결도 이 문서에서 다룹니다. 먼저 [6. 첫 실행](06_first_run.md)을 마치십시오.
+로봇 핸드를 실행하는 launch 파일의 인자와 controller 설정을 다룹니다. 어느 손을 어느 CAN interface로 실행할지, model,
+사용하지 않을 actuator, CPU affinity, 자동 homing, 통신 방식, 안전 정책, log level을 지정하고 자주 쓰는 값을 파일에 저장합니다.
+controller 설정 파일도 이 문서에서 다룹니다. 먼저 [6. 첫 실행](06_first_run.md)을 마치십시오.
 
 이 문서는 [`aidin_hand2_bringup`](../../aidin_hand2_bringup/README.ko.md) package를 다룹니다. 예제는 왼손과
 CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다. `ros2 launch`는 한 터미널에서 계속 실행하고,
@@ -22,8 +22,7 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.1 설정 목록](#31-설정-목록)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2 설정 방법](#32-설정-방법)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2.1 Controller 파일](#321-controller-파일)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2.2 실행 중 변경](#322-실행-중-변경)<br>
-&nbsp;&nbsp;[**4. GUI bridge**](#4-gui-bridge)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3.2.2 실행 중 변경](#322-실행-중-변경)
 
 ## 1. Launch 파일
 
@@ -34,10 +33,11 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 | `aidin_hand2.launch.py` | 로봇 핸드와 controller를 실행합니다 | [7.2 인자](#2-인자) |
 | `aidin_hand2_mock.launch.py` | 로봇 핸드 없이 mock hardware component로 실행합니다 | [12.2 실행](12_run_without_the_robot_hand.md#2-실행) |
 | `aidin_hand2_controllers.launch.py` | 이미 실행 중인 controller_manager에 controller만 spawn합니다 | [14.2 Launch 파일에 include 추가](14_ros2_control_integration.md#2-launch-파일에-include-추가) |
-| `gui_bridge.launch.py` | GUI가 접속하는 rosbridge를 실행합니다 | [7.4 GUI bridge](#4-gui-bridge) |
 
 `aidin_hand2.launch.py`와 `aidin_hand2_mock.launch.py`는 같은 node·controller 이름을 쓰므로 함께 실행하지
 않습니다. 하나를 종료한 뒤 다른 하나를 실행하십시오.
+
+대시보드 실행 여부와 접속 주소는 [18.1 실행](18_dashboard.md#1-실행)에서 설명합니다.
 
 ## 2. 인자
 
@@ -53,24 +53,24 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 | `right_hand_interface` | `can1` | 오른손의 CAN interface |
 | `left_hand_model` | `gen2` | 왼손의 model. `gen2` 또는 `gen2b` |
 | `right_hand_model` | `gen2` | 오른손의 model. `gen2` 또는 `gen2b` |
-| `left_hand_disabled_actuators` | `""` | 왼손에서 사용하지 않을 [actuator 인덱스](01_specification.md#23-actuator). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
-| `right_hand_disabled_actuators` | `""` | 오른손에서 사용하지 않을 [actuator 인덱스](01_specification.md#23-actuator). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
+| `left_hand_disabled_actuators` | `""` | 왼손에서 사용하지 않을 [actuator 인덱스](01_specification.md#23-액추에이터). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
+| `right_hand_disabled_actuators` | `""` | 오른손에서 사용하지 않을 [actuator 인덱스](01_specification.md#23-액추에이터). `7,8,9`처럼 공백 없이 쉼표로 구분합니다 |
 | `left_hand_cpu_affinity` | `-1` | 왼손 제어·통신 루프의 CPU affinity. `-1`이면 지정하지 않습니다 |
 | `right_hand_cpu_affinity` | `-1` | 오른손 제어·통신 루프의 CPU affinity. `-1`이면 지정하지 않습니다 |
 | `auto_home` | `true` | homing을 마치지 않은 상태에서 실행하거나 `~/run` service를 호출하면 homing을 시작합니다. [8.2.3 Home](08_hand_operation.md#23-home) |
-| `auto_reconnect` | `false` | 통신 오류가 발생하면 SDK가 다시 연결합니다. [8.4.2 자동 복구](08_hand_operation.md#42-자동-복구) |
-| `auto_reconnect_timeout_ms` | `0` | 자동 재연결을 포기하기까지의 시간 [ms]. `0`은 제한하지 않습니다 |
-| `auto_reconnect_home` | `false` | 자동 재연결 뒤 homing을 시작합니다 |
+| `connection_mode` | `tactile_included` | SDK가 사용하는 CAN 프레임. `tactile_included`는 tactile 센서가 있는 로봇 핸드, `tactile_excluded`는 tactile 센서가 없거나 tactile 값을 쓰지 않을 때, `tactile_only`는 actuator 없이 tactile 값만 읽을 때 지정합니다 |
+| `actuator_safety_policy` | `safe` | actuator 오류에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
+| `tactile_safety_policy` | `safe` | tactile 프레임 끊김에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
 | `log_level` | `info` | `ros2_control_node`와 SDK의 log level. `debug`·`info`·`warn`·`error`·`fatal` 중 하나. 한 손만 바꾸려면 `left_hand_control:=debug`처럼 hardware component 이름을 앞에 붙입니다 |
 | `controllers_file` | `""` | controller 설정 파일의 경로. 비우면 설치된 `controllers.yaml`을 읽습니다. [7.3.2.1 Controller 파일](#321-controller-파일) |
-| `config` | `hand_bringup.yaml` | 인자 값을 담은 파일의 경로. [7.2.2.2 인자 파일](#222-인자-파일) |
+| `config` | `hand_bringup.yaml` | 인자 값을 저장한 파일의 경로. [7.2.2.2 인자 파일](#222-인자-파일) |
 
 `ros2 launch --show-args`는 `config` 인자만 표시하므로 전체 인자는 위 표를 보십시오.
 
 ### 2.2 인자 지정 방법
 
-인자는 명령어 뒤에 `key:=value`로 붙입니다. 값을 하나씩 적거나, 값을 모은 파일을 `config` 인자로 넘깁니다.
-controller 설정 파일은 `controllers_file` 인자로 넘깁니다([7.3.2.1 Controller 파일](#321-controller-파일)). 인자는 `aidin_hand2.launch.py`를 실행할 때 한 번 적용되므로, 값을
+인자는 명령어 뒤에 `key:=value`로 붙입니다. 값을 하나씩 적거나, 값을 모은 파일을 `config` 인자로 지정합니다.
+controller 설정 파일은 `controllers_file` 인자로 지정합니다([7.3.2.1 Controller 파일](#321-controller-파일)). 인자는 `aidin_hand2.launch.py`를 실행할 때 한 번 적용되므로, 값을
 바꾸려면 종료하고 다시 실행합니다.
 
 같은 인자를 여러 곳에서 주면 다음 순서에서 왼쪽에 있는 곳의 값이 우선합니다.
@@ -95,7 +95,8 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
   left_hand_disabled_actuators:="" right_hand_disabled_actuators:="" \
   left_hand_cpu_affinity:=-1 right_hand_cpu_affinity:=-1 \
   auto_home:=true \
-  auto_reconnect:=false auto_reconnect_timeout_ms:=0 auto_reconnect_home:=false \
+  connection_mode:=tactile_included \
+  actuator_safety_policy:=safe tactile_safety_policy:=safe \
   log_level:=info \
   controllers_file:=""
 ```
@@ -105,8 +106,8 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 - `use_left_hand`·`use_right_hand`: 연결하지 않은 손은 `false`로 둡니다.
 - `left_hand_interface`·`right_hand_interface`: interface 이름과 어느 손이 연결되어 있는지는 컴퓨터마다
   다릅니다. [4.1.4 연결 확인](04_can_fd_setup.md#14-연결-확인)에서 `candump`로 확인한 대로 줍니다.
-- `left_hand_model`·`right_hand_model`: 로봇 핸드를 전달할 때 `gen2b`로 안내받았으면 `gen2b`, 그 외에는 `gen2`로 줍니다.
-- `auto_home`: `true`이면 실행 직후 로봇 핸드가 움직입니다. 직접 homing하려면 `false`로 두고 `~/home` service를
+- `left_hand_model`·`right_hand_model`: `gen2b`는 로봇 핸드를 납품할 때 따로 안내하며, 그 외에는 `gen2`를 지정합니다.
+- `auto_home`: `true`이면 실행 직후 로봇 핸드가 움직입니다. 직접 homing하려면 `false`로 두고 `~/home` action을
   호출합니다([8.2.3 Home](08_hand_operation.md#23-home)).
 
 위 목록에 없는 인자는 필요할 때만 바꿉니다. 기본값과 같은 인자는 빼도 되므로 실제 명령어에는 바꾼 값만 적습니다.
@@ -119,7 +120,7 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 
 #### 2.2.2 인자 파일
 
-자주 쓰는 인자 값은 파일에 적어 두고 `config` 인자로 넘깁니다.
+자주 쓰는 인자 값은 파일에 적어 두고 `config` 인자로 지정합니다.
 
 - `config` 인자를 주지 않으면 `aidin_hand2_bringup` package의 `config/hand_bringup.yaml`을 읽습니다. `hand_bringup.yaml` 파일의
   값은 [7.2.1 인자 목록](#21-인자-목록) 표의 기본값과 같습니다.
@@ -160,7 +161,8 @@ ros2 control list_hardware_components
 ## 3. Controller 설정
 
 controller 설정은 controller 파일에 있고, controller_manager가 시작할 때 읽습니다. 그중 hardware node의 parameter는 실행 중에도
-바꿀 수 있습니다.
+바꿀 수 있습니다. hardware node는 hardware component가 띄우는 node `/{side}_hand_control`이고, `~/run`·`~/stop`·
+`~/clear_fault` service와 `~/home` action, tactile bias service, 이 parameter를 제공합니다.
 
 ### 3.1 설정 목록
 
@@ -172,11 +174,12 @@ controller 파일의 블록과 키입니다. 기본 파일은
 | 블록 | 키 | 타입 | 기본값 | 설명 |
 |---|---|---|---|---|
 | `controller_manager` | `update_rate` | `int` | `500` | controller_manager의 주기 [Hz]. 로봇 핸드의 제어 주기(500 Hz)보다 낮으면 명령이 계단 입력으로 전달됩니다 |
-| `controller_manager` | `lock_memory` | `bool` | 주석 처리됨 | memory lock. 사용하려면 주석을 풉니다 |
-| `controller_manager` | `cpu_affinity` | `int` | 주석 처리됨 | CPU affinity. 사용하려면 주석을 풀고 `{side}_hand_cpu_affinity` 인자와 다른 CPU를 지정합니다 |
+| `controller_manager` | `lock_memory` | `bool` | 주석 처리한 상태 | memory lock. 사용하려면 주석을 풉니다 |
+| `controller_manager` | `cpu_affinity` | `int` | 주석 처리한 상태 | CPU affinity. 사용하려면 주석을 풀고 `{side}_hand_cpu_affinity` 인자와 다른 CPU를 지정합니다 |
 | `joint_state_broadcaster` | `update_rate` | `int` | `100` | `/joint_states` topic의 발행 주기 [Hz] |
 | `{side}_hand_state_broadcaster` | `update_rate` | `int` | `100` | `hand_state` topic의 발행 주기 [Hz] |
 | `{side}_diagnostics_broadcaster` | `update_rate` | `int` | `20` | `hand_diagnostics` topic의 발행 주기 [Hz] |
+| `{side}_*_controller`·`{side}_*_broadcaster` | `hand_model` | `string` | `"gen2"` | 로봇 핸드의 model. `{side}_hand_model` 인자와 같은 값을 지정합니다 |
 
 다음 값은 `{side}_hand_control` 블록에 있는 hardware node `/{side}_hand_control`의 parameter이며, 실행 중에도
 바꿀 수 있습니다.
@@ -184,16 +187,17 @@ controller 파일의 블록과 키입니다. 기본 파일은
 | Parameter | 타입 | 기본값 | 허용 값 | 설명 |
 |---|---|---|---|---|
 | `max_effort` | `double[]` | `1000.0` × 16 | `[0, 2000]` | actuator effort 상한. 정격 전류(400 mA)의 0.1% 단위이며 `1000`이 400 mA입니다. 모든 command controller에 적용됩니다 |
-| `joint_position_controller.filter_enabled` | `bool` | `true` | `true`·`false` | `false`이면 명령의 filter와 deadband를 생략합니다 |
-| `joint_position_controller.cutoff_freq` | `double` | `10.0` | `0` 이상 | 명령 filter의 차단 주파수 [Hz]. `0`이면 filter를 생략합니다 |
-| `joint_position_controller.deadband` | `double` | `0.000873` | `0` 이상 | 목표 deadband [rad]. `0`이면 생략합니다 |
-| `joint_impedance_controller.stiffness` | `double[]` | `0.8` × 16 | `[0, 1]` | active joint별 stiffness. `1`이 최대입니다 |
-| `joint_impedance_controller.filter_enabled` | `bool` | `true` | `true`·`false` | `false`이면 명령의 filter를 생략합니다 |
-| `joint_impedance_controller.cutoff_freq` | `double` | `10.0` | `0` 이상 | 명령 filter의 차단 주파수 [Hz]. `0`이면 filter를 생략합니다 |
+| `joint_position.filter_enabled` | `bool` | `true` | `true`·`false` | `false`이면 명령의 filter와 deadband를 생략합니다 |
+| `joint_position.cutoff_freq` | `double` | `10.0` | `0` 이상 | 명령 filter의 차단 주파수 [Hz]. `0`이면 filter를 생략합니다 |
+| `joint_position.deadband` | `double` | `0.000873` | `0` 이상 | 목표 deadband [rad]. `0`이면 생략합니다 |
+| `joint_impedance.stiffness` | `double[]` | `0.8` × 16 | `[0, 1]` | active joint별 stiffness. `1`이 최대입니다 |
+| `joint_impedance.filter_enabled` | `bool` | `true` | `true`·`false` | `false`이면 명령의 filter를 생략합니다 |
+| `joint_impedance.cutoff_freq` | `double` | `10.0` | `0` 이상 | 명령 filter의 차단 주파수 [Hz]. `0`이면 filter를 생략합니다 |
+| `workspace_clamp` | `string` | `nearest` | `nearest`·`preserve_flexion` | 동작 범위 밖의 joint 목표를 범위 안으로 투영하는 방식. `nearest`는 가장 가까운 경계점으로, `preserve_flexion`은 명령한 굽힘 각도를 유지하고 벌림 각도를 경계까지 줄입니다. joint position·joint impedance controller에 적용됩니다 |
 
 - 배열 parameter는 값이 1개면 16개 항목에 같은 값을, 16개면 항목마다 다른 값을 적용합니다. `max_effort` parameter는
-  actuator 순서, `stiffness` parameter는 active joint 순서입니다([1.2 Joint와 actuator](01_specification.md#2-joint와-actuator)).
-- `double` 값에는 소수점을 붙이고(`1000` 대신 `1000.0`), 유한한 값만 받습니다.
+  actuator 순서, `stiffness` parameter는 active joint 순서입니다([1.2 관절과 액추에이터](01_specification.md#2-관절과-액추에이터)).
+- `double` 값에는 소수점을 붙이고(`1000` 대신 `1000.0`), 유한한 값만 허용합니다.
 
 ### 3.2 설정 방법
 
@@ -201,13 +205,13 @@ controller 파일의 블록과 키입니다. 기본 파일은
 
 #### 3.2.1 Controller 파일
 
-기본 파일을 복사해 고친 뒤 `aidin_hand2.launch.py`에 넘깁니다. 다음은 홈 디렉터리에 `my_controllers.yaml`로 복사하는 예입니다.
+기본 파일을 복사해 고친 뒤 `controllers_file` 인자로 지정합니다. 다음은 홈 디렉터리에 `my_controllers.yaml`로 복사하는 예입니다.
 
 ```bash
 cp $(ros2 pkg prefix --share aidin_hand2_bringup)/config/controllers.yaml $HOME/my_controllers.yaml
 ```
 
-고친 파일의 경로는 `controllers_file` 인자로 넘기며, 절대 경로로 적습니다.
+고친 파일의 경로는 `controllers_file` 인자로 지정하며, 절대 경로로 적습니다.
 
 ```bash
 ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
@@ -229,12 +233,13 @@ hardware node의 parameter는 `ros2 param set`으로 바꿉니다. 다음은 par
 
 ```bash
 ros2 param set /left_hand_control max_effort "[800.0]"
-ros2 param set /left_hand_control joint_position_controller.filter_enabled false
-ros2 param set /left_hand_control joint_position_controller.cutoff_freq 5.0
-ros2 param set /left_hand_control joint_position_controller.deadband 0.001
-ros2 param set /left_hand_control joint_impedance_controller.stiffness "[0.5]"
-ros2 param set /left_hand_control joint_impedance_controller.filter_enabled false
-ros2 param set /left_hand_control joint_impedance_controller.cutoff_freq 5.0
+ros2 param set /left_hand_control joint_position.filter_enabled false
+ros2 param set /left_hand_control joint_position.cutoff_freq 5.0
+ros2 param set /left_hand_control joint_position.deadband 0.001
+ros2 param set /left_hand_control joint_impedance.stiffness "[0.5]"
+ros2 param set /left_hand_control joint_impedance.filter_enabled false
+ros2 param set /left_hand_control joint_impedance.cutoff_freq 5.0
+ros2 param set /left_hand_control workspace_clamp preserve_flexion
 ```
 
 배열 parameter에 항목마다 다른 값을 줄 때는 16개를 모두 적습니다. 다음은 thumb actuator 4개만 `1000.0`으로 두고
@@ -255,39 +260,7 @@ ros2 param set /left_hand_control max_effort \
 ros2 param get /left_hand_control max_effort
 ```
 
-- 바꾼 값은 다음 제어 주기부터 적용됩니다. 정지 중에도 바꿀 수 있고 `~/reconnect` 뒤에도 유지되며, `ros2 launch`를
+- 바꾼 값은 다음 제어 주기부터 적용됩니다. 정지 중에도 바꿀 수 있고 `~/clear_fault` 뒤에도 유지되며, `ros2 launch`를
   다시 실행하면 controller 파일의 값으로 돌아갑니다.
 - hardware node가 값을 거부하면 `ros2 param set`이 `Setting parameter failed:` 뒤에 이유를 출력하고 어느 값도 바뀌지 않습니다.
 - SDK에 적용된 값은 [10.4 적용된 설정](10_state.md#4-적용된-설정)에서 확인합니다.
-
-## 4. GUI bridge
-
-`gui_bridge.launch.py`는 GUI가 접속하는 `rosbridge_websocket`을 실행합니다.
-`aidin_hand2.launch.py`와 별도의 터미널에서 실행하며, 어느 쪽을 먼저 실행해도 됩니다.
-
-| 인자 | 기본값 | 설명 |
-|---|---|---|
-| `port` | `26351` | 접속을 받을 포트 |
-| `address` | `""` | 접속을 받을 주소. 빈 값은 모든 네트워크 interface, `127.0.0.1`은 같은 PC에서 오는 접속만 받습니다 |
-
-> [!WARNING]
-> `address` 인자가 기본값이면 rosbridge가 모든 네트워크 interface에서 접속을 받으므로, 같은 네트워크의 누구나
-> 로봇 핸드에 명령을 보낼 수 있습니다. 신뢰할 수 있는 격리 네트워크에서만 쓰고, GUI가 같은 PC에서만
-> 실행되면 `address:=127.0.0.1`로 실행하십시오.
-
-다음은 기본값으로 실행하는 예입니다.
-
-```bash
-ros2 launch aidin_hand2_bringup gui_bridge.launch.py
-```
-
-GUI 프로필의 `ip`에는 `gui_bridge.launch.py`를 실행한 PC의 주소를 적습니다.
-
-- GUI가 같은 PC에서 실행되면 `localhost`
-- GUI가 다른 PC에서 실행되면 `gui_bridge.launch.py`를 실행한 PC의 IP(예: `192.168.0.10`)
-- `port` 인자를 바꿨으면 주소 뒤에 바꾼 포트(예: `192.168.0.10:26352`)
-
-rosbridge는 GUI가 쓰는 topic과 service만 허용하고, 그 밖의 요청은 `No match found` 경고를 남기고 거절합니다.
-
-GUI가 접속하지 못하면 [16.2.2.7 GUI가 rosbridge에 접속하지 못함](16_troubleshooting.md#227-gui가-rosbridge에-접속하지-못함)을
-확인하십시오.

@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/13_description.md) | 한국어
 
 # 로봇 모델
 
@@ -7,6 +7,9 @@
 
 이 문서는 [`aidin_hand2_description`](../../aidin_hand2_description/README.ko.md) package를 다룹니다. 명령어는 ROS 2와
 워크스페이스 환경을 적용한 터미널에서 실행합니다([5.4 설치 확인](05_installation.md#4-설치-확인)).
+
+> [!NOTE]
+> 현재 모델의 link 질량과 관성에는 실제 로봇 핸드의 값이 반영되어 있지 않습니다. 실제 값은 반영 예정입니다.
 
 ## 목차
 

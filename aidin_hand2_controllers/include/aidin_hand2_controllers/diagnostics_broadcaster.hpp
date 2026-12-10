@@ -6,17 +6,20 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
-#include "aidin_hand2_msgs/msg/hand_diagnostics.hpp"
+#include <aidin_hand2/types/description.hpp>
+
+#include "aidin_hand2_msgs/msg/diagnostics.hpp"
 #include "controller_interface/controller_interface.hpp"
 #include "realtime_tools/realtime_publisher.hpp"
 
 namespace aidin_hand2_controllers
 {
 
-// Broadcasts hand diagnostics on ~/hand_diagnostics (aidin_hand2_msgs/HandDiagnostics)
+// Broadcasts hand diagnostics on ~/hand_diagnostics (aidin_hand2_msgs/Diagnostics)
 //
-// Lifecycle, homing state, the cycle and timing counters, and per-actuator enabled and fault
+// Alert, lifecycle, homing, the loop counters, and actuator and comms health sized by hand_model
 // The observation snapshot is not here, HandStateBroadcaster carries that
 class DiagnosticsBroadcaster : public controller_interface::ControllerInterface
 {
@@ -33,8 +36,10 @@ public:
 private:
   // Filled in on_configure and read only afterwards
   std::string hand_side_;
+  const aidin_hand2::HandDescription * description_{nullptr};
+  std::vector<std::string> state_interface_names_;
 
-  std::shared_ptr<realtime_tools::RealtimePublisher<aidin_hand2_msgs::msg::HandDiagnostics>>
+  std::shared_ptr<realtime_tools::RealtimePublisher<aidin_hand2_msgs::msg::Diagnostics>>
     publisher_;
 };
 

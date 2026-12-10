@@ -1,4 +1,4 @@
-[← AIDIN Hand Gen2 ROS 2](../../README.ko.md)
+[← AIDIN Hand Gen2 ROS 2](../../README.ko.md) | [English](../en/11_tactile_sensors.md) | 한국어
 
 # Tactile 센서
 
@@ -34,14 +34,14 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once --field tactile_i
 
 | 필드 | 타입 | 영역 |
 |---|---|---|
-| `tactile_thumb` · `tactile_index` · `tactile_middle` · `tactile_ring` · `tactile_baby` | `int32[17]` | finger별 taxel |
-| `tactile_palm1_upper` · `tactile_palm1_lower` | `int32[20]` | palm1의 위·아래 영역 |
-| `tactile_palm2` | `int32[18]` | palm2 |
+| `tactile_thumb` · `tactile_index` · `tactile_middle` · `tactile_ring` · `tactile_baby` | `int32[]` | finger별 taxel. 길이 17 |
+| `tactile_palm` | `int32[]` | palm taxel. 길이 58 |
 
-- tactile 값은 센서가 전송한 raw 값이며 단위와 정규화가 없습니다. bias를 설정하면 raw 값 대신 bias와의 차이를
-  담습니다([11.2 Bias](#2-bias)).
-- tactile 센서는 100 Hz로 값을 보냅니다([1.1 주요 사양](01_specification.md#1-주요-사양)).
-- taxel의 위치와 필드 인덱스의 대응은 [1.3 Tactile 센서](01_specification.md#3-tactile-센서)의 그림과 표에 있습니다.
+- tactile 값은 센서가 송신한 raw 값이며 단위와 정규화가 없습니다. bias를 설정하면 raw 값 대신 bias와의 차이가
+  저장됩니다([11.2 Bias](#2-bias)).
+- tactile 센서는 100 Hz로 값을 송신합니다([1.1 주요 사양](01_specification.md#1-주요-사양)).
+- `connection_mode` launch 인자가 `tactile_excluded`이면 tactile 필드의 길이는 같고 값은 모두 `0`입니다.
+- taxel의 위치와 필드 인덱스의 대응은 [1.3 촉각 센서](01_specification.md#3-촉각-센서)의 그림과 표에 있습니다.
 
 ## 2. Bias
 
@@ -50,17 +50,18 @@ bias는 hardware node의 service 3개로 설정·초기화하고 읽습니다. s
 
 | Service | 타입 | 호출 가능 상태 |
 |---|---|---|
-| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Connected` · `Running` · `Stopped` |
-| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Connected` · `Running` · `Stopped` |
+| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Connected` · `Running` |
+| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Connected` · `Running` |
 | `~/get_tactile_bias` | [`aidin_hand2_msgs/srv/GetTactileBias`](../../aidin_hand2_msgs/srv/GetTactileBias.srv) | 모든 상태 |
 
-- 호출 가능 상태가 아니면 `success` 값이 `false`이고 `message` 값에 이유가 나옵니다.
-- `~/set_tactile_bias` service는 로봇 핸드에서 state를 받지 못하는 동안에도 실패하고 bias를 바꾸지 않습니다.
+- `~/set_tactile_bias`·`~/reset_tactile_bias` service가 요청을 거부하면 `success` 값이 `False`이고, `message` 값은
+  `the log has the reason`으로 끝납니다. SDK가 `ros2 launch` 터미널에 error code가 붙은 거부 사유를 남깁니다.
+  `lifecycle` 값이 `Faulted`이면 두 service 모두 거부됩니다([16.1.3 Faulted에서 거부된 호출](16_error_messages.md#13-faulted에서-거부된-호출)).
 
 ### 2.1 Bias 설정과 초기화
 
 아무것도 로봇 핸드에 닿지 않은 상태에서 `~/set_tactile_bias` service를 호출하면 다음 cycle의 tactile raw 값이 bias로 설정되고,
-이후 tactile 필드는 bias와의 차이를 담습니다.
+이후 tactile 필드에는 bias와의 차이가 저장됩니다.
 
 ```bash
 ros2 service call /left_hand_control/set_tactile_bias std_srvs/srv/Trigger
@@ -78,7 +79,7 @@ raw 값으로 되돌리려면 `~/reset_tactile_bias` service를 호출합니다.
 ros2 service call /left_hand_control/reset_tactile_bias std_srvs/srv/Trigger
 ```
 
-bias는 `~/reset_tactile_bias` service를 호출할 때까지 유지되며 `~/stop`과 `~/reconnect` 뒤에도 남습니다.
+bias는 `~/reset_tactile_bias` service를 호출할 때까지 유지되며 `~/stop` service와 `~/clear_fault` service 뒤에도 남습니다.
 `ros2 launch`를 다시 실행하면 bias가 없는 상태로 시작합니다.
 
 ### 2.2 Bias 읽기
@@ -97,6 +98,5 @@ ros2 service call /left_hand_control/get_tactile_bias aidin_hand2_msgs/srv/GetTa
 |---|---|---|
 | `success` | `bool` | 읽기 성공 여부 |
 | `message` | `string` | 성공하면 `tactile bias read`, 실패하면 SDK 예외 문구 |
-| `tactile_thumb` · `tactile_index` · `tactile_middle` · `tactile_ring` · `tactile_baby` | `int32[17]` | finger별 taxel의 bias |
-| `tactile_palm1_upper` · `tactile_palm1_lower` | `int32[20]` | palm1의 위·아래 영역의 bias |
-| `tactile_palm2` | `int32[18]` | palm2의 bias |
+| `tactile_thumb` · `tactile_index` · `tactile_middle` · `tactile_ring` · `tactile_baby` | `int32[]` | finger별 taxel의 bias. 길이 17 |
+| `tactile_palm` | `int32[]` | palm taxel의 bias. 길이 58 |
