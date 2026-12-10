@@ -41,7 +41,7 @@ _ARG_DEFAULTS = {
     "connection_mode": ("tactile_included", "Frames the hand exchanges, both hands: "
                                             "tactile_included, tactile_excluded or tactile_only."),
     "actuator_safety_policy": ("safe", "Actuator fault response, both hands: loose_safe, safe or strict_safe."),
-    "tactile_safety_policy": ("safe", "Tactile fault response, both hands: loose_safe, safe or strict_safe."),
+    "tactile_safety_policy": ("loose_safe", "Tactile fault response, both hands: loose_safe, safe or strict_safe."),
     "log_level": ("info", "Log level of ros2_control_node: debug, info, warn, error or fatal. "
                           "<logger>:=<level> sets one logger, such as left_hand_control:=debug."),
     "dashboard": ("true", "Start the browser dashboard."),

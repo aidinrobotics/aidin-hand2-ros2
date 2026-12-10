@@ -60,7 +60,7 @@ CAN interface `can0`을 사용하며 `{side}`는 `left` 또는 `right`입니다.
 | `auto_home` | `true` | homing을 마치지 않은 상태에서 실행하거나 `~/run` service를 호출하면 homing을 시작합니다. [8.2.3 Home](08_hand_operation.md#23-home) |
 | `connection_mode` | `tactile_included` | SDK가 사용하는 CAN 프레임. `tactile_included`는 tactile 센서가 있는 로봇 핸드, `tactile_excluded`는 tactile 센서가 없거나 tactile 값을 쓰지 않을 때, `tactile_only`는 actuator 없이 tactile 값만 읽을 때 지정합니다 |
 | `actuator_safety_policy` | `safe` | actuator 오류에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
-| `tactile_safety_policy` | `safe` | tactile 프레임 끊김에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
+| `tactile_safety_policy` | `loose_safe` | tactile 프레임 끊김에 적용하는 안전 정책. `loose_safe`·`safe`·`strict_safe` 중 하나. [8.4 안전 정책](08_hand_operation.md#4-안전-정책) |
 | `log_level` | `info` | `ros2_control_node`와 SDK의 log level. `debug`·`info`·`warn`·`error`·`fatal` 중 하나. 한 손만 바꾸려면 `left_hand_control:=debug`처럼 hardware component 이름을 앞에 붙입니다 |
 | `controllers_file` | `""` | controller 설정 파일의 경로. 비우면 설치된 `controllers.yaml`을 읽습니다. [7.3.2.1 Controller 파일](#321-controller-파일) |
 | `config` | `hand_bringup.yaml` | 인자 값을 저장한 파일의 경로. [7.2.2.2 인자 파일](#222-인자-파일) |
@@ -96,7 +96,7 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
   left_hand_cpu_affinity:=-1 right_hand_cpu_affinity:=-1 \
   auto_home:=true \
   connection_mode:=tactile_included \
-  actuator_safety_policy:=safe tactile_safety_policy:=safe \
+  actuator_safety_policy:=safe tactile_safety_policy:=loose_safe \
   log_level:=info \
   controllers_file:=""
 ```
