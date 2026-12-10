@@ -15,7 +15,7 @@ namespace aidin_hand2
 
 class HandCore;
 
-// Owns every HandCore and is the only place they are created or destroyed
+// Owns every hand, the only place one is created or destroyed
 class AIDIN_HAND2_EXPORT HandManager {
  public:
   // -------------------------------- Lifetime --------------------------------
@@ -31,13 +31,13 @@ class AIDIN_HAND2_EXPORT HandManager {
 
   // --------------------------------- Hands ----------------------------------
 
-  // Validate the config and allocate a core
+  // Create the hand a config describes
   [[nodiscard]] Hand create(const HandConfig& config);
 
-  // Close the core and drop it from the registry, invalidating the handle (blocking)
+  // Close the hand and invalidate its handle (blocking)
   void destroy(Hand& hand);
 
-  // Close every core and empty the registry (blocking)
+  // Close every hand and invalidate the handles (blocking)
   void destroy_all();
 
  private:

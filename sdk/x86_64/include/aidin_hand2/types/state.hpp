@@ -3,25 +3,40 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <string>
+#include <vector>
 
 #include <aidin_hand2/types/command.hpp>
 #include <aidin_hand2/types/description.hpp>
+#include <aidin_hand2/types/error.hpp>
+#include <aidin_hand2/types/error_codes.hpp>
 
 namespace aidin_hand2
 {
 
+namespace detail
+{
+struct TactileStateAccess;
+}  // namespace detail
+
 // -------------------------------- Lifecycle ---------------------------------
 
-// Connected observes without torque, Running is under control
-// Stopped comes from stop(), Faulted from a fault the SDK caught
+// Where the hand is in its lifecycle
 enum class HandLifecycle {
-  Disconnected,
-  Connected,
-  Running,
-  Stopped,
-  Faulted,
+  Disconnected = 0,
+
+  // Linked, nothing sent and no torque
+  Connected = 1,
+
+  // Under control
+  Running = 2,
+
+  // Stopped by the SDK on an error, until clear_fault() or disconnect()
+  Faulted = 3,
 };
 
 // HandLifecycle name for logs
@@ -31,10 +46,9 @@ enum class HandLifecycle {
     case HandLifecycle::Disconnected: return "Disconnected";
     case HandLifecycle::Connected: return "Connected";
     case HandLifecycle::Running: return "Running";
-    case HandLifecycle::Stopped: return "Stopped";
     case HandLifecycle::Faulted: return "Faulted";
   }
-  return "Disconnected";
+  return "Unknown";
 }
 
 // ---------------------------------- Homing ----------------------------------
@@ -55,131 +69,214 @@ enum class HomingState {
     case HomingState::InProgress: return "InProgress";
     case HomingState::Failed: return "Failed";
   }
-  return "NotRun";
-}
-
-// ------------------------------ Actuator fault ------------------------------
-
-// Drive error code 0x603F from the motor drive manual
-enum class ActuatorFault : std::uint16_t {
-  None = 0x0000,
-  OverCurrentError = 0x2310,
-  OverVoltageError = 0x3210,
-  UnderVoltageError = 0x3220,
-  OverTemperatureError = 0x4210,
-  CurrentDetectionError = 0x5210,
-  SpeedError = 0x7310,
-  CommunicationError = 0x7500,
-  FollowingError = 0x8611,
-  HallSensorError = 0xFF01,
-  OverLoadError = 0xFF02,
-  PositiveLimitSwitchError = 0xFF03,
-  NegativeLimitSwitchError = 0xFF04,
-  EmergencySwitchError = 0xFF05,
-  Sto1Error = 0xFF06,
-  Sto2Error = 0xFF07,
-  SerialEncoderChannelAError = 0xFF24,
-  SerialEncoderChannelADisconnectedError = 0xFF25,
-  SerialEncoderChannelBError = 0xFF26,
-  SerialEncoderChannelBDisconnectedError = 0xFF27,
-};
-
-// ActuatorFault name for logs
-[[nodiscard]] constexpr const char* to_string(ActuatorFault fault) noexcept
-{
-  switch (fault) {
-    case ActuatorFault::None: return "";
-    case ActuatorFault::OverCurrentError: return "OverCurrentError";
-    case ActuatorFault::OverVoltageError: return "OverVoltageError";
-    case ActuatorFault::UnderVoltageError: return "UnderVoltageError";
-    case ActuatorFault::OverTemperatureError: return "OverTemperatureError";
-    case ActuatorFault::CurrentDetectionError: return "CurrentDetectionError";
-    case ActuatorFault::SpeedError: return "SpeedError";
-    case ActuatorFault::CommunicationError: return "CommunicationError";
-    case ActuatorFault::FollowingError: return "FollowingError";
-    case ActuatorFault::HallSensorError: return "HallSensorError";
-    case ActuatorFault::OverLoadError: return "OverLoadError";
-    case ActuatorFault::PositiveLimitSwitchError: return "PositiveLimitSwitchError";
-    case ActuatorFault::NegativeLimitSwitchError: return "NegativeLimitSwitchError";
-    case ActuatorFault::EmergencySwitchError: return "EmergencySwitchError";
-    case ActuatorFault::Sto1Error: return "Sto1Error";
-    case ActuatorFault::Sto2Error: return "Sto2Error";
-    case ActuatorFault::SerialEncoderChannelAError: return "SerialEncoderChannelAError";
-    case ActuatorFault::SerialEncoderChannelADisconnectedError: return "SerialEncoderChannelADisconnectedError";
-    case ActuatorFault::SerialEncoderChannelBError: return "SerialEncoderChannelBError";
-    case ActuatorFault::SerialEncoderChannelBDisconnectedError: return "SerialEncoderChannelBDisconnectedError";
-  }
   return "Unknown";
 }
 
 // ------------------------------- Observation --------------------------------
 
-// Index is actuator 0..15
+// Each sized actuator_count, in actuator_names order
 struct ActuatorState {
-  std::array<std::int32_t, kActuatorCount> position_count{};
-  std::array<std::int32_t, kActuatorCount> velocity_rpm{};
-  std::array<std::int16_t, kActuatorCount> current_mA{};
+  std::vector<std::int32_t> position_count{};
+  std::vector<std::int32_t> velocity_rpm{};
+  std::vector<std::int16_t> current_mA{};
 };
 
-// Straight from the drive statusword and error code, exposed through Diagnostics
-struct ActuatorHealth {
-  std::array<bool, kActuatorCount> enabled{};
-  std::array<ActuatorFault, kActuatorCount> fault{};
-};
-
-// Joint angles, velocities and estimated torques from the actuator readings
-// Effort is from current_mA and the motor torque constant only
-// The passive q4 of each digit follows its q3 in velocity and is NaN in effort
+// Joint angles, velocities and estimated torques, each sized joint_count
+// Effort is from current_mA alone, and NaN for a passive joint
 struct JointState {
-  std::array<double, kJointCount> position_rad{};
-  std::array<double, kJointCount> velocity_rad_s{};
-  std::array<double, kJointCount> effort_Nm{};
+  std::vector<double> position_rad{};
+  std::vector<double> velocity_rad_s{};
+  std::vector<double> effort_Nm{};
 };
 
-// Raw sensor values, no unit and no normalization
+// A read-only view of one tactile area inside a TactileState
+// Valid until that TactileState is resized, reassigned, moved or destroyed
+class Taxels
+{
+ public:
+  // Throws E110 for an index at or past size()
+  std::int32_t operator[](std::size_t index) const
+  {
+    if (index >= size_) {
+      throw Exception(error_code::kTaxelIndexInvalid, std::string("cannot read tactile: ") + to_string(area_) +
+                                                          " has " + std::to_string(size_) + " taxels, asked for " +
+                                                          std::to_string(index));
+    }
+    return data_[index];
+  }
+
+  [[nodiscard]] std::size_t size() const noexcept { return size_; }
+  [[nodiscard]] const std::int32_t* begin() const noexcept { return data_; }
+  [[nodiscard]] const std::int32_t* end() const noexcept { return data_ + size_; }
+
+ private:
+  Taxels(const std::int32_t* data, std::size_t size, TactileArea area) noexcept
+  : data_(data), size_(size), area_(area)
+  {
+  }
+
+  const std::int32_t* data_;
+  std::size_t size_;
+  TactileArea area_;
+
+  friend class TactileState;
+};
+
+// Raw values in tactile_areas order, no unit, read one area at a time
 // After Hand::set_tactile_bias(), the difference from the bias
-struct TactileState {
-  std::array<std::array<std::int32_t, kTactileTaxelsPerFinger>, kFingerCount> fingers{};
-  std::array<std::int32_t, kPalmTactileCount> palm{};
+class TactileState
+{
+ public:
+  TactileState() = default;
+
+  explicit TactileState(const HandDescription& description)
+  : values_(description.taxel_count), areas_(areas_of(description))
+  {
+  }
+
+  // Empty for an area the hand does not have, or after a move
+  Taxels operator[](TactileArea area) const&
+  {
+    const auto slot = static_cast<std::size_t>(area);
+    if (slot >= areas_.size() || areas_[slot].start + areas_[slot].count > values_.size()) {
+      return Taxels(values_.data(), 0, area);
+    }
+    return Taxels(values_.data() + areas_[slot].start, areas_[slot].count, area);
+  }
+
+  // The area of the same name
+  Taxels operator[](Finger finger) const& { return (*this)[static_cast<TactileArea>(finger)]; }
+
+  // Read from a HandState kept in a variable, not a temporary
+  Taxels operator[](TactileArea area) const&& = delete;
+  Taxels operator[](Finger finger) const&& = delete;
+
+  // taxel_count
+  [[nodiscard]] std::size_t size() const noexcept { return values_.size(); }
+
+  // Every taxel once, in tactile_areas order
+  [[nodiscard]] const std::int32_t* begin() const& noexcept { return values_.data(); }
+  [[nodiscard]] const std::int32_t* end() const& noexcept { return values_.data() + values_.size(); }
+
+  const std::int32_t* begin() const&& = delete;
+  const std::int32_t* end() const&& = delete;
+
+ private:
+  struct Area {
+    std::size_t start{};
+    std::size_t count{};
+  };
+
+  // One per TactileArea value, count 0 for an area the hand does not have
+  using Areas = std::array<Area, static_cast<std::size_t>(TactileArea::Palm) + 1>;
+
+  // Areas follow each other in list order, cut short at taxel_count
+  static Areas areas_of(const HandDescription& description)
+  {
+    Areas areas{};
+    std::size_t start = 0;
+    const std::size_t listed = std::min(description.tactile_areas.size(), description.tactile_area_sizes.size());
+    for (std::size_t i = 0; i < listed; ++i) {
+      const auto slot = static_cast<std::size_t>(description.tactile_areas[i]);
+      const std::size_t room = start < description.taxel_count ? description.taxel_count - start : 0;
+      if (slot < areas.size()) areas[slot] = Area{start, std::min(description.tactile_area_sizes[i], room)};
+      start += description.tactile_area_sizes[i];
+    }
+    return areas;
+  }
+
+  std::vector<std::int32_t> values_{};
+  Areas areas_{};
+
+  friend struct detail::TactileStateAccess;
 };
 
 // ------------------------------- Command echo -------------------------------
 
-struct ActuatorPositionSetpoint {
-  std::array<double, kActuatorCount> target_position_cnt{};
+// The setpoint kind sent to each actuator, fixed values
+enum class SetpointMode {
+  None             = 0,
+  ActuatorPosition = 1,
+  ActuatorEffort   = 2,
 };
 
-struct ActuatorEffortSetpoint {
-  std::array<double, kActuatorCount> target_effort_pct{};
-};
+// SetpointMode name for logs
+[[nodiscard]] constexpr const char* to_string(SetpointMode mode) noexcept
+{
+  switch (mode) {
+    case SetpointMode::None: return "None";
+    case SetpointMode::ActuatorPosition: return "ActuatorPosition";
+    case SetpointMode::ActuatorEffort: return "ActuatorEffort";
+  }
+  return "Unknown";
+}
 
-using ControllerOutput =
-    std::variant<std::monostate, ActuatorPositionSetpoint, ActuatorEffortSetpoint>;
-
-// Command path taken this cycle, None means no TX
+// What controlled the hand this cycle, fixed values
 enum class CommandSource {
-  None,
-  Controller,
-  QuickStop,
-  Homing,
+  // Nothing sent
+  None = 0,
+
+  // The received command
+  Command = 1,
+
+  // The SDK itself, such as a stop, homing or the hold after run()
+  Internal = 2,
 };
 
-// controller_output is the controller output that reaches the motors
+// CommandSource name for logs
+[[nodiscard]] constexpr const char* to_string(CommandSource source) noexcept
+{
+  switch (source) {
+    case CommandSource::None: return "None";
+    case CommandSource::Command: return "Command";
+    case CommandSource::Internal: return "Internal";
+  }
+  return "Unknown";
+}
+
+// The command echo, target and setpoint NaN unless source is Command
 struct CommandedState {
-  ControllerCommand controller_input{Idle{}};
-  ControllerOutput controller_output{};
-  CommandSource selected_source{CommandSource::None};
+  CommandMode command_mode{CommandMode::Idle};
+
+  // What the command asked for, empty for Idle
+  std::vector<double> target{};
+
+  SetpointMode setpoint_mode{SetpointMode::None};
+
+  // What each actuator was sent, count or 0.1% of rated
+  std::vector<double> setpoint{};
+
+  CommandSource source{CommandSource::None};
 };
 
 // -------------------------------- Hand state --------------------------------
 
-// timestamp is CLOCK_REALTIME ns, stamped once per cycle whether or not a frame arrived
-// It stops advancing in Faulted, and 0 = unset
+// Everything observed in one cycle
 struct HandState {
+  HandState() = default;
+
+  // Every array at this model's size
+  explicit HandState(const HandDescription& description) : tactile(description)
+  {
+    actuators.position_count.resize(description.actuator_count);
+    actuators.velocity_rpm.resize(description.actuator_count);
+    actuators.current_mA.resize(description.actuator_count);
+    joints.position_rad.resize(description.joint_count);
+    joints.velocity_rad_s.resize(description.joint_count);
+    joints.effort_Nm.resize(description.joint_count);
+    commanded.target.reserve(std::max(description.active_joint_count, description.actuator_count));
+    commanded.setpoint.resize(description.actuator_count);
+  }
+
+  // CLOCK_REALTIME ns of the cycle, frozen in Faulted, 0 = unset
   std::int64_t timestamp{};
+
   ActuatorState actuators{};
   JointState joints{};
+
+  // Areas may be up to one tactile period apart
   TactileState tactile{};
+
   CommandedState commanded{};
 };
 

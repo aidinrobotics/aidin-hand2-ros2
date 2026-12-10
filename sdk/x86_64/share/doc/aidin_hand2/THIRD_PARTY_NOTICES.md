@@ -16,6 +16,9 @@ this repository has to carry.
 - **Included as source and compiled into the SDK.** spdlog and the fmt library it bundles are
   in `cpp/third_party/spdlog`, header-only, and every build compiles them into
   `libaidin_hand2.so`.
+- **Distributed as a separate binary.** `firmware/canable2/CANable2_MKS_fw.bin` is firmware
+  for the Makerbase CANable 2.0 Pro USB to CAN FD adapter. It runs on the adapter, not on the
+  host, and the SDK neither links nor installs it.
 
 ## Components
 
@@ -24,6 +27,10 @@ this repository has to carry.
 | [Eigen](https://eigen.tuxfamily.org) | 3.4.0 | MPL-2.0, with BSD-3-Clause parts | Compiled into the kinematics archives, which `libaidin_hand2.so` links |
 | [spdlog](https://github.com/gabime/spdlog) | 1.17.0 | MIT | Included in `cpp/third_party/spdlog`, compiled into `libaidin_hand2.so` |
 | [fmt](https://github.com/fmtlib/fmt) | 12.1.0, bundled with spdlog | MIT with an optional exception | Included with spdlog, compiled into `libaidin_hand2.so` |
+| [candleLight firmware](https://github.com/pgreenland/candleLight_fw/tree/multichannel) | `multichannel` branch, commit `b4dd771` | MIT | Built into `firmware/canable2/CANable2_MKS_fw.bin` |
+| STM32G4 HAL and device headers | as included in the candleLight source above | BSD-3-Clause | Built into `firmware/canable2/CANable2_MKS_fw.bin` |
+| STM32 USB Device Library | as included in the candleLight source above | ST SLA0044 | Built into `firmware/canable2/CANable2_MKS_fw.bin` |
+| CMSIS core headers | as included in the candleLight source above | Apache-2.0 | Built into `firmware/canable2/CANable2_MKS_fw.bin` |
 | Linux userspace API headers | kernel headers of the build host | BSD-3-Clause, dual-licensed with GPL-2.0-only WITH Linux-syscall-note | Included when the SDK is compiled |
 
 ## Eigen
@@ -82,6 +89,24 @@ fmt is licensed under the MIT license with an optional exception that waives the
 requirement for portions embedded in object form. The full text is in
 [licenses/MIT-fmt.txt](licenses/MIT-fmt.txt), and source is available from
 https://github.com/fmtlib/fmt.
+
+## candleLight firmware for the CANable 2.0 Pro
+
+`firmware/canable2/CANable2_MKS_fw.bin` is the gs_usb firmware for the Makerbase CANable 2.0 Pro
+(STM32G431), built unmodified from the `CANable2_MKS` target of the `multichannel` branch of
+https://github.com/pgreenland/candleLight_fw. [firmware/canable2/BUILD-INFO](firmware/canable2/BUILD-INFO)
+records the commit, toolchain and checksum. The binary combines four sources, each under its own terms:
+
+| Part | License | Text |
+|---|---|---|
+| candleLight firmware, Copyright (c) 2016 Hubert Denkmair | MIT | [licenses/MIT-candleLight.txt](licenses/MIT-candleLight.txt) |
+| STM32G4 HAL and device headers, Copyright STMicroelectronics | BSD-3-Clause | [licenses/BSD-3-Clause-STM32G4-HAL.txt](licenses/BSD-3-Clause-STM32G4-HAL.txt) |
+| STM32 USB Device Library, Copyright STMicroelectronics | ST Ultimate Liberty license SLA0044 | [licenses/SLA0044-STM32-USB-Device.txt](licenses/SLA0044-STM32-USB-Device.txt) |
+| CMSIS core headers, Copyright Arm Limited | Apache-2.0 | [LICENSE](LICENSE) |
+
+SLA0044 permits redistribution in binary form for use on STMicroelectronics devices, which the
+STM32G431 of the CANable 2.0 Pro is. Source for all four parts is available from the repository
+and commit above.
 
 ## Linux userspace API headers
 

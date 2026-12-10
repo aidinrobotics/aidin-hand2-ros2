@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include <array>
 #include <string>
 #include <utility>
 #include <vector>
@@ -15,10 +14,80 @@
 namespace aidin_hand2
 {
 
+// ------------------------------ Connection mode -----------------------------
+
+// The frames the SDK uses
+enum class ConnectionMode {
+  TactileIncluded = 0,
+
+  // Tactile frames are ignored, for a hand without tactile sensors
+  TactileExcluded = 1,
+
+  // Tactile frames only, run() and home() refused (E104)
+  TactileOnly = 2,
+};
+
+// ConnectionMode name for launch arguments and settings
+[[nodiscard]] constexpr const char* to_string(ConnectionMode mode) noexcept
+{
+  switch (mode) {
+    case ConnectionMode::TactileIncluded: return "tactile_included";
+    case ConnectionMode::TactileExcluded: return "tactile_excluded";
+    case ConnectionMode::TactileOnly: return "tactile_only";
+  }
+  return "unknown";
+}
+
+// ------------------------------- Safety policy ------------------------------
+
+// How strictly the SDK treats actuator errors and lost tactile frames
+enum class SafetyPolicy {
+  // Never stops on either, for development and hardware checks
+  LooseSafe = 0,
+
+  // Stops at the 3rd actuator error of a run, UnderVoltage not counted
+  Safe = 1,
+
+  // As Safe with UnderVoltage counted, and a tactile frame lost in Running stops
+  StrictSafe = 2,
+};
+
+// SafetyPolicy name for launch arguments and settings
+[[nodiscard]] constexpr const char* to_string(SafetyPolicy policy) noexcept
+{
+  switch (policy) {
+    case SafetyPolicy::LooseSafe: return "loose_safe";
+    case SafetyPolicy::Safe: return "safe";
+    case SafetyPolicy::StrictSafe: return "strict_safe";
+  }
+  return "unknown";
+}
+
+// ------------------------------ Workspace clamp -----------------------------
+
+// How a joint target outside a finger's workspace is pulled in
+enum class WorkspaceClamp {
+  // Keeps the commanded flexion and lowers the abduction to the boundary
+  PreserveFlexion = 0,
+
+  // Moves the pair to the nearest boundary point
+  Nearest = 1,
+};
+
+// WorkspaceClamp name for launch arguments and settings
+[[nodiscard]] constexpr const char* to_string(WorkspaceClamp mode) noexcept
+{
+  switch (mode) {
+    case WorkspaceClamp::PreserveFlexion: return "preserve_flexion";
+    case WorkspaceClamp::Nearest: return "nearest";
+  }
+  return "unknown";
+}
+
 // ------------------------------- Hand config --------------------------------
 
 struct HandConfig {
-  // Throws E101, E102 or E103 of the error message table
+  // Throws E101, E102 or E103
   HandConfig(std::string interface_name, HandSide hand_side, HandModel hand_model)
   : interface_name(std::move(interface_name)), hand_side(hand_side), hand_model(hand_model)
   {
@@ -45,43 +114,46 @@ struct HandConfig {
 
   // -1 = unset
   int rt_cpu_affinity{-1};
-  bool auto_reconnect{false};
 
-  // 0 = no limit
-  int auto_reconnect_timeout_ms{0};
-  bool auto_reconnect_home{false};
   std::vector<int> disabled_actuators{};
+
+  ConnectionMode connection_mode{ConnectionMode::TactileIncluded};
+  SafetyPolicy   actuator_safety_policy{SafetyPolicy::Safe};
+
+  // LooseSafe by default, so connect() and run() do not wait for tactile frames
+  SafetyPolicy   tactile_safety_policy{SafetyPolicy::LooseSafe};
 };
 
 // ---------------------------- Controller config -----------------------------
 
-// Runtime settable with set_controller_config()
-struct ControllerConfig {
-  struct JointPositionController {
-    bool filter_enabled{true};
+// Set with set_controller_config(), in effect from the next cycle on
 
-    // Hz
-    double cutoff_freq{10.0};
+struct JointPositionConfig {
+  bool filter_enabled{true};
 
-    // rad
-    double deadband{0.000873};
-  };
-  struct JointImpedanceController {
-    // Per active joint, in the order of JointImpedanceCommand::target
-    // 0..1, 1 = the joint's hard stiffness
-    std::array<double, kActiveJointCount> stiffness{
-        0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8,
-        0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8};
+  // Hz
+  double cutoff_freq{10.0};
 
-    // Target low-pass, the joint position controller's without the deadband
-    bool filter_enabled{true};
+  // rad
+  double deadband{0.000873};
+};
 
-    // Hz
-    double cutoff_freq{10.0};
-  };
+struct JointImpedanceConfig {
+  // Sized by the hand: JointImpedanceConfig config(hand.get_description())
+  JointImpedanceConfig() = delete;
 
-  JointPositionController  joint_position_controller{};
-  JointImpedanceController joint_impedance_controller{};
+  // The model default, the same stiffness on every active joint
+  AIDIN_HAND2_EXPORT explicit JointImpedanceConfig(const HandDescription& description);
+
+  // Per active joint, in the order of JointImpedanceCommand::target
+  // 0..1, 1 = the joint's hard stiffness
+  std::vector<double> stiffness{};
+
+  // Target low-pass, the joint position controller's without the deadband
+  bool filter_enabled{true};
+
+  // Hz
+  double cutoff_freq{10.0};
 };
 
 }  // namespace aidin_hand2
