@@ -19,7 +19,11 @@ The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile 
 
 ## Latest release
 
-[1.0.0](CHANGELOG.md#100---2026-12-11) (2026-12-11). All changes are in the [CHANGELOG](CHANGELOG.md).
+- [1.0.0](CHANGELOG.md#100---2026-12-11) (2026-12-11)
+- [0.8.1](CHANGELOG.md#081---2026-11-12) (2026-11-12)
+- [0.8.0](CHANGELOG.md#080---2026-10-07) (2026-10-07)
+
+All changes are in the [CHANGELOG](CHANGELOG.md).
 
 ## System requirements
 
