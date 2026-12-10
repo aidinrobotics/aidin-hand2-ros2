@@ -11,7 +11,7 @@
 
 촉각 센서가 통합된 로봇 핸드 AIDIN Hand Gen2용 ROS 2 wrapper입니다. ros2_control hardware component와 controller, URDF를 제공합니다.
 
-[![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#시스템-요구-사항)
+[![version](https://img.shields.io/badge/version-1.0.0-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#시스템-요구-사항)
 
 [빌드와 설치](docs/ko/05_installation.md) | [문서](#문서) | [변경 이력](CHANGELOG.md) | [공식 사이트](https://www.aidinrobotics.co.kr/) | [English](README.md) | 한국어
 
@@ -19,13 +19,7 @@
 
 ## 최신 릴리스
 
-- [0.8.1](CHANGELOG.md#081---2026-11-12)
-  - URDF `thumb_joint1`의 잘못된 `<origin>` pitch(18.08°)가 14.24°로 수정되었습니다.
-- [0.8.0](CHANGELOG.md#080---2026-10-07)
-  - [`aidin_hand2_msgs/HandState`](aidin_hand2_msgs/msg/HandState.msg) message의 tactile 배열이 `uint16[]`에서 `int32[]`로 바뀌었습니다.
-  - tactile bias service(`~/set_tactile_bias`·`~/reset_tactile_bias`)가 추가되었습니다.
-
-전체 변경은 [CHANGELOG](CHANGELOG.md)에 있습니다.
+[1.0.0](CHANGELOG.md#100---2026-12-11) (2026-12-11). 전체 변경은 [CHANGELOG](CHANGELOG.md)에 있습니다.
 
 ## 시스템 요구 사항
 

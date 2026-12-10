@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+The wrapper moves to the SDK 1.0 API and adds the web dashboard. Requires SDK 1.0.x, and every
+package has to be rebuilt.
+
 ### Notable changes
 
 - Build
@@ -733,7 +738,8 @@ of it. Glove teleop is gone. The URDF joint limits were wrong and are corrected.
 
 - Initial release.
 
-[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.1-humble...develop
+[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v1.0.0-humble...develop
+[1.0.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.1-humble...v1.0.0-humble
 [0.8.1]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.0-humble...v0.8.1-humble
 [0.8.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.7.2-humble...v0.8.0-humble
 [0.7.2]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.7.1-humble...v0.7.2-humble

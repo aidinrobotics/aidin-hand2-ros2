@@ -11,7 +11,7 @@
 
 The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile sensors. It provides the ros2_control hardware component, controllers and URDF for the robot hand.
 
-[![version](https://img.shields.io/badge/version-0.8.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/en/05_installation.md#2-install-the-sdk) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#system-requirements)
+[![version](https://img.shields.io/badge/version-1.0.0-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/en/05_installation.md#2-install-the-sdk) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#system-requirements)
 
 [Build and installation](docs/en/05_installation.md) | [Documentation](#documentation) | [Changelog](CHANGELOG.md) | [Official Site](https://www.aidinrobotics.co.kr/) | English | [한국어](README.ko.md)
 
@@ -19,13 +19,7 @@ The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile 
 
 ## Latest release
 
-- [0.8.1](CHANGELOG.md#081---2026-11-12)
-  - Fixed the wrong URDF `thumb_joint1` `<origin>` pitch from 18.08° to 14.24°.
-- [0.8.0](CHANGELOG.md#080---2026-10-07)
-  - The tactile arrays of [`aidin_hand2_msgs/HandState`](aidin_hand2_msgs/msg/HandState.msg) changed from `uint16[]` to `int32[]`.
-  - Added the tactile bias services (`~/set_tactile_bias`, `~/reset_tactile_bias`).
-
-All changes are in the [CHANGELOG](CHANGELOG.md).
+[1.0.0](CHANGELOG.md#100---2026-12-11) (2026-12-11). All changes are in the [CHANGELOG](CHANGELOG.md).
 
 ## System requirements
 
