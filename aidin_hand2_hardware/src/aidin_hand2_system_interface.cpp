@@ -138,10 +138,6 @@ CallbackReturn AidinHand2SystemInterface::on_init(const hardware_interface::Hard
     return CallbackReturn::ERROR;
   }
 
-  // A hardware component has no node of its own, and Humble puts a logger on /rosout only
-  // while a node of the same name exists, so this one lives as long as the component
-  service_node_ = std::make_shared<rclcpp::Node>(info_.name);
-
   // Relay SDK logs to ROS logging, once per process
   // The SDK logger is global, and record.logger picks the hand's logger
   static std::once_flag sdk_log_callback_registered;
@@ -359,8 +355,6 @@ CallbackReturn AidinHand2SystemInterface::on_configure(const rclcpp_lifecycle::S
     RCLCPP_ERROR(logger(), "%s", exception.what());
   }
 
-  // A later configure attaches the callback again
-  tuning_callback_.reset();
   if (hand_) {
     try {
       manager_.destroy(*hand_);
@@ -846,12 +840,14 @@ void AidinHand2SystemInterface::start_service_node()
 
   using Trigger = std_srvs::srv::Trigger;
   using GetTactileBias = aidin_hand2_msgs::srv::GetTactileBias;
-  stop_group_ = service_node_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
-  control_group_ =
-    service_node_->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+  // false leaves these groups for service_executor_, the node itself is spun by the controller manager
+  stop_group_ = get_node()->create_callback_group(
+    rclcpp::CallbackGroupType::MutuallyExclusive, false);
+  control_group_ = get_node()->create_callback_group(
+    rclcpp::CallbackGroupType::MutuallyExclusive, false);
   const rclcpp::QoS service_qos = rclcpp::ServicesQoS();
 
-  run_service_ = service_node_->create_service<Trigger>(
+  run_service_ = get_node()->create_service<Trigger>(
     "~/run",
     [this](const std::shared_ptr<Trigger::Request> &,
            const std::shared_ptr<Trigger::Response> & response) {
@@ -860,7 +856,7 @@ void AidinHand2SystemInterface::start_service_node()
       response->message = response->success ? "running" : failure_message;
     },
     service_qos.get_rmw_qos_profile(), control_group_);
-  stop_service_ = service_node_->create_service<Trigger>(
+  stop_service_ = get_node()->create_service<Trigger>(
     "~/stop",
     [this](const std::shared_ptr<Trigger::Request> &,
            const std::shared_ptr<Trigger::Response> & response) {
@@ -869,7 +865,7 @@ void AidinHand2SystemInterface::start_service_node()
       response->message = response->success ? "stopped" : failure_message;
     },
     service_qos.get_rmw_qos_profile(), stop_group_);
-  clear_fault_service_ = service_node_->create_service<Trigger>(
+  clear_fault_service_ = get_node()->create_service<Trigger>(
     "~/clear_fault",
     [this](const std::shared_ptr<Trigger::Request> &,
            const std::shared_ptr<Trigger::Response> & response) {
@@ -884,7 +880,7 @@ void AidinHand2SystemInterface::start_service_node()
       }
     },
     service_qos.get_rmw_qos_profile(), control_group_);
-  set_tactile_bias_service_ = service_node_->create_service<Trigger>(
+  set_tactile_bias_service_ = get_node()->create_service<Trigger>(
     "~/set_tactile_bias",
     [this](const std::shared_ptr<Trigger::Request> &,
            const std::shared_ptr<Trigger::Response> & response) {
@@ -895,7 +891,7 @@ void AidinHand2SystemInterface::start_service_node()
         "tactile bias not set, the log has the reason";
     },
     service_qos.get_rmw_qos_profile(), control_group_);
-  reset_tactile_bias_service_ = service_node_->create_service<Trigger>(
+  reset_tactile_bias_service_ = get_node()->create_service<Trigger>(
     "~/reset_tactile_bias",
     [this](const std::shared_ptr<Trigger::Request> &,
            const std::shared_ptr<Trigger::Response> & response) {
@@ -905,7 +901,7 @@ void AidinHand2SystemInterface::start_service_node()
         "tactile bias not reset, the log has the reason";
     },
     service_qos.get_rmw_qos_profile(), control_group_);
-  get_tactile_bias_service_ = service_node_->create_service<GetTactileBias>(
+  get_tactile_bias_service_ = get_node()->create_service<GetTactileBias>(
     "~/get_tactile_bias",
     [this](const std::shared_ptr<GetTactileBias::Request> &,
            const std::shared_ptr<GetTactileBias::Response> & response) {
@@ -930,7 +926,7 @@ void AidinHand2SystemInterface::start_service_node()
     service_qos.get_rmw_qos_profile(), control_group_);
 
   home_server_ = rclcpp_action::create_server<HomeAction>(
-    service_node_, "~/home",
+    get_node(), "~/home",
     [this](const rclcpp_action::GoalUUID &, const std::shared_ptr<const HomeAction::Goal> &) {
       if (homing_active_.exchange(true)) {
         RCLCPP_WARN(logger(), "home goal rejected: homing is already in progress");
@@ -952,7 +948,8 @@ void AidinHand2SystemInterface::start_service_node()
   // Two threads, so ~/stop is served while another call blocks in the SDK
   service_executor_ = std::make_unique<rclcpp::executors::MultiThreadedExecutor>(
     rclcpp::ExecutorOptions(), 2);
-  service_executor_->add_node(service_node_);
+  service_executor_->add_callback_group(stop_group_, get_node()->get_node_base_interface());
+  service_executor_->add_callback_group(control_group_, get_node()->get_node_base_interface());
   service_spin_thread_ = std::thread([this] { service_executor_->spin(); });
 }
 
@@ -986,9 +983,9 @@ void AidinHand2SystemInterface::stop_service_node()
   reset_tactile_bias_service_.reset();
   get_tactile_bias_service_.reset();
   home_server_.reset();
-  tuning_callback_.reset();
   if (service_executor_) {
-    service_executor_->remove_node(service_node_);
+    service_executor_->remove_callback_group(stop_group_);
+    service_executor_->remove_callback_group(control_group_);
   }
   service_executor_.reset();
   stop_group_.reset();
@@ -1147,7 +1144,7 @@ bool AidinHand2SystemInterface::declare_tuning_parameters()
 
   // A configure after cleanup finds them on this node already and keeps their values
   const auto declare = [this](const std::string & name, const rclcpp::ParameterValue & value) {
-    if (!service_node_->has_parameter(name)) service_node_->declare_parameter(name, value);
+    if (!get_node()->has_parameter(name)) get_node()->declare_parameter(name, value);
   };
   const std::vector<std::string> tuning_names{
     kMaxEffortParameter,
@@ -1171,7 +1168,7 @@ bool AidinHand2SystemInterface::declare_tuning_parameters()
     declare(tuning_names[7], rclcpp::ParameterValue(std::string(ah2::to_string(workspace_clamp))));
 
     // Stage what declare() picked up before attaching the callback, which sees only later changes
-    result = on_set_tuning_parameters(service_node_->get_parameters(tuning_names));
+    result = on_set_tuning_parameters(get_node()->get_parameters(tuning_names));
   } catch (const rclcpp::exceptions::InvalidParameterTypeException & exception) {
     // A value of another type in controllers.yaml, such as 1000 for [1000.0]
     RCLCPP_ERROR(logger(), "cannot configure hand: %s", exception.what());
@@ -1182,10 +1179,13 @@ bool AidinHand2SystemInterface::declare_tuning_parameters()
     return false;
   }
 
-  tuning_callback_ = service_node_->add_on_set_parameters_callback(
-    [this](const std::vector<rclcpp::Parameter> & parameters) {
-      return on_set_tuning_parameters(parameters);
-    });
+  // Attached once, the node and its parameters outlive a cleanup
+  if (!tuning_callback_) {
+    tuning_callback_ = get_node()->add_on_set_parameters_callback(
+      [this](const std::vector<rclcpp::Parameter> & parameters) {
+        return on_set_tuning_parameters(parameters);
+      });
+  }
   return true;
 }
 
@@ -1197,6 +1197,13 @@ rcl_interfaces::msg::SetParametersResult AidinHand2SystemInterface::on_set_tunin
   // A rejection stops ROS from applying the value, so a parameter always holds the value in effect
   rcl_interfaces::msg::SetParametersResult result;
   result.successful = true;
+
+  // The node answers in every lifecycle state, a value set outside the configured one has no hand
+  if (!hand_) {
+    result.successful = false;
+    result.reason = "hand is not configured";
+    return result;
+  }
 
   // Validate on a copy, one rejected parameter leaves the staging untouched
   std::vector<double> max_effort;

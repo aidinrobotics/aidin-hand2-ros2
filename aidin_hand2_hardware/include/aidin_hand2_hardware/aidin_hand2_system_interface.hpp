@@ -317,13 +317,12 @@ private:
   std::optional<ah2::JointImpedanceConfig> applied_joint_impedance_;
   ah2::WorkspaceClamp applied_workspace_clamp_{ah2::WorkspaceClamp::Nearest};
 
-  // --------------------- Service node [service thread] ----------------------
+  // ----------------------- Services [service thread] ------------------------
 
-  // This component's own node, exposing ~/run, ~/stop, ~/clear_fault, ~/set_tactile_bias,
-  // ~/reset_tactile_bias, ~/get_tactile_bias and the ~/home action
-  // Made in on_init and kept, so its logger, which also carries this hand's SDK lines, reaches /rosout
+  // Added to get_node(), the node the framework makes for this component, which exposes
+  // ~/run, ~/stop, ~/clear_fault, ~/set_tactile_bias, ~/reset_tactile_bias,
+  // ~/get_tactile_bias and the ~/home action
 
-  rclcpp::Node::SharedPtr service_node_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr run_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr stop_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr clear_fault_service_;
