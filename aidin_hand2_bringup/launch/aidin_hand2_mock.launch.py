@@ -64,7 +64,7 @@ def generate_launch_description():
     control_node = Node(
         package="controller_manager",
         executable="ros2_control_node",
-        parameters=[{"robot_description": robot_description}, controllers_yaml],
+        parameters=[controllers_yaml],
         output="screen",
     )
 

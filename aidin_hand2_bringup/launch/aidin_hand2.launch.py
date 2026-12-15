@@ -115,7 +115,7 @@ def _setup(context, *_):
     control_node = Node(
         package="controller_manager",
         executable="ros2_control_node",
-        parameters=[{"robot_description": robot_description}, controllers_yaml],
+        parameters=[controllers_yaml],
         arguments=["--ros-args", "--log-level", LaunchConfiguration("log_level")],
         output="screen",
     )
