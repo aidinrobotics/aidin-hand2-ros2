@@ -17,7 +17,7 @@ The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile 
 
 </div>
 
-## Branches
+## Supported ROS 2 distributions
 
 | Branch | ROS 2 | Ubuntu | Version |
 |---|---|---|---|
