@@ -40,7 +40,7 @@ Each robot hand comes with the following parts.
 | Power supply | 12 V DC. The connection diagram shows a 10 A unit as an example | [2.3 Power and cable connection](#3-power-and-cable-connection) |
 | USB to CAN FD adapter | One per hand. The products are in [2.3.3 USB to CAN FD adapter](#33-usb-to-can-fd-adapter) | [2.3 Power and cable connection](#3-power-and-cable-connection) |
 | Termination resistor | 120 Ω, one per hand | [2.3.1 Connection procedure](#31-connection-procedure) |
-| PC | Ubuntu 22.04 | [3. Real-time setup](03_real_time_kernel_setup.md) |
+| PC | Ubuntu 24.04 | [3. Real-time setup](03_real_time_kernel_setup.md) |
 
 ## 2. Mounting
 

@@ -21,12 +21,12 @@ hardware component가 띄우는 hardware node `/{side}_hand_control`이 제공�
 
 | 이름 | 타입 | 역할 | 문서 |
 |---|---|---|---|
-| `~/run` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | 제어 시작 | [Run](../docs/ko/08_hand_operation.md#21-run) |
-| `~/stop` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | 제어 정지 | [Stop](../docs/ko/08_hand_operation.md#22-stop) |
+| `~/run` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | 제어 시작 | [Run](../docs/ko/08_hand_operation.md#21-run) |
+| `~/stop` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | 제어 정지 | [Stop](../docs/ko/08_hand_operation.md#22-stop) |
 | `~/home` | [`aidin_hand2_msgs/action/Home`](../aidin_hand2_msgs/action/Home.action) action | homing과 완료 대기 | [Home](../docs/ko/08_hand_operation.md#23-home) |
-| `~/clear_fault` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Faulted` 상태 해제와 actuator 오류 해제 | [Clear fault](../docs/ko/08_hand_operation.md#24-clear-fault) |
-| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | 지금의 tactile 값을 bias로 설정 | [Bias 설정과 초기화](../docs/ko/11_tactile_sensors.md#21-bias-설정과-초기화) |
-| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | tactile bias 해제 | [Bias 설정과 초기화](../docs/ko/11_tactile_sensors.md#21-bias-설정과-초기화) |
+| `~/clear_fault` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | `Faulted` 상태 해제와 actuator 오류 해제 | [Clear fault](../docs/ko/08_hand_operation.md#24-clear-fault) |
+| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | 지금의 tactile 값을 bias로 설정 | [Bias 설정과 초기화](../docs/ko/11_tactile_sensors.md#21-bias-설정과-초기화) |
+| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | tactile bias 해제 | [Bias 설정과 초기화](../docs/ko/11_tactile_sensors.md#21-bias-설정과-초기화) |
 | `~/get_tactile_bias` | [`aidin_hand2_msgs/srv/GetTactileBias`](../aidin_hand2_msgs/srv/GetTactileBias.srv) | 설정된 tactile bias 읽기 | [Bias 읽기](../docs/ko/11_tactile_sensors.md#22-bias-읽기) |
 
 ## Parameter

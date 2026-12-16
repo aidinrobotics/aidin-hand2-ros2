@@ -58,7 +58,7 @@ Keep `ros2 launch` running in one terminal and run the other commands in another
 apply the ROS 2 and workspace environments.
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 source ~/your_ws/install/setup.bash
 ```
 
@@ -75,7 +75,7 @@ its priority are in [7.2.2.2 Argument file](07_launch_and_configuration.md#222-a
 ## 3. Check the state
 
 Check in another terminal. The meanings of hardware component and controller are in the
-[ros2_control documentation](https://control.ros.org/humble/doc/getting_started/getting_started.html).
+[ros2_control documentation](https://control.ros.org/jazzy/doc/getting_started/getting_started.html).
 
 ```bash
 ros2 control list_hardware_components
@@ -148,7 +148,7 @@ and the action to take on a failure is in [8.2.3 Home](08_hand_operation.md#23-h
 > [Joint workspace limits](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/en/12_workspace_limits.md).
 
 Publish the names and the target angles [rad] of all 16 active joints in one
-[`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message. The following example
+[`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message. The following example
 publishes a grasp pose to the left hand.
 
 ```bash

@@ -49,8 +49,8 @@ You set, reset and read the bias with 3 services of the hardware node. A service
 
 | Service | Type | State in which you can call it |
 |---|---|---|
-| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Connected`, `Running` |
-| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Connected`, `Running` |
+| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | `Connected`, `Running` |
+| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | `Connected`, `Running` |
 | `~/get_tactile_bias` | [`aidin_hand2_msgs/srv/GetTactileBias`](../../aidin_hand2_msgs/srv/GetTactileBias.srv) | every state |
 
 - If the `~/set_tactile_bias` or `~/reset_tactile_bias` service rejects the request, the `success` value is `False` and the `message` value

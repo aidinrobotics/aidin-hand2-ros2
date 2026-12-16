@@ -65,7 +65,7 @@ activate될 때 제어를 시작해 `Running` 상태가 됩니다. `auto_home` l
 | `/{side}_hand_control/home` | action | `Connected`·`Running` | `Running` | [8.2.3 Home](#23-home) |
 | `/{side}_hand_control/clear_fault` | service | `Connected`·`Faulted` | `Connected` | [8.2.4 Clear fault](#24-clear-fault) |
 
-service는 모두 [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) 형식이고, 요청한
+service는 모두 [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) 형식이고, 요청한
 동작이 확인될 때까지 기다린 뒤 응답합니다. 응답의 `success` 값이 `True`이면 성공한 것이고, 실패하면
 `message` 값에 `[left] [E206] cannot clear fault: running`처럼 error code가 붙은 이유가 나옵니다. error code별
 조치는 [16. 오류 메시지와 조치](16_error_messages.md)에 있습니다.

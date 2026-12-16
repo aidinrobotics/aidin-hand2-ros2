@@ -64,7 +64,7 @@ when it becomes `active` and stays `active` even if control stops later because 
 | `/{side}_hand_control/home` | action | `Connected`, `Running` | `Running` | [8.2.3 Home](#23-home) |
 | `/{side}_hand_control/clear_fault` | service | `Connected`, `Faulted` | `Connected` | [8.2.4 Clear fault](#24-clear-fault) |
 
-All services are of type [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html), and each responds after it
+All services are of type [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html), and each responds after it
 confirms the requested operation. If the `success` value of the response is `True`, the call succeeded. If it failed, the `message` value gives the reason with an error code, as in
 `[left] [E206] cannot clear fault: running`. The action for each error code
 is in [16. Error messages and actions](16_error_messages.md).

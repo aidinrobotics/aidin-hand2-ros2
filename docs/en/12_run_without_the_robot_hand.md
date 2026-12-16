@@ -44,7 +44,7 @@ You also cannot call the `~/run`, `~/stop` and `~/clear_fault` services and the 
 Every time you open a new terminal, apply the ROS 2 and workspace environments.
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 source ~/your_ws/install/setup.bash
 ```
 
@@ -90,11 +90,11 @@ Check the following in the output.
 - `joint_state_broadcaster`, `left_joint_position_controller` and `right_joint_position_controller` are
   `active`.
 
-What the `active` state of a hardware component and a controller means is in the [ros2_control documentation](https://control.ros.org/humble/doc/getting_started/getting_started.html).
+What the `active` state of a hardware component and a controller means is in the [ros2_control documentation](https://control.ros.org/jazzy/doc/getting_started/getting_started.html).
 
 ## 4. Publish a command
 
-Publish a [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message to the `~/cmd` topic of `left_joint_position_controller`.
+Publish a [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message to the `~/cmd` topic of `left_joint_position_controller`.
 Include the names of all 16 active joints in the first command. The name and field rules are in
 [9.3 Command message](09_commands.md#3-command-message).
 

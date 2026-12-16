@@ -37,10 +37,10 @@ modinfo peak_usb | head -2       # PEAK PCAN-USB FD
 modinfo gs_usb   | head -2       # CANable 2.0 Pro
 ```
 
-A `filename` line for the driver you use means it is present. The Ubuntu 22.04 and 24.04 kernels
-include both drivers as modules and load them on connection, so no separate installation is
-required. The `gs_usb` driver supports CAN FD from kernel 5.18, however, so the CANable 2.0 Pro does not work
-on the stock Ubuntu 22.04 kernel (5.15). `Module ... not found` means that kernel lacks the driver: on a stock Ubuntu
+A `filename` line for the driver you use means it is present. The Ubuntu 24.04 kernel
+includes both drivers as modules and loads them on connection, so no separate installation is
+required. The `gs_usb` driver supports CAN FD from kernel 5.18, which the stock 24.04 kernel (6.8)
+satisfies. `Module ... not found` means that kernel lacks the driver: on a stock Ubuntu
 kernel run `sudo apt install linux-modules-extra-$(uname -r)`, and on a kernel you built yourself
 enable `CONFIG_CAN_PEAK_USB` and `CONFIG_CAN_GS_USB` per [3.2.5 Configure the
 kernel](03_real_time_kernel_setup.md#25-configure-the-kernel). A kernel from a hardware maker,

@@ -40,7 +40,7 @@
 | 전원 공급기 | DC 12 V. 구성도는 10 A 제품을 예로 듭니다 | [2.3 전원 및 케이블 연결](#3-전원-및-케이블-연결) |
 | USB to CAN FD adapter | 손마다 1개. 제품은 [2.3.3 USB to CAN FD adapter](#33-usb-to-can-fd-adapter)에 있습니다 | [2.3 전원 및 케이블 연결](#3-전원-및-케이블-연결) |
 | 종단저항 | 120 Ω, 손마다 1개 | [2.3.1 연결 순서](#31-연결-순서) |
-| PC | Ubuntu 22.04 | [3. 실시간 설정](03_real_time_kernel_setup.md) |
+| PC | Ubuntu 24.04 | [3. 실시간 설정](03_real_time_kernel_setup.md) |
 
 ## 2. 마운트
 

@@ -86,7 +86,7 @@ With `--strict`, the command changes nothing if either of the 2 operations fails
 
 ## 3. Command message
 
-Publish a [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message to the `~/cmd` topic of the active command controller. `~` is the controller
+Publish a [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message to the `~/cmd` topic of the active command controller. `~` is the controller
 name, so the input topic of the left joint position controller is `/left_joint_position_controller/cmd`.
 The field and the names that are read differ for each controller.
 
