@@ -2,7 +2,7 @@
 
 # 빌드와 설치
 
-Ubuntu 22.04와 ROS 2 Humble에서 SDK와 wrapper를 설치합니다. 설치에는 로봇 핸드와 CAN adapter가 필요하지
+Ubuntu 24.04와 ROS 2 Jazzy에서 SDK와 wrapper를 설치합니다. 설치에는 로봇 핸드와 CAN adapter가 필요하지
 않습니다. RT kernel과 CAN FD 설정은 로봇 핸드를 실행하기 전에 준비합니다.
 
 예제의 명령어는 워크스페이스 경로로 `~/your_ws`를 사용합니다. 다른 경로를 쓰려면 명령어의 `~/your_ws`를 바꾸어
@@ -11,7 +11,7 @@ Ubuntu 22.04와 ROS 2 Humble에서 SDK와 wrapper를 설치합니다. 설치에�
 ## 목차
 
 &nbsp;&nbsp;[**1. 워크스페이스 준비**](#1-워크스페이스-준비)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 ROS 2 Humble 확인](#11-ros-2-humble-확인)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 ROS 2 Jazzy 확인](#11-ros-2-jazzy-확인)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.2 소스 받기](#12-소스-받기)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.3 ROS 의존성 설치](#13-ros-의존성-설치)<br>
 &nbsp;&nbsp;[**2. SDK 설치**](#2-sdk-설치)<br>
@@ -21,17 +21,17 @@ Ubuntu 22.04와 ROS 2 Humble에서 SDK와 wrapper를 설치합니다. 설치에�
 
 ## 1. 워크스페이스 준비
 
-### 1.1 ROS 2 Humble 확인
+### 1.1 ROS 2 Jazzy 확인
 
-ROS 2가 없다면 [공식 Humble 설치 절차](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)로
+ROS 2가 없다면 [공식 Jazzy 설치 절차](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)로
 먼저 설치하십시오. 설치된 환경을 현재 터미널에 적용합니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 printenv ROS_DISTRO
 ```
 
-출력이 `humble`이어야 합니다. 첫 명령어에서 파일을 찾지 못하면 ROS 2 설치를 확인하십시오.
+출력이 `jazzy`여야 합니다. 첫 명령어에서 파일을 찾지 못하면 ROS 2 설치를 확인하십시오.
 
 ### 1.2 소스 받기
 
@@ -39,7 +39,7 @@ printenv ROS_DISTRO
 
 ```bash
 sudo apt update
-sudo apt install -y git ros-dev-tools ros-humble-ros2controlcli
+sudo apt install -y git ros-dev-tools ros-jazzy-ros2controlcli
 ```
 
 새 워크스페이스에 wrapper를 clone합니다. 이미 clone했다면 기존 저장소를 사용하고 이 명령어는 건너뜁니다.
@@ -64,7 +64,7 @@ wrapper의 `package.xml`이 선언한 ROS package를 설치합니다.
 ```bash
 cd ~/your_ws
 rosdep update
-rosdep install --from-paths src/aidin-hand2-ros2 --ignore-src --rosdistro humble -y
+rosdep install --from-paths src/aidin-hand2-ros2 --ignore-src --rosdistro jazzy -y
 ```
 
 `#All required rosdeps installed successfully`가 출력되면 다음 단계로 진행합니다.
@@ -113,7 +113,7 @@ SDK 1.2.0 in /usr/local is newer than 1.0.0. Run with --force to replace it.
 
 ```bash
 cd ~/your_ws
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 colcon build --base-paths src/aidin-hand2-ros2 --symlink-install \
   --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
 ```

@@ -11,7 +11,7 @@
 
 촉각 센서가 통합된 로봇 핸드 AIDIN Hand Gen2용 ROS 2 wrapper입니다. ros2_control hardware component와 controller, URDF를 제공합니다.
 
-[![version](https://img.shields.io/badge/version-1.0.0-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#시스템-요구-사항)
+[![version](https://img.shields.io/badge/version-2.0.0-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-brightgreen)](#시스템-요구-사항)
 
 [빌드와 설치](docs/ko/05_installation.md) | [문서](#문서) | [변경 이력](CHANGELOG.md) | [공식 사이트](https://www.aidinrobotics.co.kr/) | [English](README.md) | 한국어
 
@@ -19,9 +19,7 @@
 
 ## 최신 릴리스
 
-- [1.0.0](CHANGELOG.md#100---2026-12-11) (2026-12-11)
-- [0.8.1](CHANGELOG.md#081---2026-11-12) (2026-11-12)
-- [0.8.0](CHANGELOG.md#080---2026-10-07) (2026-10-07)
+- [2.0.0](CHANGELOG.md#200---2026-12-16) (2026-12-16)
 
 전체 변경은 [CHANGELOG](CHANGELOG.md)에 있습니다.
 
@@ -31,26 +29,26 @@
 
 | 구성 요소 | 요구 사항 |
 |---|---|
-| Operating System | Ubuntu 22.04 |
-| ROS 2 | Humble |
+| Operating System | Ubuntu 24.04 |
+| ROS 2 | Jazzy |
 | Control framework | `ros2_control` |
 | SDK | `aidin_hand2` 1.x (`sdk/install.sh`로 설치) |
 | CAN interface | USB to CAN FD adapter (SocketCAN), nominal 1 Mbit/s, data phase 5 Mbit/s |
 
 ## 아키텍처
 
-다음 그림은 사용자 node의 명령과 로봇 핸드의 상태가 [ros2_control](https://control.ros.org/humble/index.html)의 controller와 hardware component를 거쳐 오가는 경로입니다.
+다음 그림은 사용자 node의 명령과 로봇 핸드의 상태가 [ros2_control](https://control.ros.org/jazzy/index.html)의 controller와 hardware component를 거쳐 오가는 경로입니다.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/architecture_dark.svg">
   <img src="docs/assets/readme/architecture.svg" alt="아키텍처">
 </picture>
 
-사용자 node가 명령을 발행하는 경로는 2가지입니다. command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html)를 발행하는 방법([명령 message](docs/ko/09_commands.md#3-명령-message))과, user controller를 만들어 직접 정의한 topic으로 발행하는 방법([User controller 작성](docs/ko/15_user_controllers.md))입니다. 어느 경로든 한 손에 active인 command controller는 하나입니다.
+사용자 node가 명령을 발행하는 경로는 2가지입니다. command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html)를 발행하는 방법([명령 message](docs/ko/09_commands.md#3-명령-message))과, user controller를 만들어 직접 정의한 topic으로 발행하는 방법([User controller 작성](docs/ko/15_user_controllers.md))입니다. 어느 경로든 한 손에 active인 command controller는 하나입니다.
 
 상태는 `/joint_states`, `~/hand_state`, `~/hand_diagnostics`, `~/controller_config` topic으로 읽습니다([상태 정보](docs/ko/10_state.md)). `~`는 topic이나 service를 제공하는 node의 이름이고, `~/cmd` topic은 `/left_joint_position_controller/cmd`가 됩니다.
 
-이 문서는 ros2_control의 controller_manager, hardware component, controller 개념을 씁니다. 개념은 [Getting Started](https://control.ros.org/humble/doc/getting_started/getting_started.html)에, chained mode와 reference interface는 [Controller Chaining](https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/controller_chaining.html)에, spawner는 [controller_manager](https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/userdoc.html)에 있습니다.
+이 문서는 ros2_control의 controller_manager, hardware component, controller 개념을 씁니다. 개념은 [Getting Started](https://control.ros.org/jazzy/doc/getting_started/getting_started.html)에, chained mode와 reference interface는 [Controller Chaining](https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/controller_chaining.html)에, spawner는 [controller_manager](https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/userdoc.html)에 있습니다.
 
 ## 핸드 뷰어
 

@@ -86,7 +86,7 @@ ros2 control switch_controllers --strict \
 
 ## 3. 명령 message
 
-활성화된 command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 발행합니다. `~`는 controller
+활성화된 command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message를 발행합니다. `~`는 controller
 이름이므로 왼손 joint position controller의 입력 topic은 `/left_joint_position_controller/cmd`입니다.
 controller마다 읽는 필드와 이름이 다릅니다.
 

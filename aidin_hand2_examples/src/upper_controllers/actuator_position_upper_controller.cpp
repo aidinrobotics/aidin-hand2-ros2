@@ -268,7 +268,8 @@ protected:
   bool on_set_chained_mode(bool) override {return true;}
 
   // Standalone only, a message not yet consumed moves to the references
-  controller_interface::return_type update_reference_from_subscribers() override
+  controller_interface::return_type update_reference_from_subscribers(
+    const rclcpp::Time &, const rclcpp::Duration &) override
   {
     const auto & command = *command_buffer_.readFromRT();
     if (command.sequence == 0 || command.sequence == consumed_sequence_) {
@@ -331,9 +332,11 @@ private:
   void read_state()
   {
     std::size_t index = 0;
+    // A value the handle could not lock reads NaN
     const auto copy = [this, &index](std::vector<double> & values) {
         for (double & value : values) {
-          value = state_interfaces_[index++].get_value();
+          value = state_interfaces_[index++].get_optional().value_or(
+            std::numeric_limits<double>::quiet_NaN());
         }
       };
     copy(joint_position_rad_);

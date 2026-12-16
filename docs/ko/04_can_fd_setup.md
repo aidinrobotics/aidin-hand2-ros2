@@ -37,9 +37,9 @@ modinfo peak_usb | head -2       # PEAK PCAN-USB FD
 modinfo gs_usb   | head -2       # CANable 2.0 Pro
 ```
 
-사용하는 어댑터의 드라이버에서 `filename`이 출력되면 드라이버 모듈이 있는 것입니다. Ubuntu 22.04·24.04 커널은 두 드라이버를 모듈로
-포함하며 어댑터 연결 시 자동으로 load하므로 별도 설치가 필요하지 않습니다. 다만 `gs_usb` 드라이버는 커널 5.18
-이상에서 CAN FD를 지원하므로, CANable 2.0 Pro는 Ubuntu 22.04의 기본 커널(5.15)에서는 쓸 수 없습니다.
+사용하는 어댑터의 드라이버에서 `filename`이 출력되면 드라이버 모듈이 있는 것입니다. Ubuntu 24.04 커널은 두 드라이버를 모듈로
+포함하며 어댑터 연결 시 자동으로 load하므로 별도 설치가 필요하지 않습니다. `gs_usb` 드라이버는 커널 5.18
+이상에서 CAN FD를 지원하며, 24.04의 기본 커널(6.8)이 이를 충족합니다.
 `Module ... not found`는 실행 중인 커널에 드라이버가 없다는 뜻입니다. Ubuntu 기본 커널이라면
 `sudo apt install linux-modules-extra-$(uname -r)`로 모듈 패키지를 설치하고, 직접 빌드한
 커널이라면 [3.2.5 커널 빌드 옵션 설정](03_real_time_kernel_setup.md#25-커널-빌드-옵션-설정)에서

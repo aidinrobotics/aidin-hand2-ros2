@@ -262,7 +262,11 @@ controller_interface::return_type HandStateBroadcaster::update(
 
   auto & message = publisher_->msg_;
   const ah2::HandDescription & description = *description_;
-  const auto value = [this](std::size_t index) { return state_interfaces_[index].get_value(); };
+  // A value the handle could not lock reads NaN
+  const auto value = [this](std::size_t index) {
+    return state_interfaces_[index].get_optional().value_or(
+      std::numeric_limits<double>::quiet_NaN());
+  };
 
   // header.stamp is the wall-clock of the observation, not of this publish
   // sec = 0 is a stamp the hardware has not filled yet, and the publish time stands in

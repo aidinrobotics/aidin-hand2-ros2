@@ -30,7 +30,7 @@ This document covers the commands of the packages [`aidin_hand2_bringup`](../../
 Every time you open a new terminal, apply the ROS 2 and workspace environments ([5.4 Verify the installation](05_installation.md#4-verify-the-installation)).
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 source ~/your_ws/install/setup.bash
 ```
 

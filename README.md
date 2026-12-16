@@ -11,7 +11,7 @@
 
 The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile sensors. It provides the ros2_control hardware component, controllers and URDF for the robot hand.
 
-[![version](https://img.shields.io/badge/version-1.0.0-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/en/05_installation.md#2-install-the-sdk) [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-brightgreen)](#system-requirements)
+[![version](https://img.shields.io/badge/version-2.0.0-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/en/05_installation.md#2-install-the-sdk) [![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-brightgreen)](#system-requirements)
 
 [Build and installation](docs/en/05_installation.md) | [Documentation](#documentation) | [Changelog](CHANGELOG.md) | [Official Site](https://www.aidinrobotics.co.kr/) | English | [한국어](README.ko.md)
 
@@ -19,9 +19,7 @@ The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile 
 
 ## Latest release
 
-- [1.0.0](CHANGELOG.md#100---2026-12-11) (2026-12-11)
-- [0.8.1](CHANGELOG.md#081---2026-11-12) (2026-11-12)
-- [0.8.0](CHANGELOG.md#080---2026-10-07) (2026-10-07)
+- [2.0.0](CHANGELOG.md#200---2026-12-16) (2026-12-16)
 
 All changes are in the [CHANGELOG](CHANGELOG.md).
 
@@ -31,26 +29,26 @@ The table below lists the tested configuration for building and running the wrap
 
 | Component | Requirement |
 |---|---|
-| Operating System | Ubuntu 22.04 |
-| ROS 2 | Humble |
+| Operating System | Ubuntu 24.04 |
+| ROS 2 | Jazzy |
 | Control framework | `ros2_control` |
 | SDK | `aidin_hand2` 1.x (installed by `sdk/install.sh`) |
 | CAN interface | USB to CAN FD adapter (SocketCAN), 1 Mbit/s nominal, 5 Mbit/s data phase |
 
 ## Architecture
 
-The figure shows how commands from your node and the state of the robot hand pass through the [ros2_control](https://control.ros.org/humble/index.html) controllers and hardware component.
+The figure shows how commands from your node and the state of the robot hand pass through the [ros2_control](https://control.ros.org/jazzy/index.html) controllers and hardware component.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/architecture_dark.svg">
   <img src="docs/assets/readme/architecture.svg" alt="Architecture">
 </picture>
 
-A user node sends a command by one of two paths: publish [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) to a command controller's `~/cmd` topic ([Command message](docs/en/09_commands.md#3-command-message)), or write a user controller and publish to the topic it defines ([Writing a user controller](docs/en/15_user_controllers.md)). On either path, one command controller is active per robot hand.
+A user node sends a command by one of two paths: publish [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) to a command controller's `~/cmd` topic ([Command message](docs/en/09_commands.md#3-command-message)), or write a user controller and publish to the topic it defines ([Writing a user controller](docs/en/15_user_controllers.md)). On either path, one command controller is active per robot hand.
 
 State is read from the `/joint_states`, `~/hand_state`, `~/hand_diagnostics` and `~/controller_config` topics ([State information](docs/en/10_state.md)). The `~` denotes the name of the node providing a topic or service; for example, `~/cmd` becomes `/left_joint_position_controller/cmd`.
 
-This documentation uses the ros2_control concepts of controller_manager, hardware component and controller. They are explained in [Getting Started](https://control.ros.org/humble/doc/getting_started/getting_started.html), chained mode and reference interfaces in [Controller Chaining](https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/controller_chaining.html), and the spawner in [controller_manager](https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/userdoc.html).
+This documentation uses the ros2_control concepts of controller_manager, hardware component and controller. They are explained in [Getting Started](https://control.ros.org/jazzy/doc/getting_started/getting_started.html), chained mode and reference interfaces in [Controller Chaining](https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/controller_chaining.html), and the spawner in [controller_manager](https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/userdoc.html).
 
 ## Hand Viewer
 

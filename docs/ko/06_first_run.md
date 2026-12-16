@@ -60,7 +60,7 @@ homing 없이 실행하도록 명령어에 인자를 줍니다.
 ROS 2와 워크스페이스 환경을 적용합니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 source ~/your_ws/install/setup.bash
 ```
 
@@ -76,7 +76,7 @@ ros2 launch aidin_hand2_bringup aidin_hand2.launch.py \
 
 ## 3. 상태 확인
 
-다른 터미널에서 확인합니다. hardware component와 controller의 뜻은 [ros2_control 문서](https://control.ros.org/humble/doc/getting_started/getting_started.html)에
+다른 터미널에서 확인합니다. hardware component와 controller의 뜻은 [ros2_control 문서](https://control.ros.org/jazzy/doc/getting_started/getting_started.html)에
 있습니다.
 
 ```bash
@@ -149,7 +149,7 @@ homing 중에는 feedback의 `homing_state` 값 `2`(`HOMING_IN_PROGRESS`)가 출
 > SDK는 joint 목표를 finger별 동작 범위로 투영한 뒤 적용합니다. 범위 모델은 SDK 문서의
 > [Joint 동작 범위](https://github.com/aidinrobotics/aidin-hand2-sdk/blob/main/docs/ko/12_workspace_limits.md)에 있습니다.
 
-[`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) 하나에 active joint 16개의 이름과 목표 각도[rad]를 모두 포함해 발행합니다. 다음은
+[`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) 하나에 active joint 16개의 이름과 목표 각도[rad]를 모두 포함해 발행합니다. 다음은
 왼손에 grasp 자세를 발행하는 예입니다.
 
 ```bash

@@ -8,7 +8,7 @@ state interface로 로봇 핸드의 상태를 읽고, command controller의 refe
 다룹니다.
 
 [5. 빌드와 설치](05_installation.md)를 마친 상태에서 시작합니다. skeleton은 mock hardware component로 실행하므로 로봇 핸드와
-CAN adapter가 필요하지 않습니다. ros2_control 용어는 [ros2_control 문서](https://control.ros.org/humble/doc/getting_started/getting_started.html)에, chained mode와 reference interface는 [Controller Chaining](https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/controller_chaining.html)에 있습니다.
+CAN adapter가 필요하지 않습니다. ros2_control 용어는 [ros2_control 문서](https://control.ros.org/jazzy/doc/getting_started/getting_started.html)에, chained mode와 reference interface는 [Controller Chaining](https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/controller_chaining.html)에 있습니다.
 일반 node에서 목표값만 발행한다면 user controller 없이 command controller의 `~/cmd` topic을 사용하십시오.
 방법은 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 
@@ -45,7 +45,7 @@ package를 다룹니다. `~/your_ws`는 [5. 빌드와 설치](05_installation.md
 
 사용자 node가 명령을 발행하는 경로는 2가지입니다.
 
-- command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 직접 발행합니다. 이름 대조 규칙과
+- command controller의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message를 직접 발행합니다. 이름 대조 규칙과
   읽는 필드·단위는 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 - user controller를 만들어 직접 정의한 topic과 message로 발행합니다. user controller는 명령에서
   목표값을 계산해 command controller의 reference interface에 쓰고, 그동안 command controller는 chained
@@ -92,7 +92,7 @@ interface로 claim하고, 같은 형태의 reference를 skeleton 이름 아래 �
 `left_joint_position_upper/left_thumb_joint0/position`을 제공합니다. 형태는
 [15.3.1 Reference interface](#31-reference-interface)에 있습니다.
 
-skeleton은 `~/cmd` topic으로 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를
+skeleton은 `~/cmd` topic으로 [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message를
 수신하며, command controller와 같은 이름 대조 규칙을 적용합니다. actuator effort skeleton은 `effort` 필드를, 나머지 3개는 `position` 필드를 읽습니다. 로봇 핸드의
 상태는 topic 없이 같은 cycle에 state interface로 읽습니다.
 
@@ -303,7 +303,7 @@ FORWARD 블록이 command controller에 전달합니다. 상태는 [15.3.2 State
 
 - `command_interface_configuration()` 함수에서 command controller의 reference 이름을 정확히 claim합니다.
 - 같은 형태의 reference를 제공하면 user controller 위에 controller를 한 단계 더 chain할 수 있습니다.
-- subscriber 콜백에서 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를
+- subscriber 콜백에서 [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message를
   이름으로 해석하고, update에는 고정 크기 배열을 전달합니다.
 - update에서 NaN과 Inf를 거부합니다.
 - activate할 때 reference를 NaN으로 둡니다.

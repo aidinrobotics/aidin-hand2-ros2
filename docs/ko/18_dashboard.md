@@ -39,7 +39,7 @@
 `~/your_ws`는 설치한 워크스페이스 경로로 바꾸십시오.
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 source ~/your_ws/install/setup.bash
 ros2 launch aidin_hand2_dashboard dashboard.launch.py
 ```

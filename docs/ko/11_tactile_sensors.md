@@ -50,8 +50,8 @@ bias는 hardware node의 service 3개로 설정·초기화하고 읽습니다. s
 
 | Service | 타입 | 호출 가능 상태 |
 |---|---|---|
-| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Connected` · `Running` |
-| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | `Connected` · `Running` |
+| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | `Connected` · `Running` |
+| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | `Connected` · `Running` |
 | `~/get_tactile_bias` | [`aidin_hand2_msgs/srv/GetTactileBias`](../../aidin_hand2_msgs/srv/GetTactileBias.srv) | 모든 상태 |
 
 - `~/set_tactile_bias`·`~/reset_tactile_bias` service가 요청을 거부하면 `success` 값이 `False`이고, `message` 값은

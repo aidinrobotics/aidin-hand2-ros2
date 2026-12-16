@@ -44,7 +44,7 @@ Can't activate controller 'left_hand_state_broadcaster': State interface with ke
 새 터미널을 열 때마다 ROS 2와 워크스페이스 환경을 적용합니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 source ~/your_ws/install/setup.bash
 ```
 
@@ -90,11 +90,11 @@ ros2 control list_controllers
 - `joint_state_broadcaster`, `left_joint_position_controller`, `right_joint_position_controller`가
   `active` 상태입니다.
 
-hardware component와 controller의 `active` 상태가 뜻하는 것은 [ros2_control 문서](https://control.ros.org/humble/doc/getting_started/getting_started.html)에 있습니다.
+hardware component와 controller의 `active` 상태가 뜻하는 것은 [ros2_control 문서](https://control.ros.org/jazzy/doc/getting_started/getting_started.html)에 있습니다.
 
 ## 4. 명령 발행
 
-`left_joint_position_controller`의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 발행합니다.
+`left_joint_position_controller`의 `~/cmd` topic에 [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message를 발행합니다.
 첫 명령에는 active joint 16개의 이름을 모두 포함합니다. 이름과 필드 규칙은
 [9.3 명령 message](09_commands.md#3-명령-message)에 있습니다.
 

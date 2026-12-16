@@ -2,7 +2,7 @@
 
 # Build and installation
 
-This document installs the SDK and the wrapper on Ubuntu 22.04 and ROS 2 Humble. The installation needs neither a robot hand nor a CAN adapter.
+This document installs the SDK and the wrapper on Ubuntu 24.04 and ROS 2 Jazzy. The installation needs neither a robot hand nor a CAN adapter.
 Prepare the RT kernel and the CAN FD setup before you run the robot hand.
 
 The example commands use `~/your_ws` as the workspace path. To use another path, replace `~/your_ws` in the commands.
@@ -10,7 +10,7 @@ The example commands use `~/your_ws` as the workspace path. To use another path,
 ## Contents
 
 &nbsp;&nbsp;[**1. Prepare the workspace**](#1-prepare-the-workspace)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 Check ROS 2 Humble](#11-check-ros-2-humble)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.1 Check ROS 2 Jazzy](#11-check-ros-2-jazzy)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.2 Get the source](#12-get-the-source)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.3 Install the ROS dependencies](#13-install-the-ros-dependencies)<br>
 &nbsp;&nbsp;[**2. Install the SDK**](#2-install-the-sdk)<br>
@@ -20,18 +20,18 @@ The example commands use `~/your_ws` as the workspace path. To use another path,
 
 ## 1. Prepare the workspace
 
-### 1.1 Check ROS 2 Humble
+### 1.1 Check ROS 2 Jazzy
 
 If ROS 2 is not installed, install it first with the
-[official Humble installation guide](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html).
+[official Jazzy installation guide](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html).
 Apply the installed environment to the current terminal.
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 printenv ROS_DISTRO
 ```
 
-The output must be `humble`. If the first command cannot find the file, check the ROS 2 installation.
+The output must be `jazzy`. If the first command cannot find the file, check the ROS 2 installation.
 
 ### 1.2 Get the source
 
@@ -39,7 +39,7 @@ Install the tools needed to clone and build the repository.
 
 ```bash
 sudo apt update
-sudo apt install -y git ros-dev-tools ros-humble-ros2controlcli
+sudo apt install -y git ros-dev-tools ros-jazzy-ros2controlcli
 ```
 
 Clone the wrapper into a new workspace. If you have already cloned it, use the existing repository and skip this command.
@@ -64,7 +64,7 @@ Install the ROS packages that the `package.xml` of the wrapper declares.
 ```bash
 cd ~/your_ws
 rosdep update
-rosdep install --from-paths src/aidin-hand2-ros2 --ignore-src --rosdistro humble -y
+rosdep install --from-paths src/aidin-hand2-ros2 --ignore-src --rosdistro jazzy -y
 ```
 
 When `#All required rosdeps installed successfully` appears, go to the next step.
@@ -112,7 +112,7 @@ Build the wrapper packages from the workspace root.
 
 ```bash
 cd ~/your_ws
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 colcon build --base-paths src/aidin-hand2-ros2 --symlink-install \
   --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
 ```

@@ -5,7 +5,7 @@
 This document explains what you need to write a node that reads the state of the robot hand. It covers which field of which topic to read, the units, and
 the settings applied in the SDK. Tactile values and the bias are in [11. Tactile sensors](11_tactile_sensors.md), and the `lifecycle` field and faults are in
 [8. Operating state control](08_hand_operation.md).
-First finish [6. First run](06_first_run.md). Terms such as controller and broadcaster are in the [ros2_control documentation](https://control.ros.org/humble/doc/getting_started/getting_started.html).
+First finish [6. First run](06_first_run.md). Terms such as controller and broadcaster are in the [ros2_control documentation](https://control.ros.org/jazzy/doc/getting_started/getting_started.html).
 
 This document covers the packages [`aidin_hand2_controllers`](../../aidin_hand2_controllers/README.md), [`aidin_hand2_msgs`](../../aidin_hand2_msgs/README.md) and [`aidin_hand2_hardware`](../../aidin_hand2_hardware/README.md).
 The examples use the left hand and the default node names, and `{side}` is `left` or `right`.
@@ -37,7 +37,7 @@ other broadcasters exist for each robot hand.
 
 | Topic | Type | Publisher | Content | Rate |
 |---|---|---|---|---|
-| `/joint_states` | [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) | `joint_state_broadcaster` | Angle, velocity and effort of every joint of the whole robot. [10.2 Joint state](#2-joint-state) | 100 Hz |
+| `/joint_states` | [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) | `joint_state_broadcaster` | Angle, velocity and effort of every joint of the whole robot. [10.2 Joint state](#2-joint-state) | 100 Hz |
 | `/{side}_hand_state_broadcaster/hand_state` | [`aidin_hand2_msgs/HandState`](../../aidin_hand2_msgs/msg/HandState.msg) | `aidin_hand2_controllers/HandStateBroadcaster` | Joint, actuator and tactile observations and the command that controlled the robot hand. [10.3 Hand state](#3-hand-state) | 100 Hz |
 | `/{side}_diagnostics_broadcaster/hand_diagnostics` | [`aidin_hand2_msgs/Diagnostics`](../../aidin_hand2_msgs/msg/Diagnostics.msg) | `aidin_hand2_controllers/DiagnosticsBroadcaster` | `lifecycle`, homing and faults of the robot hand, and the state of the actuators, communication and the control loop. The fields and how to read them are in [8.3 Diagnostics](08_hand_operation.md#3-diagnostics) | 20 Hz |
 | `/{side}_controller_config_broadcaster/controller_config` | [`aidin_hand2_msgs/ControllerConfig`](../../aidin_hand2_msgs/msg/ControllerConfig.msg) | `aidin_hand2_controllers/ControllerConfigBroadcaster` | Effort limit, controller settings and workspace clamp applied in the SDK. [10.4 Applied settings](#4-applied-settings) | 1 Hz, and at once when a value changes |
@@ -46,7 +46,7 @@ other broadcasters exist for each robot hand.
 
 ## 2. Joint state
 
-The `/joint_states` topic is a [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message that the standard `joint_state_broadcaster` publishes.
+The `/joint_states` topic is a [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message that the standard `joint_state_broadcaster` publishes.
 
 ```bash
 ros2 topic echo /joint_states --once
@@ -77,7 +77,7 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once
 
 | Field | Type | Description |
 |---|---|---|
-| `header.stamp` | [`builtin_interfaces/Time`](https://docs.ros.org/en/humble/p/builtin_interfaces/msg/Time.html) | Time at which the SDK observed the robot hand |
+| `header.stamp` | [`builtin_interfaces/Time`](https://docs.ros.org/en/jazzy/p/builtin_interfaces/msg/Time.html) | Time at which the SDK observed the robot hand |
 | `actuators` | [`aidin_hand2_msgs/ActuatorState`](../../aidin_hand2_msgs/msg/ActuatorState.msg) | Position, velocity and current of each actuator ([10.3.1 Actuators and joints](#31-actuators-and-joints)) |
 | `joints` | [`aidin_hand2_msgs/JointState`](../../aidin_hand2_msgs/msg/JointState.msg) | Angle, angular velocity and estimated torque of each joint ([10.3.1 Actuators and joints](#31-actuators-and-joints)) |
 | `tactile_thumb`, `tactile_index`, `tactile_middle`, `tactile_ring`, `tactile_baby` | `int32[]` | Raw taxel values of each finger. Length 17 ([11. Tactile sensors](11_tactile_sensors.md)) |

@@ -31,7 +31,7 @@ package의 명령어를 다룹니다.
 새 터미널을 열 때마다 ROS 2와 워크스페이스 환경을 적용합니다([5.4 설치 확인](05_installation.md#4-설치-확인)).
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 source ~/your_ws/install/setup.bash
 ```
 

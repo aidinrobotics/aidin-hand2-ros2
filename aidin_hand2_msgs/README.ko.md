@@ -3,7 +3,7 @@
 # aidin_hand2_msgs
 
 `aidin_hand2_msgs` package는 상태 message, service, action을 정의합니다. 정의 파일은 [msg/](msg), [srv/](srv),
-[action/](action)에 있습니다. message의 배열 길이와 순서는 로봇 핸드 모델이 정합니다. 명령은 표준 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message를 씁니다([명령 message](../docs/ko/09_commands.md#3-명령-message)).
+[action/](action)에 있습니다. message의 배열 길이와 순서는 로봇 핸드 모델이 정합니다. 명령은 표준 [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message를 씁니다([명령 message](../docs/ko/09_commands.md#3-명령-message)).
 
 ## Message
 

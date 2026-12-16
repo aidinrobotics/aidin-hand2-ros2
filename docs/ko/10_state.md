@@ -5,7 +5,7 @@
 로봇 핸드의 상태를 읽는 node를 작성할 때 필요한 내용을 설명합니다. 어느 topic의 어느 필드를 읽는지와 단위,
 SDK에 적용된 설정을 다룹니다. tactile 값과 bias는 [11. Tactile 센서](11_tactile_sensors.md)에, `lifecycle` 필드와 fault는
 [8. 동작 상태 제어](08_hand_operation.md)에 있습니다.
-먼저 [6. 첫 실행](06_first_run.md)을 마치십시오. controller·broadcaster 같은 용어는 [ros2_control 문서](https://control.ros.org/humble/doc/getting_started/getting_started.html)에 있습니다.
+먼저 [6. 첫 실행](06_first_run.md)을 마치십시오. controller·broadcaster 같은 용어는 [ros2_control 문서](https://control.ros.org/jazzy/doc/getting_started/getting_started.html)에 있습니다.
 
 이 문서는 [`aidin_hand2_controllers`](../../aidin_hand2_controllers/README.ko.md)·[`aidin_hand2_msgs`](../../aidin_hand2_msgs/README.ko.md)·[`aidin_hand2_hardware`](../../aidin_hand2_hardware/README.ko.md)
 package를 다룹니다. 예제는 왼손과 기본 node 이름을 사용하며 `{side}`는 `left` 또는 `right`입니다.
@@ -37,7 +37,7 @@ topic 이름은 발행하는 broadcaster의 이름 아래에 있습니다. 표�
 
 | Topic | 타입 | Publisher | 내용 | 주기 |
 |---|---|---|---|---|
-| `/joint_states` | [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) | `joint_state_broadcaster` | 로봇 전체 joint의 각도·속도·effort. [10.2 Joint state](#2-joint-state) | 100 Hz |
+| `/joint_states` | [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) | `joint_state_broadcaster` | 로봇 전체 joint의 각도·속도·effort. [10.2 Joint state](#2-joint-state) | 100 Hz |
 | `/{side}_hand_state_broadcaster/hand_state` | [`aidin_hand2_msgs/HandState`](../../aidin_hand2_msgs/msg/HandState.msg) | `aidin_hand2_controllers/HandStateBroadcaster` | joint·actuator·tactile 관측값과 로봇 핸드를 제어한 명령. [10.3 Hand state](#3-hand-state) | 100 Hz |
 | `/{side}_diagnostics_broadcaster/hand_diagnostics` | [`aidin_hand2_msgs/Diagnostics`](../../aidin_hand2_msgs/msg/Diagnostics.msg) | `aidin_hand2_controllers/DiagnosticsBroadcaster` | 로봇 핸드의 `lifecycle`·homing·fault와 actuator·통신·제어 루프의 상태. 필드와 읽는 법은 [8.3 Diagnostics](08_hand_operation.md#3-diagnostics) | 20 Hz |
 | `/{side}_controller_config_broadcaster/controller_config` | [`aidin_hand2_msgs/ControllerConfig`](../../aidin_hand2_msgs/msg/ControllerConfig.msg) | `aidin_hand2_controllers/ControllerConfigBroadcaster` | SDK에 적용된 effort 상한, controller 설정, workspace clamp. [10.4 적용된 설정](#4-적용된-설정) | 1 Hz, 값이 바뀌면 바로 |
@@ -46,7 +46,7 @@ topic 이름은 발행하는 broadcaster의 이름 아래에 있습니다. 표�
 
 ## 2. Joint state
 
-`/joint_states` topic은 표준 `joint_state_broadcaster`가 발행하는 [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message입니다.
+`/joint_states` topic은 표준 `joint_state_broadcaster`가 발행하는 [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message입니다.
 
 ```bash
 ros2 topic echo /joint_states --once
@@ -78,7 +78,7 @@ ros2 topic echo /left_hand_state_broadcaster/hand_state --once
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `header.stamp` | [`builtin_interfaces/Time`](https://docs.ros.org/en/humble/p/builtin_interfaces/msg/Time.html) | SDK가 로봇 핸드를 관측한 시각 |
+| `header.stamp` | [`builtin_interfaces/Time`](https://docs.ros.org/en/jazzy/p/builtin_interfaces/msg/Time.html) | SDK가 로봇 핸드를 관측한 시각 |
 | `actuators` | [`aidin_hand2_msgs/ActuatorState`](../../aidin_hand2_msgs/msg/ActuatorState.msg) | actuator마다 위치·속도·전류([10.3.1 Actuator와 joint](#31-actuator와-joint)) |
 | `joints` | [`aidin_hand2_msgs/JointState`](../../aidin_hand2_msgs/msg/JointState.msg) | joint마다 각도·각속도·추정 토크([10.3.1 Actuator와 joint](#31-actuator와-joint)) |
 | `tactile_thumb` · `tactile_index` · `tactile_middle` · `tactile_ring` · `tactile_baby` | `int32[]` | finger별 taxel의 raw 값. 길이 17([11. Tactile 센서](11_tactile_sensors.md)) |

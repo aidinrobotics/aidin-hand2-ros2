@@ -6,7 +6,7 @@ Four command controllers and three state broadcasters for the robot hand. The `C
 names that `controllers.yaml` in the `aidin_hand2_bringup` package assigns, where `{side}` is `left` or `right`.
 ## Command controllers
 
-One is active per robot hand. Targets go to its `~/cmd` topic as [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html).
+One is active per robot hand. Targets go to its `~/cmd` topic as [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html).
 
 | Plugin | Controller | Role | Guide |
 |---|---|---|---|

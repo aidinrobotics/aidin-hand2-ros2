@@ -20,12 +20,12 @@ Offered by the hardware node `/{side}_hand_control` that the hardware component 
 
 | Name | Type | Role | Guide |
 |---|---|---|---|
-| `~/run` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | Start control | [Run](../docs/en/08_hand_operation.md#21-run) |
-| `~/stop` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | Stop control | [Stop](../docs/en/08_hand_operation.md#22-stop) |
+| `~/run` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | Start control | [Run](../docs/en/08_hand_operation.md#21-run) |
+| `~/stop` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | Stop control | [Stop](../docs/en/08_hand_operation.md#22-stop) |
 | `~/home` | [`aidin_hand2_msgs/action/Home`](../aidin_hand2_msgs/action/Home.action) action | Home and wait for the result | [Home](../docs/en/08_hand_operation.md#23-home) |
-| `~/clear_fault` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | Clear `Faulted` and actuator errors | [Clear fault](../docs/en/08_hand_operation.md#24-clear-fault) |
-| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | Take the current tactile values as the bias | [Set and reset the bias](../docs/en/11_tactile_sensors.md#21-set-and-reset-the-bias) |
-| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/humble/p/std_srvs/srv/Trigger.html) | Clear the tactile bias | [Set and reset the bias](../docs/en/11_tactile_sensors.md#21-set-and-reset-the-bias) |
+| `~/clear_fault` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | Clear `Faulted` and actuator errors | [Clear fault](../docs/en/08_hand_operation.md#24-clear-fault) |
+| `~/set_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | Take the current tactile values as the bias | [Set and reset the bias](../docs/en/11_tactile_sensors.md#21-set-and-reset-the-bias) |
+| `~/reset_tactile_bias` | [`std_srvs/srv/Trigger`](https://docs.ros.org/en/jazzy/p/std_srvs/srv/Trigger.html) | Clear the tactile bias | [Set and reset the bias](../docs/en/11_tactile_sensors.md#21-set-and-reset-the-bias) |
 | `~/get_tactile_bias` | [`aidin_hand2_msgs/srv/GetTactileBias`](../aidin_hand2_msgs/srv/GetTactileBias.srv) | Read the tactile bias in effect | [Read the bias](../docs/en/11_tactile_sensors.md#22-read-the-bias) |
 
 ## Parameters

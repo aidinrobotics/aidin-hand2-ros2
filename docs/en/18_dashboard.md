@@ -39,7 +39,7 @@ If you ran the robot hand with your own launch file or with `dashboard:=false`, 
 Replace `~/your_ws` with the path of the workspace you installed.
 
 ```bash
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 source ~/your_ws/install/setup.bash
 ros2 launch aidin_hand2_dashboard dashboard.launch.py
 ```

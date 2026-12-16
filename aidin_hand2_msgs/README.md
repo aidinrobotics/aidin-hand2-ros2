@@ -4,7 +4,7 @@
 
 State messages, a service and an action for the robot hand, defined in [msg/](msg), [srv/](srv) and
 [action/](action). The robot hand model sets the length and order of each message array. Commands use the
-standard [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message ([Command message](../docs/en/09_commands.md#3-command-message)).
+standard [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message ([Command message](../docs/en/09_commands.md#3-command-message)).
 ## Messages
 
 | Message | Role | Guide |

@@ -1,0 +1,50 @@
+name: Viewer model
+
+# Checks that viewer/model/*.urdf still matches aidin_hand2_description.
+#
+# viewer/model/*.urdf is committed because a browser cannot run xacro. The cost of committing it
+# is that it can fall behind the description without anyone noticing, so this job regenerates it
+# and fails if what is committed no longer matches. That check needs xacro, which is a ROS package
+# and is absent from the runner image, hence the container. ros-base does not carry xacro either,
+# so it is installed on top rather than pulling the far larger desktop image.
+#
+# The viewer itself is published from the main branch, which serves the one GitHub Pages site of
+# this repository.
+on:
+  push:
+    branches: [jazzy]
+  pull_request:
+    branches: [jazzy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    name: viewer URDF matches the xacro
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install xacro
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-xacro
+
+      # The xacro resolves $(find aidin_hand2_description), so the package has to be on the
+      # ament index. It installs files and builds no code, so this takes seconds.
+      - name: Build the description package
+        shell: bash
+        run: |
+          . /opt/ros/jazzy/setup.bash
+          colcon build --packages-select aidin_hand2_description
+
+      - name: Check
+        shell: bash
+        run: |
+          . /opt/ros/jazzy/setup.bash
+          . install/setup.bash
+          ./viewer/build-model --check

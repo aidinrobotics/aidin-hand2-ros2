@@ -7,7 +7,7 @@ reads the state of the robot hand through state interfaces and writes targets to
 It covers running the provided skeletons with the mock hardware component to check the connection, and then writing a user controller in your own package.
 
 Start after you have finished [5. Build and installation](05_installation.md). The skeletons run with the mock hardware component, so no robot hand or
-CAN adapter is needed. ros2_control terms are in the [ros2_control documentation](https://control.ros.org/humble/doc/getting_started/getting_started.html), and chained mode and reference interfaces are in [Controller Chaining](https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/controller_chaining.html).
+CAN adapter is needed. ros2_control terms are in the [ros2_control documentation](https://control.ros.org/jazzy/doc/getting_started/getting_started.html), and chained mode and reference interfaces are in [Controller Chaining](https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/controller_chaining.html).
 If a general node only publishes targets, use the `~/cmd` topic of the command controller without a user controller.
 The method is in [9.3 Command message](09_commands.md#3-command-message).
 
@@ -43,7 +43,7 @@ workspace environments applied ([5.4 Verify the installation](05_installation.md
 
 A user node can publish commands by 2 paths.
 
-- Publish a [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message directly to the `~/cmd` topic of the command controller. The name matching rules and
+- Publish a [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message directly to the `~/cmd` topic of the command controller. The name matching rules and
   the fields and units that are read are in [9.3 Command message](09_commands.md#3-command-message).
 - Write a user controller and publish with a topic and message you define yourself. The user controller calculates targets from the command
   and writes them to the reference interfaces of the command controller, and meanwhile the command controller is in chained
@@ -89,7 +89,7 @@ interfaces, and provides references of the same form under the name of the skele
 `left_joint_position_upper/left_thumb_joint0/position`. The form is in
 [15.3.1 Reference interfaces](#31-reference-interfaces).
 
-A skeleton receives a [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message on its `~/cmd` topic and applies the same name
+A skeleton receives a [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message on its `~/cmd` topic and applies the same name
 matching rules as the command controller. The actuator effort skeleton reads the `effort` field, and the other 3 read the `position` field. It reads the state of the robot hand
 through state interfaces in the same cycle, without a topic.
 
@@ -296,7 +296,7 @@ FORWARD block passes it to the command controller. Read the state from the membe
 
 - In the `command_interface_configuration()` function, claim exactly the reference names of the command controller.
 - If you provide references of the same form, you can chain one more controller above the user controller.
-- In the subscriber callback, resolve the [`sensor_msgs/JointState`](https://docs.ros.org/en/humble/p/sensor_msgs/msg/JointState.html) message
+- In the subscriber callback, resolve the [`sensor_msgs/JointState`](https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html) message
   by name, and pass a fixed-size array to the update.
 - Reject NaN and Inf in the update.
 - Set the references to NaN when you activate.
