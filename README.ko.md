@@ -35,6 +35,8 @@
 | SDK | `aidin_hand2` 1.x (`sdk/install.sh`로 설치) |
 | CAN interface | USB to CAN FD adapter (SocketCAN), nominal 1 Mbit/s, data phase 5 Mbit/s |
 
+Ubuntu 22.04와 ROS 2 Humble은 1.x 릴리스를 담은 [`main` 브랜치](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main)에 있습니다. 두 브랜치가 제공하는 topic·service·action과 interface 이름은 같습니다.
+
 ## 아키텍처
 
 다음 그림은 사용자 node의 명령과 로봇 핸드의 상태가 [ros2_control](https://control.ros.org/jazzy/index.html)의 controller와 hardware component를 거쳐 오가는 경로입니다.

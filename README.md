@@ -35,6 +35,8 @@ The table below lists the tested configuration for building and running the wrap
 | SDK | `aidin_hand2` 1.x (installed by `sdk/install.sh`) |
 | CAN interface | USB to CAN FD adapter (SocketCAN), 1 Mbit/s nominal, 5 Mbit/s data phase |
 
+Ubuntu 22.04 and ROS 2 Humble are on the [`main` branch](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main), which carries the 1.x releases. Both branches offer the same topics, services, actions and interface names.
+
 ## Architecture
 
 The figure shows how commands from your node and the state of the robot hand pass through the [ros2_control](https://control.ros.org/jazzy/index.html) controllers and hardware component.
