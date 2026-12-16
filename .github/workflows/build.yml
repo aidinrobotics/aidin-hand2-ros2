@@ -1,0 +1,59 @@
+name: Build
+
+# Builds every package against ROS 2 Humble and launches the mock hand.
+#
+# The SDK is bundled in sdk/, so the job installs it from there instead of resolving it through
+# rosdep, which carries no key for it. The launch step is what catches a change that compiles but
+# no longer brings the controllers up.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: colcon build and mock launch
+    runs-on: ubuntu-24.04
+    container: ros:humble-ros-base
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          path: src/aidin-hand2-ros2
+
+      - name: Install the SDK
+        run: ./src/aidin-hand2-ros2/sdk/install.sh
+
+      - name: Install the ROS dependencies
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y
+
+      - name: Build
+        shell: bash
+        run: |
+          . /opt/ros/humble/setup.bash
+          colcon build
+
+      # The hands reach active without a CAN adapter, so this runs anywhere. Three controllers
+      # come up, and each one claims the hardware interfaces, so the count covers the hardware too.
+      - name: Launch the mock hand
+        shell: bash
+        env:
+          ROS_LOCALHOST_ONLY: "1"
+        run: |
+          . /opt/ros/humble/setup.bash
+          . install/setup.bash
+          timeout 90 ros2 launch aidin_hand2_bringup aidin_hand2_mock.launch.py use_rviz:=false \
+            > mock.log 2>&1 || true
+          test "$(grep -c 'Configured and activated' mock.log)" -ge 3
+
+      - name: Show the launch log on failure
+        if: failure()
+        run: cat mock.log
