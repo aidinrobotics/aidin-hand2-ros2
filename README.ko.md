@@ -17,6 +17,15 @@
 
 </div>
 
+## 브랜치
+
+| 브랜치 | ROS 2 | Ubuntu | 버전 |
+|---|---|---|---|
+| [`main`](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main) | Humble | 22.04 | 1.x |
+| [`jazzy`](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/jazzy) | Jazzy | 24.04 | 2.x |
+
+두 브랜치가 제공하는 topic·service·action과 interface 이름은 같습니다.
+
 ## 최신 릴리스
 
 - [2.0.0](CHANGELOG.md#200---2026-12-16) (2026-12-16)
@@ -34,8 +43,6 @@
 | Control framework | `ros2_control` |
 | SDK | `aidin_hand2` 1.x (`sdk/install.sh`로 설치) |
 | CAN interface | USB to CAN FD adapter (SocketCAN), nominal 1 Mbit/s, data phase 5 Mbit/s |
-
-Ubuntu 22.04와 ROS 2 Humble은 1.x 릴리스를 담은 [`main` 브랜치](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main)에 있습니다. 두 브랜치가 제공하는 topic·service·action과 interface 이름은 같습니다.
 
 ## 아키텍처
 

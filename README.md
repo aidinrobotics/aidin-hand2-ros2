@@ -17,6 +17,15 @@ The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile 
 
 </div>
 
+## Branches
+
+| Branch | ROS 2 | Ubuntu | Version |
+|---|---|---|---|
+| [`main`](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main) | Humble | 22.04 | 1.x |
+| [`jazzy`](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/jazzy) | Jazzy | 24.04 | 2.x |
+
+Both branches offer the same topics, services, actions and interface names.
+
 ## Latest release
 
 - [2.0.0](CHANGELOG.md#200---2026-12-16) (2026-12-16)
@@ -34,8 +43,6 @@ The table below lists the tested configuration for building and running the wrap
 | Control framework | `ros2_control` |
 | SDK | `aidin_hand2` 1.x (installed by `sdk/install.sh`) |
 | CAN interface | USB to CAN FD adapter (SocketCAN), 1 Mbit/s nominal, 5 Mbit/s data phase |
-
-Ubuntu 22.04 and ROS 2 Humble are on the [`main` branch](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main), which carries the 1.x releases. Both branches offer the same topics, services, actions and interface names.
 
 ## Architecture
 
