@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -171,7 +172,11 @@ controller_interface::return_type DiagnosticsBroadcaster::update(
   }
 
   auto & message = publisher_->msg_;
-  const auto value = [this](std::size_t index) { return state_interfaces_[index].get_value(); };
+  // A value the handle could not lock reads NaN
+  const auto value = [this](std::size_t index) {
+    return state_interfaces_[index].get_optional().value_or(
+      std::numeric_limits<double>::quiet_NaN());
+  };
   message.header.stamp = time;
   message.alert = static_cast<std::uint8_t>(value(kAlertIndex));
   message.lifecycle = static_cast<std::uint8_t>(value(kLifecycleIndex));

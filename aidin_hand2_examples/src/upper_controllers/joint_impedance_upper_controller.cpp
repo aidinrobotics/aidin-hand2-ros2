@@ -333,9 +333,11 @@ private:
   void read_state()
   {
     std::size_t index = 0;
+    // A value the handle could not lock reads NaN
     const auto copy = [this, &index](std::vector<double> & values) {
         for (double & value : values) {
-          value = state_interfaces_[index++].get_value();
+          value = state_interfaces_[index++].get_optional().value_or(
+            std::numeric_limits<double>::quiet_NaN());
         }
       };
     copy(joint_position_rad_);

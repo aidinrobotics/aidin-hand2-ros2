@@ -155,9 +155,15 @@ ControllerConfigBroadcaster::state_interface_configuration() const
 controller_interface::return_type ControllerConfigBroadcaster::update(
   const rclcpp::Time & time, const rclcpp::Duration &)
 {
+  // A value the handle could not lock reads NaN
+  const auto value = [this](std::size_t index) {
+    return state_interfaces_[index].get_optional().value_or(
+      std::numeric_limits<double>::quiet_NaN());
+  };
+
   bool changed = false;
   for (std::size_t i = 0; i < published_values_.size(); ++i) {
-    if (state_interfaces_[i].get_value() != published_values_[i]) {
+    if (value(i) != published_values_[i]) {
       changed = true;
       break;
     }
@@ -167,7 +173,6 @@ controller_interface::return_type ControllerConfigBroadcaster::update(
     return controller_interface::return_type::OK;
   }
 
-  const auto value = [this](std::size_t index) { return state_interfaces_[index].get_value(); };
   auto & message = publisher_->msg_;
   message.header.stamp = time;
   for (std::size_t i = 0; i < message.max_effort.size(); ++i) {

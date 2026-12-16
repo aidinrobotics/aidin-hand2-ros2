@@ -132,9 +132,10 @@ AidinHand2SystemInterface::~AidinHand2SystemInterface()
 
 // -------------------------------- Lifecycle ---------------------------------
 
-CallbackReturn AidinHand2SystemInterface::on_init(const hardware_interface::HardwareInfo & info)
+CallbackReturn AidinHand2SystemInterface::on_init(
+  const hardware_interface::HardwareComponentInterfaceParams & params)
 {
-  if (SystemInterface::on_init(info) != CallbackReturn::SUCCESS) {
+  if (SystemInterface::on_init(params) != CallbackReturn::SUCCESS) {
     return CallbackReturn::ERROR;
   }
 
@@ -855,7 +856,7 @@ void AidinHand2SystemInterface::start_service_node()
       response->success = exec_run(failure_message);
       response->message = response->success ? "running" : failure_message;
     },
-    service_qos.get_rmw_qos_profile(), control_group_);
+    service_qos, control_group_);
   stop_service_ = get_node()->create_service<Trigger>(
     "~/stop",
     [this](const std::shared_ptr<Trigger::Request> &,
@@ -864,7 +865,7 @@ void AidinHand2SystemInterface::start_service_node()
       response->success = exec_stop(failure_message);
       response->message = response->success ? "stopped" : failure_message;
     },
-    service_qos.get_rmw_qos_profile(), stop_group_);
+    service_qos, stop_group_);
   clear_fault_service_ = get_node()->create_service<Trigger>(
     "~/clear_fault",
     [this](const std::shared_ptr<Trigger::Request> &,
@@ -879,7 +880,7 @@ void AidinHand2SystemInterface::start_service_node()
         response->message = "fault cleared, call ~/home and ~/run to resume control";
       }
     },
-    service_qos.get_rmw_qos_profile(), control_group_);
+    service_qos, control_group_);
   set_tactile_bias_service_ = get_node()->create_service<Trigger>(
     "~/set_tactile_bias",
     [this](const std::shared_ptr<Trigger::Request> &,
@@ -890,7 +891,7 @@ void AidinHand2SystemInterface::start_service_node()
         "tactile bias set, current tactile values read as zero" :
         "tactile bias not set, the log has the reason";
     },
-    service_qos.get_rmw_qos_profile(), control_group_);
+    service_qos, control_group_);
   reset_tactile_bias_service_ = get_node()->create_service<Trigger>(
     "~/reset_tactile_bias",
     [this](const std::shared_ptr<Trigger::Request> &,
@@ -900,7 +901,7 @@ void AidinHand2SystemInterface::start_service_node()
         "tactile bias reset, tactile values are raw again" :
         "tactile bias not reset, the log has the reason";
     },
-    service_qos.get_rmw_qos_profile(), control_group_);
+    service_qos, control_group_);
   get_tactile_bias_service_ = get_node()->create_service<GetTactileBias>(
     "~/get_tactile_bias",
     [this](const std::shared_ptr<GetTactileBias::Request> &,
@@ -923,7 +924,7 @@ void AidinHand2SystemInterface::start_service_node()
       area(ah2::TactileArea::Baby, response->tactile_baby);
       area(ah2::TactileArea::Palm, response->tactile_palm);
     },
-    service_qos.get_rmw_qos_profile(), control_group_);
+    service_qos, control_group_);
 
   home_server_ = rclcpp_action::create_server<HomeAction>(
     get_node(), "~/home",
