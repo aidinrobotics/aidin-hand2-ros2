@@ -4,13 +4,13 @@
 
   <!-- =========================== Helper macro =========================== -->
 
-  <!-- Actuator physical state -->
-  <xacro:macro name="hand_actuator" params="joint_name">
-    <joint name="${joint_name}">
+  <!-- Actuator physical state, a gpio because an actuator is not a URDF joint -->
+  <xacro:macro name="hand_actuator" params="actuator_name">
+    <gpio name="${actuator_name}">
       <state_interface name="position_count"/>
       <state_interface name="velocity_rpm"/>
       <state_interface name="current_ma"/>
-    </joint>
+    </gpio>
   </xacro:macro>
 
   <!-- Actuator health, suffixed with the unprefixed actuator base name -->
@@ -117,26 +117,26 @@
       <!-- =========================== Actuator =========================== -->
 
       <!-- Actuator 16 = thumb 4 + long finger 3x4 -->
-        <xacro:hand_actuator joint_name="${prefix}thumb_actuator0"/>
-        <xacro:hand_actuator joint_name="${prefix}thumb_actuator1"/>
-        <xacro:hand_actuator joint_name="${prefix}thumb_actuator2"/>
-        <xacro:hand_actuator joint_name="${prefix}thumb_actuator3"/>
+        <xacro:hand_actuator actuator_name="${prefix}thumb_actuator0"/>
+        <xacro:hand_actuator actuator_name="${prefix}thumb_actuator1"/>
+        <xacro:hand_actuator actuator_name="${prefix}thumb_actuator2"/>
+        <xacro:hand_actuator actuator_name="${prefix}thumb_actuator3"/>
 
-        <xacro:hand_actuator joint_name="${prefix}index_actuator1"/>
-        <xacro:hand_actuator joint_name="${prefix}index_actuator2"/>
-        <xacro:hand_actuator joint_name="${prefix}index_actuator3"/>
+        <xacro:hand_actuator actuator_name="${prefix}index_actuator1"/>
+        <xacro:hand_actuator actuator_name="${prefix}index_actuator2"/>
+        <xacro:hand_actuator actuator_name="${prefix}index_actuator3"/>
 
-        <xacro:hand_actuator joint_name="${prefix}middle_actuator1"/>
-        <xacro:hand_actuator joint_name="${prefix}middle_actuator2"/>
-        <xacro:hand_actuator joint_name="${prefix}middle_actuator3"/>
+        <xacro:hand_actuator actuator_name="${prefix}middle_actuator1"/>
+        <xacro:hand_actuator actuator_name="${prefix}middle_actuator2"/>
+        <xacro:hand_actuator actuator_name="${prefix}middle_actuator3"/>
 
-        <xacro:hand_actuator joint_name="${prefix}ring_actuator1"/>
-        <xacro:hand_actuator joint_name="${prefix}ring_actuator2"/>
-        <xacro:hand_actuator joint_name="${prefix}ring_actuator3"/>
+        <xacro:hand_actuator actuator_name="${prefix}ring_actuator1"/>
+        <xacro:hand_actuator actuator_name="${prefix}ring_actuator2"/>
+        <xacro:hand_actuator actuator_name="${prefix}ring_actuator3"/>
 
-        <xacro:hand_actuator joint_name="${prefix}baby_actuator1"/>
-        <xacro:hand_actuator joint_name="${prefix}baby_actuator2"/>
-        <xacro:hand_actuator joint_name="${prefix}baby_actuator3"/>
+        <xacro:hand_actuator actuator_name="${prefix}baby_actuator1"/>
+        <xacro:hand_actuator actuator_name="${prefix}baby_actuator2"/>
+        <xacro:hand_actuator actuator_name="${prefix}baby_actuator3"/>
 
       <!-- ============================= Joint ============================ -->
 
