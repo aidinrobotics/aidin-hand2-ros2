@@ -17,6 +17,15 @@
 
 </div>
 
+## 지원 ROS 2 배포판
+
+| 브랜치 | ROS 2 | Ubuntu | 버전 |
+|---|---|---|---|
+| [`main`](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main) | Humble | 22.04 | 1.x |
+| [`jazzy`](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/jazzy) | Jazzy | 24.04 | 2.x |
+
+두 브랜치가 제공하는 topic·service·action과 interface 이름은 같습니다.
+
 ## 최신 릴리스
 
 - [1.0.0](CHANGELOG.md#100---2026-12-11) (2026-12-11)
