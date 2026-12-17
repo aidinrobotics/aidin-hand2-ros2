@@ -317,6 +317,13 @@
     <child link="right_thumb_tactile_link4"/>
     <axis xyz="0.959672924339344 0 0.2811189753289"/>
   </joint>
+  <!-- Fingertip: on the centre axis of link4 and its tactile shell, at the height of their end -->
+  <link name="right_thumb_fingertip_link"/>
+  <joint name="right_thumb_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00263 0 0.0335"/>
+    <parent link="right_thumb_link4"/>
+    <child link="right_thumb_fingertip_link"/>
+  </joint>
   <!-- ========================== Index finger ========================== -->
   <link name="right_index_link1">
     <inertial>
@@ -517,6 +524,12 @@
     <parent link="right_index_link4"/>
     <child link="right_index_tactile_link4"/>
     <axis xyz="0 0 0"/>
+  </joint>
+  <link name="right_index_fingertip_link"/>
+  <joint name="right_index_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00097 0 0.0255"/>
+    <parent link="right_index_link4"/>
+    <child link="right_index_fingertip_link"/>
   </joint>
   <!-- ========================== Middle finger ========================= -->
   <link name="right_middle_link1">
@@ -719,6 +732,12 @@
     <child link="right_middle_tactile_link4"/>
     <axis xyz="0 0 0"/>
   </joint>
+  <link name="right_middle_fingertip_link"/>
+  <joint name="right_middle_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00097 0 0.0255"/>
+    <parent link="right_middle_link4"/>
+    <child link="right_middle_fingertip_link"/>
+  </joint>
   <!-- =========================== Ring finger ========================== -->
   <link name="right_ring_link1">
     <inertial>
@@ -920,6 +939,12 @@
     <child link="right_ring_tactile_link4"/>
     <axis xyz="0 0 0"/>
   </joint>
+  <link name="right_ring_fingertip_link"/>
+  <joint name="right_ring_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00097 0 0.0255"/>
+    <parent link="right_ring_link4"/>
+    <child link="right_ring_fingertip_link"/>
+  </joint>
   <!-- =========================== Baby finger ========================== -->
   <link name="right_baby_link1">
     <inertial>
@@ -1120,6 +1145,12 @@
     <parent link="right_baby_link4"/>
     <child link="right_baby_tactile_link4"/>
     <axis xyz="0 0 0"/>
+  </joint>
+  <link name="right_baby_fingertip_link"/>
+  <joint name="right_baby_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00097 0 0.0255"/>
+    <parent link="right_baby_link4"/>
+    <child link="right_baby_fingertip_link"/>
   </joint>
   <!-- =========================== Helper macro =========================== -->
   <!-- =========================== System macro =========================== -->

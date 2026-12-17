@@ -360,6 +360,13 @@
       <child link="${prefix}thumb_tactile_link4"/>
       <axis xyz="0.959672924339344 0 0.2811189753289"/>
     </joint>
+    <!-- Fingertip: on the centre axis of link4 and its tactile shell, at the height of their end -->
+    <link name="${prefix}thumb_fingertip_link"/>
+    <joint name="${prefix}thumb_fingertip_joint" type="fixed">
+      <origin xyz="0.00263 0 0.0335" rpy="0 0 0"/>
+      <parent link="${prefix}thumb_link4"/>
+      <child link="${prefix}thumb_fingertip_link"/>
+    </joint>
 
     <!-- ========================== Index finger ========================== -->
     <link name="${prefix}index_link1">
@@ -582,6 +589,12 @@
       <parent link="${prefix}index_link4"/>
       <child link="${prefix}index_tactile_link4"/>
       <axis xyz="0 0 0"/>
+    </joint>
+    <link name="${prefix}index_fingertip_link"/>
+    <joint name="${prefix}index_fingertip_joint" type="fixed">
+      <origin xyz="0.00097 0 0.0255" rpy="0 0 0"/>
+      <parent link="${prefix}index_link4"/>
+      <child link="${prefix}index_fingertip_link"/>
     </joint>
 
     <!-- ========================== Middle finger ========================= -->
@@ -806,6 +819,12 @@
       <child link="${prefix}middle_tactile_link4"/>
       <axis xyz="0 0 0"/>
     </joint>
+    <link name="${prefix}middle_fingertip_link"/>
+    <joint name="${prefix}middle_fingertip_joint" type="fixed">
+      <origin xyz="0.00097 0 0.0255" rpy="0 0 0"/>
+      <parent link="${prefix}middle_link4"/>
+      <child link="${prefix}middle_fingertip_link"/>
+    </joint>
 
     <!-- =========================== Ring finger ========================== -->
     <link name="${prefix}ring_link1">
@@ -1029,6 +1048,12 @@
       <child link="${prefix}ring_tactile_link4"/>
       <axis xyz="0 0 0"/>
     </joint>
+    <link name="${prefix}ring_fingertip_link"/>
+    <joint name="${prefix}ring_fingertip_joint" type="fixed">
+      <origin xyz="0.00097 0 0.0255" rpy="0 0 0"/>
+      <parent link="${prefix}ring_link4"/>
+      <child link="${prefix}ring_fingertip_link"/>
+    </joint>
 
     <!-- =========================== Baby finger ========================== -->
     <link name="${prefix}baby_link1">
@@ -1251,6 +1276,12 @@
       <parent link="${prefix}baby_link4"/>
       <child link="${prefix}baby_tactile_link4"/>
       <axis xyz="0 0 0"/>
+    </joint>
+    <link name="${prefix}baby_fingertip_link"/>
+    <joint name="${prefix}baby_fingertip_joint" type="fixed">
+      <origin xyz="0.00097 0 0.0255" rpy="0 0 0"/>
+      <parent link="${prefix}baby_link4"/>
+      <child link="${prefix}baby_fingertip_link"/>
     </joint>
 
   </xacro:macro>

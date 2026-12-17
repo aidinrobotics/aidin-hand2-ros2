@@ -11,6 +11,10 @@ Humble branch and are listed in
 
 ## [Unreleased]
 
+### Added
+
+- **A fingertip link is added, such as `right_index_fingertip_link`.**
+
 ### Fixed
 
 - **The link origins of the long fingers differed slightly from finger to finger.** Some links
