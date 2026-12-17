@@ -7,6 +7,23 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-17
+
+### Notable changes
+
+- Description
+  - A fingertip link, such as `right_index_fingertip_link`, is added.
+  - The link origins of the long fingers are the same from finger to finger.
+
+### Added
+
+- **A fingertip link is added, such as `right_index_fingertip_link`.**
+
+### Fixed
+
+- **The link origins of the long fingers differed slightly from finger to finger.** Some links
+  and tactile pads were drawn a few degrees tilted. Joint values and limits are unchanged.
+
 ## [1.0.0] - 2026-12-11
 
 The wrapper moves to the SDK 1.0 API and adds the web dashboard. Requires SDK 1.0.x, and every
@@ -738,7 +755,8 @@ of it. Glove teleop is gone. The URDF joint limits were wrong and are corrected.
 
 - Initial release.
 
-[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v1.0.0...develop
+[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v1.0.1...develop
+[1.0.1]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.1-humble...v1.0.0
 [0.8.1]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.0-humble...v0.8.1-humble
 [0.8.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.7.2-humble...v0.8.0-humble
