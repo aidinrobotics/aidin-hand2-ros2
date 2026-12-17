@@ -11,7 +11,7 @@
 
 촉각 센서가 통합된 로봇 핸드 AIDIN Hand Gen2용 ROS 2 wrapper입니다. ros2_control hardware component와 controller, URDF를 제공합니다.
 
-[![version](https://img.shields.io/badge/version-2.0.0-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-brightgreen)](#시스템-요구-사항)
+[![version](https://img.shields.io/badge/version-2.0.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/ko/05_installation.md#2-sdk-설치) [![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-brightgreen)](#시스템-요구-사항)
 
 [빌드와 설치](docs/ko/05_installation.md) | [문서](#문서) | [변경 이력](CHANGELOG.md) | [공식 사이트](https://www.aidinrobotics.co.kr/) | [English](README.md) | 한국어
 
@@ -28,6 +28,7 @@
 
 ## 최신 릴리스
 
+- [2.0.1](CHANGELOG.md#201---2026-12-17) (2026-12-17)
 - [2.0.0](CHANGELOG.md#200---2026-12-16) (2026-12-16)
 
 전체 변경은 [CHANGELOG](CHANGELOG.md)에 있습니다.

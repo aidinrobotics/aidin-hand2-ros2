@@ -11,7 +11,7 @@
 
 The ROS 2 wrapper for the AIDIN Hand Gen2, a robot hand with integrated tactile sensors. It provides the ros2_control hardware component, controllers and URDF for the robot hand.
 
-[![version](https://img.shields.io/badge/version-2.0.0-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/en/05_installation.md#2-install-the-sdk) [![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-brightgreen)](#system-requirements)
+[![version](https://img.shields.io/badge/version-2.0.1-blue)](CHANGELOG.md) [![SDK](https://img.shields.io/badge/SDK-1.x-blue)](docs/en/05_installation.md#2-install-the-sdk) [![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-brightgreen)](#system-requirements)
 
 [Build and installation](docs/en/05_installation.md) | [Documentation](#documentation) | [Changelog](CHANGELOG.md) | [Official Site](https://www.aidinrobotics.co.kr/) | English | [한국어](README.ko.md)
 
@@ -28,6 +28,7 @@ Both branches offer the same topics, services, actions and interface names.
 
 ## Latest release
 
+- [2.0.1](CHANGELOG.md#201---2026-12-17) (2026-12-17)
 - [2.0.0](CHANGELOG.md#200---2026-12-16) (2026-12-16)
 
 All changes are in the [CHANGELOG](CHANGELOG.md).

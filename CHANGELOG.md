@@ -11,6 +11,14 @@ Humble branch and are listed in
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-17
+
+### Notable changes
+
+- Description
+  - A fingertip link, such as `right_index_fingertip_link`, is added.
+  - The link origins of the long fingers are the same from finger to finger.
+
 ### Added
 
 - **A fingertip link is added, such as `right_index_fingertip_link`.**
@@ -37,5 +45,6 @@ packages offer.
   the Humble branch for Ubuntu 22.04. Both branches offer the same topics, services, actions and
   interface names.
 
-[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v2.0.0...jazzy
+[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v2.0.1...jazzy
+[2.0.1]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/releases/tag/v2.0.0
