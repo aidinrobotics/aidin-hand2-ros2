@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The link origins of the long fingers differed slightly from finger to finger.** Some links
+  and tactile pads were drawn a few degrees tilted. Joint values and limits are unchanged.
+
 ## [1.0.0] - 2026-12-11
 
 The wrapper moves to the SDK 1.0 API and adds the web dashboard. Requires SDK 1.0.x, and every

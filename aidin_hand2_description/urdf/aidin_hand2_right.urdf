@@ -631,9 +631,9 @@
   </link>
   <link name="right_middle_tactile_link3">
     <inertial>
-      <origin rpy="0 0 0" xyz="0.00390664184626786 -2.60194683646131E-08 0.00531673323597731"/>
-      <mass value="6.049377620025E-10"/>
-      <inertia ixx="3.32341567324473E-14" ixy="2.00584839864223E-20" ixz="-1.07370272377755E-16" iyy="9.92905246821045E-15" iyz="-7.61455256280275E-20" izz="2.78130266811298E-14"/>
+      <origin rpy="0 0 0" xyz="0.00362757247683025 -2.60194683784909E-08 0.00551091832119668"/>
+      <mass value="6.04937762002508E-10"/>
+      <inertia ixx="3.3230818415074E-14" ixy="2.39543609009553E-20" ixz="1.72089173575879E-16" iyy="9.92905246821053E-15" iyz="-7.50111487965067E-20" izz="2.78163649985035E-14"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -708,7 +708,7 @@
     <axis xyz="0 0 0"/>
   </joint>
   <joint name="right_middle_tactile_joint3" type="fixed">
-    <origin rpy="0 -0.0698131700797666 0" xyz="0.00453544006933306 0 0.00781843299808993"/>
+    <origin rpy="0 -0.0182770454595492 0" xyz="0.00453544006933306 0 0.00781843299808993"/>
     <parent link="right_middle_link3"/>
     <child link="right_middle_tactile_link3"/>
     <axis xyz="0 0 0"/>
@@ -744,9 +744,9 @@
   </link>
   <link name="right_ring_link2">
     <inertial>
-      <origin rpy="0 0 0" xyz="-0.000475246970516292 1.12580322427815E-05 0.0250362724347428"/>
+      <origin rpy="0 0 0" xyz="0.000693734836560201 1.12580322428266E-05 0.0250311711489134"/>
       <mass value="0.0178860170151228"/>
-      <inertia ixx="2.03097140710093E-06" ixy="-4.63208199612504E-08" ixz="-1.69576831826887E-07" iyy="2.30879435364761E-06" iyz="-3.90309695776518E-08" izz="5.3144896337074E-07"/>
+      <inertia ixx="2.01189385656528E-06" ixy="-4.80919534611729E-08" ixz="-2.38745814953091E-07" iyy="2.30879435364762E-06" iyz="-3.6826606690579E-08" izz="5.50526513906394E-07"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -832,9 +832,9 @@
   </link>
   <link name="right_ring_tactile_link3">
     <inertial>
-      <origin rpy="0 0 0" xyz="0.00390664184626786 -2.60194683732867E-08 0.00531673323597726"/>
-      <mass value="6.04937762002506E-10"/>
-      <inertia ixx="3.32341567324475E-14" ixy="2.00584839889289E-20" ixz="-1.07370272377755E-16" iyy="9.92905246821051E-15" iyz="-7.61455256077017E-20" izz="2.781302668113E-14"/>
+      <origin rpy="0 0 0" xyz="0.00362757247683025 -2.60194683784909E-08 0.00551091832119668"/>
+      <mass value="6.04937762002508E-10"/>
+      <inertia ixx="3.3230818415074E-14" ixy="2.39543609009553E-20" ixz="1.72089173575879E-16" iyy="9.92905246821053E-15" iyz="-7.50111487965067E-20" izz="2.78163649985035E-14"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -854,9 +854,9 @@
   </link>
   <link name="right_ring_tactile_link4">
     <inertial>
-      <origin rpy="0 0 0" xyz="0.00542402700118966 6.93535278425278E-08 0.00852871471245822"/>
+      <origin rpy="0 0 0" xyz="0.00506603814777084 6.93535278442625E-08 0.00874610204842527"/>
       <mass value="0.0011066526352442"/>
-      <inertia ixx="6.71365745333497E-08" ixy="1.25160088187738E-13" ixz="4.94154723787968E-09" iyy="4.10874627463183E-08" iyz="-7.18761765939663E-13" izz="3.87355105536322E-08"/>
+      <inertia ixx="6.6678738504231E-08" ixy="1.54829882004909E-13" ixz="6.10018898312935E-09" iyy="4.10874627463204E-08" iyz="-7.12959488679393E-13" izz="3.91933465827514E-08"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -882,14 +882,14 @@
     <limit effort="1.2" lower="-0.523599" upper="0.523599" velocity="1.57"/>
   </joint>
   <joint name="right_ring_joint2" type="revolute">
-    <origin rpy="0 0.046688 1.5708" xyz="0 0 0"/>
+    <origin rpy="0 0 1.5708" xyz="0 0 0"/>
     <parent link="right_ring_link1"/>
     <child link="right_ring_link2"/>
     <axis xyz="0 1 0"/>
     <limit effort="1.2" lower="0" upper="1.679007" velocity="1.57"/>
   </joint>
   <joint name="right_ring_joint3" type="revolute">
-    <origin rpy="0 -0.028411 0" xyz="0 0 0.04524"/>
+    <origin rpy="0 0.018277 0" xyz="0.0021114 0 0.045191"/>
     <parent link="right_ring_link2"/>
     <child link="right_ring_link3"/>
     <axis xyz="0 1 0"/>
@@ -903,19 +903,19 @@
     <limit effort="1.2" lower="0" upper="1.581268" velocity="1.57"/>
   </joint>
   <joint name="right_ring_tactile_joint2" type="fixed">
-    <origin rpy="0 -0.226892802759263 0" xyz="0.0110350261338632 0 0.0192745666645207"/>
+    <origin rpy="0 -0.180205000269536 0" xyz="0.0119225617897384 0 0.0187385496303734"/>
     <parent link="right_ring_link2"/>
     <child link="right_ring_tactile_link2"/>
     <axis xyz="0 0 0"/>
   </joint>
   <joint name="right_ring_tactile_joint3" type="fixed">
-    <origin rpy="0 -0.0698131700797666 0" xyz="0.00453544006933306 0 0.00781843299808993"/>
+    <origin rpy="0 -0.0182770454595492 0" xyz="0.00453544006933306 0 0.00781843299808993"/>
     <parent link="right_ring_link3"/>
     <child link="right_ring_tactile_link3"/>
     <axis xyz="0 0 0"/>
   </joint>
   <joint name="right_ring_tactile_joint4" type="fixed">
-    <origin rpy="0 0 0" xyz="-0.00095000000000001 0 0.0045"/>
+    <origin rpy="0 0.0414403956381318 0" xyz="-0.000950000000000003 0 0.00450000000000003"/>
     <parent link="right_ring_link4"/>
     <child link="right_ring_tactile_link4"/>
     <axis xyz="0 0 0"/>
@@ -945,9 +945,9 @@
   </link>
   <link name="right_baby_link2">
     <inertial>
-      <origin rpy="0 0 0" xyz="-0.000475246970516286 1.12580322427641E-05 0.0250362724347429"/>
+      <origin rpy="0 0 0" xyz="0.000693734836560201 1.12580322428266E-05 0.0250311711489134"/>
       <mass value="0.0178860170151228"/>
-      <inertia ixx="2.03097140710093E-06" ixy="-4.63208199612502E-08" ixz="-1.69576831826889E-07" iyy="2.30879435364762E-06" iyz="-3.90309695776516E-08" izz="5.3144896337074E-07"/>
+      <inertia ixx="2.01189385656528E-06" ixy="-4.80919534611729E-08" ixz="-2.38745814953091E-07" iyy="2.30879435364762E-06" iyz="-3.6826606690579E-08" izz="5.50526513906394E-07"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -1033,9 +1033,9 @@
   </link>
   <link name="right_baby_tactile_link3">
     <inertial>
-      <origin rpy="0 0 0" xyz="0.00390664184626785 -2.60194683923687E-08 0.00531673323597731"/>
-      <mass value="6.04937762002497E-10"/>
-      <inertia ixx="3.32341567324473E-14" ixy="2.00584839894992E-20" ixz="-1.07370272377766E-16" iyy="9.92905246821043E-15" iyz="-7.61455256343145E-20" izz="2.78130266811297E-14"/>
+      <origin rpy="0 0 0" xyz="0.00362757247683025 -2.60194683784909E-08 0.00551091832119668"/>
+      <mass value="6.04937762002508E-10"/>
+      <inertia ixx="3.3230818415074E-14" ixy="2.39543609009553E-20" ixz="1.72089173575879E-16" iyy="9.92905246821053E-15" iyz="-7.50111487965067E-20" izz="2.78163649985035E-14"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -1083,14 +1083,14 @@
     <limit effort="1.2" lower="-0.523599" upper="0.523599" velocity="1.57"/>
   </joint>
   <joint name="right_baby_joint2" type="revolute">
-    <origin rpy="0 0.046688 1.5708" xyz="0 0 0"/>
+    <origin rpy="0 0 1.5708" xyz="0 0 0"/>
     <parent link="right_baby_link1"/>
     <child link="right_baby_link2"/>
     <axis xyz="0 1 0"/>
     <limit effort="1.2" lower="0" upper="1.679007" velocity="1.57"/>
   </joint>
   <joint name="right_baby_joint3" type="revolute">
-    <origin rpy="0 -0.028411 0" xyz="0 0 0.04524"/>
+    <origin rpy="0 0.018277 0" xyz="0.0021114 0 0.045191"/>
     <parent link="right_baby_link2"/>
     <child link="right_baby_link3"/>
     <axis xyz="0 1 0"/>
@@ -1104,13 +1104,13 @@
     <limit effort="1.2" lower="0" upper="1.581268" velocity="1.57"/>
   </joint>
   <joint name="right_baby_tactile_joint2" type="fixed">
-    <origin rpy="0 -0.226892802759263 0" xyz="0.0110350261338632 0 0.0192745666645207"/>
+    <origin rpy="0 -0.180205000269536 0" xyz="0.0119225617897384 0 0.0187385496303734"/>
     <parent link="right_baby_link2"/>
     <child link="right_baby_tactile_link2"/>
     <axis xyz="0 0 0"/>
   </joint>
   <joint name="right_baby_tactile_joint3" type="fixed">
-    <origin rpy="0 -0.0698131700797666 0" xyz="0.00453544006933306 0 0.00781843299808993"/>
+    <origin rpy="0 -0.0182770454595492 0" xyz="0.00453544006933306 0 0.00781843299808993"/>
     <parent link="right_baby_link3"/>
     <child link="right_baby_tactile_link3"/>
     <axis xyz="0 0 0"/>
