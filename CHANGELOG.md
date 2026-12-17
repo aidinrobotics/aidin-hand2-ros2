@@ -11,6 +11,11 @@ Humble branch and are listed in
 
 ## [Unreleased]
 
+### Fixed
+
+- **The link origins of the long fingers differed slightly from finger to finger.** Some links
+  and tactile pads were drawn a few degrees tilted. Joint values and limits are unchanged.
+
 ## [2.0.0] - 2026-12-16
 
 The first release for ROS 2 Jazzy on Ubuntu 24.04. It carries the features of 1.0.0 on the Humble
