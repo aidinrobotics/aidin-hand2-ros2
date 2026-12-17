@@ -194,6 +194,12 @@
     <child link="left_thumb_tactile_link4" />
     <axis xyz="0 0 0" />
   </joint>
+  <link name="left_thumb_fingertip_link" />
+  <joint name="left_thumb_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00263 0 0.0335" />
+    <parent link="left_thumb_link4" />
+    <child link="left_thumb_fingertip_link" />
+  </joint>
   <link name="left_index_link1">
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
@@ -317,6 +323,12 @@
     <child link="left_index_tactile_link4" />
     <axis xyz="0 0 0" />
   </joint>
+  <link name="left_index_fingertip_link" />
+  <joint name="left_index_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00097 0 0.0255" />
+    <parent link="left_index_link4" />
+    <child link="left_index_fingertip_link" />
+  </joint>
   <link name="left_middle_link1">
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
@@ -429,7 +441,7 @@
     <axis xyz="0 0 0" />
   </joint>
   <joint name="left_middle_tactile_joint3" type="fixed">
-    <origin rpy="0 -0.0698131700797666 0" xyz="0.00453544006933306 0 0.00781843299808993" />
+    <origin rpy="0 -0.0182770454595492 0" xyz="0.00453544006933306 0 0.00781843299808993" />
     <parent link="left_middle_link3" />
     <child link="left_middle_tactile_link3" />
     <axis xyz="0 0 0" />
@@ -439,6 +451,12 @@
     <parent link="left_middle_link4" />
     <child link="left_middle_tactile_link4" />
     <axis xyz="0 0 0" />
+  </joint>
+  <link name="left_middle_fingertip_link" />
+  <joint name="left_middle_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00097 0 0.0255" />
+    <parent link="left_middle_link4" />
+    <child link="left_middle_fingertip_link" />
   </joint>
   <link name="left_ring_link1">
     <visual>
@@ -525,14 +543,14 @@
     <limit effort="1.2" lower="-0.523599" upper="0.523599" velocity="1.57" />
   </joint>
   <joint name="left_ring_joint2" type="revolute">
-    <origin rpy="0 0.046688 -1.5708" xyz="0 0 0" />
+    <origin rpy="0 0 -1.5708" xyz="0 0 0" />
     <parent link="left_ring_link1" />
     <child link="left_ring_link2" />
     <axis xyz="0 1 0" />
     <limit effort="1.2" lower="0" upper="1.679007" velocity="1.57" />
   </joint>
   <joint name="left_ring_joint3" type="revolute">
-    <origin rpy="0 -0.028411 0" xyz="0 0 0.04524" />
+    <origin rpy="0 0.018277 0" xyz="0.0021114 0 0.045191" />
     <parent link="left_ring_link2" />
     <child link="left_ring_link3" />
     <axis xyz="0 1 0" />
@@ -546,22 +564,28 @@
     <limit effort="1.2" lower="0" upper="1.581268" velocity="1.57" />
   </joint>
   <joint name="left_ring_tactile_joint2" type="fixed">
-    <origin rpy="0 -0.226892802759263 0" xyz="0.0110350261338632 0 0.0192745666645207" />
+    <origin rpy="0 -0.180205000269536 0" xyz="0.0119225617897384 0 0.0187385496303734" />
     <parent link="left_ring_link2" />
     <child link="left_ring_tactile_link2" />
     <axis xyz="0 0 0" />
   </joint>
   <joint name="left_ring_tactile_joint3" type="fixed">
-    <origin rpy="0 -0.0698131700797666 0" xyz="0.00453544006933306 0 0.00781843299808993" />
+    <origin rpy="0 -0.0182770454595492 0" xyz="0.00453544006933306 0 0.00781843299808993" />
     <parent link="left_ring_link3" />
     <child link="left_ring_tactile_link3" />
     <axis xyz="0 0 0" />
   </joint>
   <joint name="left_ring_tactile_joint4" type="fixed">
-    <origin rpy="0 0 0" xyz="-0.000950000000000006 0 0.0045" />
+    <origin rpy="0 0.0414403956381318 0" xyz="-0.000950000000000006 0 0.0045" />
     <parent link="left_ring_link4" />
     <child link="left_ring_tactile_link4" />
     <axis xyz="0 0 0" />
+  </joint>
+  <link name="left_ring_fingertip_link" />
+  <joint name="left_ring_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00097 0 0.0255" />
+    <parent link="left_ring_link4" />
+    <child link="left_ring_fingertip_link" />
   </joint>
   <link name="left_baby_link1">
     <visual>
@@ -648,14 +672,14 @@
     <limit effort="1.2" lower="-0.523599" upper="0.523599" velocity="1.57" />
   </joint>
   <joint name="left_baby_joint2" type="revolute">
-    <origin rpy="0 0.046688 -1.5708" xyz="0 0 0" />
+    <origin rpy="0 0 -1.5708" xyz="0 0 0" />
     <parent link="left_baby_link1" />
     <child link="left_baby_link2" />
     <axis xyz="0 1 0" />
     <limit effort="1.2" lower="0" upper="1.679007" velocity="1.57" />
   </joint>
   <joint name="left_baby_joint3" type="revolute">
-    <origin rpy="0 -0.028411 0" xyz="0 0 0.04524" />
+    <origin rpy="0 0.018277 0" xyz="0.0021114 0 0.045191" />
     <parent link="left_baby_link2" />
     <child link="left_baby_link3" />
     <axis xyz="0 1 0" />
@@ -669,13 +693,13 @@
     <limit effort="1.2" lower="0" upper="1.581268" velocity="1.57" />
   </joint>
   <joint name="left_baby_tactile_joint2" type="fixed">
-    <origin rpy="0 -0.226892802759263 0" xyz="0.0110350261338632 0 0.0192745666645207" />
+    <origin rpy="0 -0.180205000269536 0" xyz="0.0119225617897384 0 0.0187385496303734" />
     <parent link="left_baby_link2" />
     <child link="left_baby_tactile_link2" />
     <axis xyz="0 0 0" />
   </joint>
   <joint name="left_baby_tactile_joint3" type="fixed">
-    <origin rpy="0 -0.0698131700797666 0" xyz="0.00453544006933306 0 0.00781843299808993" />
+    <origin rpy="0 -0.0182770454595492 0" xyz="0.00453544006933306 0 0.00781843299808993" />
     <parent link="left_baby_link3" />
     <child link="left_baby_tactile_link3" />
     <axis xyz="0 0 0" />
@@ -685,5 +709,11 @@
     <parent link="left_baby_link4" />
     <child link="left_baby_tactile_link4" />
     <axis xyz="0 0 0" />
+  </joint>
+  <link name="left_baby_fingertip_link" />
+  <joint name="left_baby_fingertip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.00097 0 0.0255" />
+    <parent link="left_baby_link4" />
+    <child link="left_baby_fingertip_link" />
   </joint>
 </robot>
