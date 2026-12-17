@@ -7,6 +7,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-17
+
+### Notable changes
+
+- Description
+  - A fingertip link, such as `right_index_fingertip_link`, is added.
+  - The link origins of the long fingers are the same from finger to finger.
+
 ### Added
 
 - **A fingertip link is added, such as `right_index_fingertip_link`.**
@@ -747,7 +755,8 @@ of it. Glove teleop is gone. The URDF joint limits were wrong and are corrected.
 
 - Initial release.
 
-[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v1.0.0...develop
+[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v1.0.1...develop
+[1.0.1]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.1-humble...v1.0.0
 [0.8.1]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.8.0-humble...v0.8.1-humble
 [0.8.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v0.7.2-humble...v0.8.0-humble
