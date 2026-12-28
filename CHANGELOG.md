@@ -11,6 +11,15 @@ Humble branch and are listed in
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-28
+
+### Notable changes
+
+- Controllers
+  - `aidin_hand2.launch.py` starts the hand controllers, which failed in 2.0.0 and 2.0.1.
+  - The spawner reads `type` from the parameters of each controller. Add `type` to a
+    `controllers_file` of your own.
+
 ### Fixed
 
 - **`aidin_hand2.launch.py` started none of the hand controllers.** Every spawner stopped with
@@ -55,6 +64,7 @@ packages offer.
   the Humble branch for Ubuntu 22.04. Both branches offer the same topics, services, actions and
   interface names.
 
-[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v2.0.1...jazzy
+[Unreleased]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v2.0.2...jazzy
+[2.0.2]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/aidinrobotics/aidin-hand2-ros2/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/aidinrobotics/aidin-hand2-ros2/releases/tag/v2.0.0
