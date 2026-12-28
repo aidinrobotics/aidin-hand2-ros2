@@ -99,7 +99,7 @@ hand_controllers = IncludeLaunchDescription(
 | `use_left_hand` | `true` | Spawns the controllers of the left hand |
 | `use_right_hand` | `true` | Spawns the controllers of the right hand |
 | `controller_manager` | `/controller_manager` | Name of the target controller_manager node |
-| `controllers_file` | the installed [`controllers.yaml`](../../aidin_hand2_bringup/config/controllers.yaml) | YAML that sets `hand_side`, `hand_model` and `update_rate` of each controller. For Gen2B, copy the file, change the `hand_model` values to `"gen2b"`, and then set it |
+| `controllers_file` | the installed [`controllers.yaml`](../../aidin_hand2_bringup/config/controllers.yaml) | YAML that sets `type`, `hand_side`, `hand_model` and `update_rate` of each controller. For Gen2B, copy the file, change the `hand_model` values to `"gen2b"`, and then set it |
 
 - It does not spawn `joint_state_broadcaster`. The `joint_state_broadcaster` of your robot also publishes the joints of the robot hand.
 - The SDK controls the robot hand at 500 Hz. If the `update_rate` parameter of the controller_manager is lower than 500 Hz, commands reach the robot hand

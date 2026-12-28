@@ -102,13 +102,9 @@ skeleton은 `~/cmd` topic으로 [`sensor_msgs/JointState`](https://docs.ros.org/
 아래는 제공된 왼손 joint position 설정입니다.
 
 ```yaml
-controller_manager:
-  ros__parameters:
-    left_joint_position_upper:
-      type: aidin_hand2_examples/JointPositionUpperController
-
 left_joint_position_upper:
   ros__parameters:
+    type: aidin_hand2_examples/JointPositionUpperController
     hand_side: left
     hand_model: gen2
     target_controller: left_joint_position_controller
@@ -116,6 +112,7 @@ left_joint_position_upper:
 
 | Parameter | 타입 | 기본값 | 설명 |
 |---|---|---|---|
+| `type` | `string` | 필수 | user controller의 plugin 클래스. [15.2.1 파일](#21-파일)의 표에 있습니다 |
 | `hand_side` | `string` | 필수 | `left` 또는 `right` |
 | `hand_model` | `string` | `gen2` | 로봇 핸드의 model. `{side}_hand_model` launch 인자와 같은 값을 지정합니다 |
 | `target_controller` | `string` | 필수 | 연결할 command controller 이름 |
@@ -228,7 +225,6 @@ EXAMPLE_SHARE="$(ros2 pkg prefix aidin_hand2_examples)/share/aidin_hand2_example
 ros2 run controller_manager spawner left_joint_position_upper \
   --inactive \
   --controller-manager /controller_manager \
-  --controller-type aidin_hand2_examples/JointPositionUpperController \
   --param-file "$EXAMPLE_SHARE/config/upper_controllers/joint_position_upper.yaml"
 
 ros2 control switch_controllers --strict \
@@ -389,9 +385,9 @@ colcon build --packages-select my_hand_controllers
 source ~/your_ws/install/setup.bash
 ```
 
-[15.4.2 Skeleton 활성화](#42-skeleton-활성화)의 spawner·`switch_controllers` 명령어에서 controller 이름,
-`--controller-type`, `--param-file`만 작성한 controller에 맞게 바꿔 실행합니다. `--inactive`를 빼면 spawner가 activate까지
-합니다.
+설정 파일의 `type` parameter에 plugin 설명 파일의 `name` 속성 값(`my_hand_controllers/MyHandController`)을 지정합니다.
+[15.4.2 Skeleton 활성화](#42-skeleton-활성화)의 spawner·`switch_controllers` 명령어에서 controller 이름과
+`--param-file`만 작성한 controller에 맞게 바꿔 실행합니다. `--inactive`를 빼면 spawner가 activate까지 합니다.
 
 user controller는 연결할 command controller가 `active`여야 activate할 수 있습니다. 같은 `switch_controllers`
 요청에서 command controller와 함께 activate할 수도 있습니다. 사용자 launch 파일에서는 user controller의 spawner가
@@ -445,7 +441,6 @@ EXAMPLE_SHARE="$(ros2 pkg prefix aidin_hand2_examples)/share/aidin_hand2_example
 ros2 run controller_manager spawner left_joint_impedance_upper \
   --inactive \
   --controller-manager /controller_manager \
-  --controller-type aidin_hand2_examples/JointImpedanceUpperController \
   --param-file "$EXAMPLE_SHARE/config/upper_controllers/joint_impedance_upper.yaml"
 
 ros2 control switch_controllers --strict \

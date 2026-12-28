@@ -100,7 +100,7 @@ hand_controllers = IncludeLaunchDescription(
 | `use_left_hand` | `true` | 왼손 controller를 spawn합니다 |
 | `use_right_hand` | `true` | 오른손 controller를 spawn합니다 |
 | `controller_manager` | `/controller_manager` | 대상 controller_manager node 이름 |
-| `controllers_file` | 배포된 [`controllers.yaml`](../../aidin_hand2_bringup/config/controllers.yaml) | controller별 `hand_side`·`hand_model`·`update_rate`를 지정한 YAML. Gen2B이면 파일을 복사해 `hand_model` 값을 `"gen2b"`로 바꾼 뒤 지정합니다 |
+| `controllers_file` | 배포된 [`controllers.yaml`](../../aidin_hand2_bringup/config/controllers.yaml) | controller별 `type`·`hand_side`·`hand_model`·`update_rate`를 지정한 YAML. Gen2B이면 파일을 복사해 `hand_model` 값을 `"gen2b"`로 바꾼 뒤 지정합니다 |
 
 - `joint_state_broadcaster`는 spawn하지 않습니다. 로봇의 `joint_state_broadcaster`가 로봇 핸드의 joint도 발행합니다.
 - SDK는 로봇 핸드를 500 Hz로 제어합니다. controller_manager의 `update_rate` parameter가 500 Hz보다 낮으면 명령이

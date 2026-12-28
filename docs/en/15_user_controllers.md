@@ -99,13 +99,9 @@ In the selected YAML you set which command controller the user controller connec
 The following is the provided joint position setting of the left hand.
 
 ```yaml
-controller_manager:
-  ros__parameters:
-    left_joint_position_upper:
-      type: aidin_hand2_examples/JointPositionUpperController
-
 left_joint_position_upper:
   ros__parameters:
+    type: aidin_hand2_examples/JointPositionUpperController
     hand_side: left
     hand_model: gen2
     target_controller: left_joint_position_controller
@@ -113,6 +109,7 @@ left_joint_position_upper:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `type` | `string` | required | Plugin class of the user controller. It is in the table of [15.2.1 Files](#21-files) |
 | `hand_side` | `string` | required | `left` or `right` |
 | `hand_model` | `string` | `gen2` | Model of the robot hand. Set the same value as the `{side}_hand_model` launch argument |
 | `target_controller` | `string` | required | Name of the command controller to connect to |
@@ -222,7 +219,6 @@ EXAMPLE_SHARE="$(ros2 pkg prefix aidin_hand2_examples)/share/aidin_hand2_example
 ros2 run controller_manager spawner left_joint_position_upper \
   --inactive \
   --controller-manager /controller_manager \
-  --controller-type aidin_hand2_examples/JointPositionUpperController \
   --param-file "$EXAMPLE_SHARE/config/upper_controllers/joint_position_upper.yaml"
 
 ros2 control switch_controllers --strict \
@@ -380,8 +376,9 @@ colcon build --packages-select my_hand_controllers
 source ~/your_ws/install/setup.bash
 ```
 
-In the spawner and `switch_controllers` commands of [15.4.2 Activate the skeleton](#42-activate-the-skeleton), change only the controller name,
-`--controller-type` and `--param-file` to your controller and run them. If you leave out `--inactive`, the spawner also activates it.
+In the `type` parameter of the settings file, set the value of the `name` attribute in the plugin description file, `my_hand_controllers/MyHandController`.
+In the spawner and `switch_controllers` commands of [15.4.2 Activate the skeleton](#42-activate-the-skeleton), change only the controller name
+and `--param-file` to your controller and run them. If you leave out `--inactive`, the spawner also activates it.
 
 A user controller can be activated only when the command controller it connects to is `active`. You can also activate it together with the command controller in the same
 `switch_controllers` request. In your launch file, make the spawner of the user controller run after the spawner of the command controller ends. The launch file structure is in [14.2 Add an include to a launch file](14_ros2_control_integration.md#2-add-an-include-to-a-launch-file).
@@ -432,7 +429,6 @@ EXAMPLE_SHARE="$(ros2 pkg prefix aidin_hand2_examples)/share/aidin_hand2_example
 ros2 run controller_manager spawner left_joint_impedance_upper \
   --inactive \
   --controller-manager /controller_manager \
-  --controller-type aidin_hand2_examples/JointImpedanceUpperController \
   --param-file "$EXAMPLE_SHARE/config/upper_controllers/joint_impedance_upper.yaml"
 
 ros2 control switch_controllers --strict \

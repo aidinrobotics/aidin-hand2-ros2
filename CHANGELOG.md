@@ -11,6 +11,16 @@ Humble branch and are listed in
 
 ## [Unreleased]
 
+### Fixed
+
+- **`aidin_hand2.launch.py` started none of the hand controllers.** Every spawner stopped with
+  `unrecognized arguments: --controller-type`. A `controllers_file` of your own that
+  `aidin_hand2_controllers.launch.py` reads needs a `type` under each controller, as in the
+  installed `controllers.yaml`.
+- **The documented commands that load the example user controllers stopped with the same error.**
+  Run the spawner without `--controller-type`, and set `type` in the `ros__parameters` of your
+  controller, as in `config/upper_controllers` of `aidin_hand2_examples`.
+
 ## [2.0.1] - 2026-12-17
 
 ### Notable changes
